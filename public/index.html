@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ACT · Ai Career Tutor</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-mood="base">
+
+<div class="ambient" aria-hidden="true"><div class="bloom b1"></div><div class="bloom b2"></div><div class="bloom b3"></div></div>
+<div class="grain" aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <g id="runnerGlyph" fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="4.6" cy="-11.4" r="3.2" stroke="none"/>
+    <path d="M3.6 -8.2 -1.6 -2.2"/><path d="M1.8 -6.6 7.6 -4.2"/><path d="M0.6 -5.4 -6.4 -7.8"/>
+    <path d="M-1.6 -2.2 3.8 2.6 2.2 9.8"/><path d="M-1.6 -2.2 -7.4 1.8 -6.6 8.6"/>
+  </g>
+</defs></svg>
+
+<header class="hd">
+  <div class="shell hd-in">
+    <a class="logo" href="#start" data-go="start" aria-label="ACT 홈으로 이동">
+      <span class="logo-box"><img class="logo-img" src="assets/logo.jpg" alt="ACT 러너 로고" /></span>
+      <span class="logo-txt">
+        <span class="logo-mark">ACT<span class="dot">.</span></span>
+        <span class="logo-sub">Ai Career Tutor</span>
+      </span>
+    </a>
+    <button class="hd-menu" id="menuBtn" aria-expanded="false" aria-controls="menuPanel" aria-label="메뉴 열기"><i></i><i></i><i></i></button>
+  </div>
+  <div class="menu-panel" id="menuPanel" role="menu">
+    <button role="menuitem" data-go="start">홈<span class="mi">HOME</span></button>
+    <button role="menuitem" data-menu="record">내 러닝 기록<span class="mi">SOON</span></button>
+    <button role="menuitem" data-menu="pacer">페이스메이커<span class="mi">SOON</span></button>
+  </div>
+</header>
+<div role="note" style="padding:10px 20px;text-align:center;background:#fff3cd;color:#5a4100;font-size:13px">프로토타입: 외부 직무 데이터·실제 예약은 미연동입니다. AI 실패 시 예시 결과가 표시될 수 있으며, 점수·자격·예약 완료 안내는 검증된 사실이 아닙니다.</div>
+
+<main>
+
+<!-- LANDING -->
+<section class="view active" id="view-start" data-view="start">
+  <div class="shell hero">
+    <span class="kicker"><i></i>Ready, Set, ACT!</span>
+    <h1>혼자 고민하는 커리어 준비,<br /><em>내 페이스에 맞춘</em><br />1:1 러닝 멘토링</h1>
+    <p class="lead">현재 내 역량과 방향성을 한눈에 정리하고, 나에게 꼭 맞는 페이스메이커와 함께 원하는 목표까지 달려보세요.</p>
+    <div class="hero-image-wrapper"><img src="assets/runner.jpg" alt="러닝 궤적 메인 이미지" /></div>
+  </div>
+
+  <div class="shell sec">
+    <div class="sec-eyebrow">COURSE PREVIEW</div>
+    <h2>ACT의 코스는<br />한 바퀴 돌 때마다 짧아져요.</h2>
+    <p class="sub">당신의 기록이 다음 러너의 코스를 단축시키고, 페이스메이커의 데이터가 모여 더 정교한 가이드를 제공하는 <b>선순환</b>을 경험하세요.</p>
+    <div class="loop">
+      <article class="loop-card"><div class="loop-km">1km</div><div class="loop-b"><h3>페이스 체크</h3><p>해온 일과 지금의 고민을 편한 말로 적어두면, AI가 커리어 역량 지도를 그려요.</p></div></article>
+      <div class="loop-arrow">↓</div>
+      <article class="loop-card"><div class="loop-km">2km</div><div class="loop-b"><h3>AI 코스 점검</h3><p>정리된 기록을 함께 확인하고, ACT와 1차 상담을 나누며 다음 한 걸음을 좁혀갑니다.</p></div></article>
+      <div class="loop-arrow">↓</div>
+      <article class="loop-card"><div class="loop-km">3km</div><div class="loop-b"><h3>페이스메이커 매칭</h3><p>같은 코스를 먼저 뛴 페이스메이커의 도움을 받을 수 있어요. 원하는 시간에 화상 상담을 진행해요.</p></div></article>
+      <div class="loop-arrow">↓</div>
+      <article class="loop-card"><div class="loop-km">4km</div><div class="loop-b"><h3>기록이 코스가 됩니다</h3><p>기준을 충족한 러너는 페이스메이커가 되어, 다음 사람의 지도를 그려줍니다.</p></div></article>
+    </div>
+  </div>
+
+  <div class="shell cta-wrap">
+    <div class="flag-mark" aria-hidden="true"></div>
+    <h2 style="font-size:var(--t-h2);font-weight:800;letter-spacing:-.04em;line-height:1.34;">경로는 그려뒀어요.<br />이제 출발선에 서볼까요?</h2>
+    <div style="height:22px"></div>
+    <button class="btn" data-go="consent"><span>러닝 시작하기</span><span class="arw">→</span></button>
+    <p class="cta-note">약 4분 소요 · 언제든 잠시 멈춰도 괜찮아요</p>
+  </div>
+
+  <div class="shell ft"><div class="ft-row">
+    <span class="logo-txt"><span class="logo-mark" style="font-size:17px">ACT<span class="dot">.</span></span><span class="logo-sub" style="font-size:8.5px">Ai Career Tutor</span></span>
+    <small>ACT PROTOTYPE</small>
+  </div></div>
+</section>
+
+<!-- 01 동의 -->
+<section class="view" id="view-consent" data-view="consent">
+  <div class="shell flow">
+    <div class="pace-bar">
+      <div class="pace-top">
+        <span class="pace-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#2E6BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2.8 20 6v5.6c0 4.7-3.3 8.3-8 9.6-4.7-1.3-8-4.9-8-9.6V6z"/><path d="M8.8 12.2 11.2 14.6 15.6 10"/></svg></span>
+        <span class="pace-step">STEP 01 / 05</span><span class="pace-name">출발선 서기</span>
+      </div>
+      <div class="pace-track"><div class="pace-run" style="width:20%"></div></div>
+    </div>
+    <div class="flow-body">
+      <div class="step-head">
+        <span class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#2E6BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2.8 20 6v5.6c0 4.7-3.3 8.3-8 9.6-4.7-1.3-8-4.9-8-9.6V6z"/><path d="M8.8 12.2 11.2 14.6 15.6 10"/></svg></span>
+        <div><h2>출발 전에,<br />딱 하나만 확인할게요.</h2>
+          <p>코스를 정확히 그리려면 최소한의 정보가 필요해요. 무엇을 어디에 쓰는지 먼저 알려드릴게요.</p></div>
+      </div>
+      <div class="card" style="margin-top:24px">
+        <ul class="consent-list">
+          <li><span class="cl-k">수집 항목</span><span class="cl-v"><strong>호칭, 학년, 전공, 희망 직무, 어학·자격 사항, 경험과 강점, 고민</strong> — 모두 직접 적어주신 내용에 한합니다.</span></li>
+          <li><span class="cl-k">이용 목적</span><span class="cl-v">커리어 역량 진단, AI 1차 상담, 페이스메이커 매칭</span></li>
+          <li><span class="cl-k">보유 기간</span><span class="cl-v">최대 <strong>1년</strong>, 프로젝트 종료 후 자동 <span class="danger">파기</span>됩니다.</span></li>
+        </ul>
+        <details class="detail"><summary>동의서 전문 보기</summary>
+          <div class="detail-body">
+            ACT는 「개인정보 보호법」 제15조 및 제22조에 따라 아래와 같이 개인정보 수집·이용에 대한 동의를 받습니다.<br /><br />
+            1. 수집·이용 목적 : AI 기반 커리어 역량 진단 결과 산출, 진단 결과에 기반한 AI 1차 상담 및 페이스메이커 매칭·예약 지원.<br />
+            2. 수집 항목 : 이용자가 직접 입력한 호칭, 학년, 전공, 희망 직무, 어학·자격 사항, 경험과 강점, 고민.<br />
+            3. 보유·이용 기간 : 최대 1년이며, 프로젝트 종료 후 자동 <span class="danger">파기</span>됩니다.<br />
+            4. 동의 거부 권리 : 이용자는 동의를 거부할 수 있으며, 이 경우 진단 서비스 이용이 제한됩니다.<br />
+            5. 제3자 제공 : 매칭된 페이스메이커에게는 상담에 필요한 진단 요약본만 제공되며, 식별 정보는 제공되지 않습니다.
+          </div>
+        </details>
+        <label class="agree" id="agreeBox">
+          <input type="checkbox" id="agreeChk" />
+          <span class="box"><svg viewBox="0 0 14 14" fill="none"><path d="M2 7.4 5.4 11 12 3.4" stroke="#8BF43C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="lb">개인정보 수집 및 이용에 동의합니다<small>필수 · 동의해야 다음 걸음으로 갈 수 있어요</small></span>
+        </label>
+      </div>
+    </div>
+    <div class="flow-nav">
+      <button class="btn" id="consentNext" data-go="input" disabled><span>동의하고 다음 걸음</span><span class="arw">→</span></button>
+      <button class="flow-back" data-go="start">← 이전 걸음으로 돌아가기</button>
+    </div>
+  </div>
+</section>
+
+<!-- 02 워밍업 -->
+<section class="view" id="view-input" data-view="input">
+  <div class="shell flow">
+    <div class="pace-bar">
+      <div class="pace-top">
+        <span class="pace-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#2E6BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 21V4.2c3.6-1.8 6.4 1.4 10 .2v9c-3.6 1.2-6.4-2-10-.2"/></svg></span>
+        <span class="pace-step">STEP 02 / 05</span><span class="pace-name">워밍업</span>
+      </div>
+      <div class="pace-track"><div class="pace-run" style="width:40%"></div></div>
+    </div>
+    <div class="flow-body">
+      <div class="step-head">
+        <span class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#2E6BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 21V4.2c3.6-1.8 6.4 1.4 10 .2v9c-3.6 1.2-6.4-2-10-.2"/></svg></span>
+        <div><h2>어디를 향해<br />달리고 있나요?</h2>
+          <p>정해진 형식은 없어요. 떠오르는 대로 말하듯 적어주시면, 나머지는 제가 정리할게요.</p></div>
+      </div>
+      <div class="card" style="margin-top:24px">
+        <p class="req-note"><span class="req">*</span> 표시는 필수 항목이에요</p>
+        <div class="field first">
+          <div class="flabel">뭐라고 불러드릴까요?<span class="req">*</span></div>
+          <textarea class="ta two" id="fNick" rows="2" placeholder="예) 이름, 별명, 러너 K 등 편한 호칭이면 돼요"></textarea>
+        </div>
+        <div class="field">
+          <div class="flabel">학년<span class="req">*</span></div>
+          <div class="gradegrid" id="gradeGrid" role="group" aria-label="학년 선택">
+            <button type="button" class="gchip">1학년</button><button type="button" class="gchip">2학년</button>
+            <button type="button" class="gchip">3학년</button><button type="button" class="gchip">4학년</button>
+            <button type="button" class="gchip">취업준비생</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="flabel">전공<span class="req">*</span></div>
+          <textarea class="ta two" id="fMajor" rows="2" placeholder="예) 창의인재개발학과"></textarea>
+        </div>
+        <div class="field">
+          <div class="flabel">희망 직무</div>
+          <textarea class="ta" id="fJob" rows="3" placeholder="예) 'HRD 담당자'처럼 적어도 좋고, 아직 흐릿하면 '사람 가르치는 일'처럼 적어도 좋아요."></textarea>
+        </div>
+        <div class="field">
+          <div class="flabel">어학 · 자격증</div>
+          <textarea class="ta" id="fCert" rows="3" placeholder="예) 토익 800점, 컴퓨터활용능력 1급 등. 아직 취득한 항목이 없다면 비우고 넘어가도 괜찮아요."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="flow-nav">
+      <button class="btn" id="inputNext" data-go="strength"><span>다음 걸음 시작하기</span><span class="arw">→</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- 03 잘 뛰는 구간 -->
+<section class="view" id="view-strength" data-view="strength">
+  <div class="shell flow">
+    <div class="pace-bar">
+      <div class="pace-top">
+        <span class="pace-ico warm"><svg viewBox="0 0 24 24" fill="none" stroke="#0A9E7C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 18 9 9.4l4.2 4.6L21 4.6"/><path d="M15.4 4.6H21V10"/></svg></span>
+        <span class="pace-step">STEP 03 / 05</span><span class="pace-name warm">잘 뛰는 구간</span>
+      </div>
+      <div class="pace-track"><div class="pace-run" style="width:60%"></div></div>
+    </div>
+    <div class="flow-body">
+      <div class="step-head">
+        <span class="step-ico warm"><svg viewBox="0 0 24 24" fill="none" stroke="#0A9E7C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 18 9 9.4l4.2 4.6L21 4.6"/><path d="M15.4 4.6H21V10"/></svg></span>
+        <div><h2>지금까지<br />어떤 구간을 달려왔나요?</h2>
+          <p>대외활동, 전공 수업 과제, 프로젝트, 봉사, 아르바이트 — 어떤 경험이든 좋아요. 해본 일과 그때 발휘했던 나의 강점을 함께 적어주시면, 그게 곧 잘 뛰는 구간이 됩니다.</p></div>
+      </div>
+      <div class="canvas">
+        <textarea class="canvas-ta" id="taStrength" placeholder="예) '기업 교육기획 공모전에서 팀장으로서 요구 분석을 맡았던 일'이나 '사회조사분석 수업에서 SPSS로 설문 데이터를 분석했던 과제', 혹은 '카페 아르바이트에서 손님 응대'처럼 어떤 경험이든 좋아요. 직접 부딪혀본 일과 거기서 발휘한 나의 강점을 편하게 적어주세요."></textarea>
+        <div class="canvas-foot"><span class="count"><b id="cStrength">0</b> / 800자</span><span class="count">AUTO SAVED</span></div>
+      </div>
+      <p class="chips-lb">떠오르지 않는다면, 눌러서 시작해보세요</p>
+      <div class="chips" data-target="taStrength">
+        <button class="chip">전공 수업 팀 과제</button><button class="chip">동아리 · 학회 활동</button>
+        <button class="chip">공모전 · 대외활동</button><button class="chip">아르바이트 경험</button><button class="chip">봉사활동</button>
+      </div>
+    </div>
+    <div class="flow-nav">
+      <button class="btn" data-go="worry"><span>다음 걸음 시작하기</span><span class="arw">→</span></button>
+      <button class="flow-back" data-go="input">← 이전 걸음으로 돌아가기</button>
+    </div>
+  </div>
+</section>
+
+<!-- 04 페이스 -->
+<section class="view" id="view-worry" data-view="worry">
+  <div class="shell flow">
+    <div class="pace-bar">
+      <div class="pace-top">
+        <span class="pace-ico cool"><svg viewBox="0 0 24 24" fill="none" stroke="#6355E0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2.6 13.4h4L9 8.2l3.4 8.6 2.6-5.4h6.4"/></svg></span>
+        <span class="pace-step">STEP 04 / 05</span><span class="pace-name cool">페이스가 흔들리는 구간</span>
+      </div>
+      <div class="pace-track"><div class="pace-run" style="width:80%"></div></div>
+    </div>
+    <div class="flow-body">
+      <div class="step-head">
+        <span class="step-ico cool"><svg viewBox="0 0 24 24" fill="none" stroke="#6355E0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2.6 13.4h4L9 8.2l3.4 8.6 2.6-5.4h6.4"/></svg></span>
+        <div><h2>어디쯤에서<br />숨이 차나요?</h2>
+          <p>잘 쓰려고 애쓰지 않아도 돼요. 정리되지 않은 문장 그대로가 제일 정확한 기록이에요.</p></div>
+      </div>
+      <div class="canvas cool">
+        <textarea class="canvas-ta" id="taWorry" placeholder="예) 하고 싶은 일은 있는데 지금 뭘 준비해야 하는지 모르겠어요. 남들은 방향을 정한 것 같은데 저만 제자리인 것 같아요."></textarea>
+        <div class="canvas-foot"><span class="count"><b id="cWorry">0</b> / 800자</span><span class="count">AUTO SAVED</span></div>
+      </div>
+      <p class="chips-lb">이런 이야기도 많이 적어주세요</p>
+      <div class="chips" data-target="taWorry">
+        <button class="chip">뭘 준비해야 할지 모르겠어요</button><button class="chip">이 길이 맞는지 확신이 없어요</button>
+        <button class="chip">시작이 늦은 것 같아요</button><button class="chip">경험을 어떻게 풀어야 할지 몰라요</button>
+      </div>
+    </div>
+    <div class="flow-nav">
+      <button class="btn" data-go="summary"><span>기록 정리하러 가기</span><span class="arw">→</span></button>
+      <button class="flow-back" data-go="strength">← 이전 걸음으로 돌아가기</button>
+    </div>
+  </div>
+</section>
+
+<!-- 05 요약 -->
+<section class="view" id="view-summary" data-view="summary">
+  <div class="shell flow">
+    <div class="pace-bar">
+      <div class="pace-top">
+        <span class="pace-ico gold"><svg viewBox="0 0 24 24" fill="none" stroke="#6B8A18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 4.6h9.4L19 9.2V20H5z"/><path d="M8.4 12.6h7.2"/><path d="M8.4 16.2h4.6"/></svg></span>
+        <span class="pace-step">STEP 05 / 05</span><span class="pace-name gold">기록 맞춰보기</span>
+      </div>
+      <div class="pace-track"><div class="pace-run" style="width:100%"></div></div>
+    </div>
+    <div class="flow-body">
+      <div class="sum-wrap" id="sumWrap">
+        <div class="step-head">
+          <span class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#2E6BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 4.6h9.4L19 9.2V20H5z"/><path d="M8.4 12.6h7.2"/><path d="M8.4 16.2h4.6"/></svg></span>
+          <div><span class="sum-date" id="sumDate">RECORD</span>
+            <h2 id="sumTitle" style="margin-top:8px">러닝 기록을<br />이렇게 정리해봤어요.</h2></div>
+        </div>
+        <p class="sum-guide">AI가 요약하고 핵심 포인트를 하이라이트 했어요. 수정하고 싶은 부분만 눌러서 고칠 수 있어요. 이렇게 정리해본 내용은 페이스메이커에게 미리 전달되어 딱 하고 싶은 이야기부터 나눌 수 있어요.</p>
+        <div class="loading" id="sumLoading"><div class="spin"></div><p>기록을 정리하고 있어요…</p></div>
+        <div class="fallback-note" id="fallbackNote"><b>오프라인 정리 모드</b> — API 응답을 받지 못해, 적어주신 내용을 기준으로 자체 정리한 결과를 보여드리고 있어요. 다음 단계는 그대로 진행돼요.</div>
+        <div id="sumBody"></div>
+        <div class="sum-tip"><span aria-hidden="true">✎</span><span>하이라이트된 부분을 누르면 그 자리에서 바로 고칠 수 있어요. <b>고친 내용이 그대로 코스에 반영</b>됩니다.</span></div>
+        <div class="pop" id="pop" role="dialog" aria-label="내용 수정">
+          <div class="pop-k" id="popKey">EDIT</div>
+          <textarea id="popTa"></textarea>
+          <div class="pop-row"><button class="pop-cancel" id="popCancel">취소</button><button class="pop-save" id="popSave">저장</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="flow-nav">
+      <button class="btn" data-go="result"><span>맞아요, 코스 그려주세요</span><span class="arw">→</span></button>
+      <button class="flow-back" data-go="worry">← 이전 걸음으로 돌아가기</button>
+    </div>
+  </div>
+</section>
+
+<!-- 결과 -->
+<section class="view" id="view-result" data-view="result">
+  <div class="shell flow">
+    <div class="pace-bar">
+      <div class="pace-top">
+        <span class="pace-ico gold"><svg viewBox="0 0 24 24" fill="none" stroke="#6B8A18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 3.4v17.2"/><path d="M6 4.4h12l-2.6 4 2.6 4H6"/></svg></span>
+        <span class="pace-step">RECORD</span><span class="pace-name gold">러닝 기록</span>
+      </div>
+      <div class="pace-track"><div class="pace-run" style="width:100%"></div></div>
+    </div>
+    <div class="flow-body">
+      <div class="rhead">
+        <div class="rk">ACT RUNNING RECORD</div>
+        <h2 id="recTitle">러닝 기록이 완성됐어요.</h2>
+        <p id="recLead">적어주신 기록을 바탕으로 잘 뛰는 구간과 다음 걸음을 정리했어요.</p>
+        <div class="rmeta" id="recMeta"></div>
+      </div>
+
+      <div class="rmapwrap">
+        <div class="rmap" id="rmap"></div>
+        <p class="rmap-hint">각 지점을 누르면 세부 달성 목표와 추천 액션을 볼 수 있어요</p>
+      </div>
+
+      <div id="rBody"></div>
+      <div class="source"><span aria-hidden="true">ⓘ</span><span id="srcNote"></span></div>
+    </div>
+    <div class="flow-nav">
+      <button class="btn" data-go="ai-chat"><span>AI 튜터와 코스 상의하기</span><span class="arw">→</span></button>
+      <button class="flow-back" data-go="summary">← 이전 걸음으로 돌아가기</button>
+    </div>
+  </div>
+</section>
+
+<!-- AI 상담 -->
+<section class="view" id="view-ai-chat" data-view="ai-chat">
+  <div class="shell flow">
+    <div class="pace-bar">
+      <div class="pace-top">
+        <span class="pace-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#2E6BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.4 5.6h15.2v10.2H10.6L5.6 19.4v-3.6H4.4z"/><path d="M8.6 10.6h6.8"/></svg></span>
+        <span class="pace-step">AI TUTOR</span><span class="pace-name">1차 상담</span>
+      </div>
+      <div class="pace-track"><div class="pace-run" style="width:100%"></div></div>
+    </div>
+    <div class="flow-body">
+      <div class="step-head">
+        <span class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#2E6BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.4 5.6h15.2v10.2H10.6L5.6 19.4v-3.6H4.4z"/><path d="M8.6 10.6h6.8"/></svg></span>
+        <div><h2>코스를 함께<br />점검해볼까요?</h2></div>
+      </div>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div class="chips" id="chatSuggest" style="margin-top:18px"></div>
+      <div class="chat-bar">
+        <div class="chat-in">
+          <textarea class="chat-ta" id="chatTa" rows="1" placeholder="궁금한 점을 편하게 적어주세요"></textarea>
+          <button class="send" id="chatSend" aria-label="보내기">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.4 12h14"/><path d="M12.6 6 18.8 12l-6.2 6"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="flow-nav">
+      <button class="btn" data-go="pacemaker"><span>해결되지 않은 고민이 있다면? 페이스메이커 매칭하기</span></button>
+      <button class="flow-back" data-go="result">← 이전 걸음으로 돌아가기</button>
+    </div>
+  </div>
+</section>
+
+<!-- 매칭 -->
+<section class="view" id="view-pacemaker" data-view="pacemaker">
+  <div class="shell flow">
+    <div class="pace-bar">
+      <div class="pace-top">
+        <span class="pace-ico warm"><svg viewBox="0 0 24 24" fill="none" stroke="#0A9E7C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21.4c4.2-4.6 6.4-8 6.4-10.8a6.4 6.4 0 0 0-12.8 0c0 2.8 2.2 6.2 6.4 10.8z"/><circle cx="12" cy="10.4" r="2.4"/></svg></span>
+        <span class="pace-step">MATCHING</span><span class="pace-name warm">페이스메이커</span>
+      </div>
+      <div class="pace-track"><div class="pace-run" style="width:100%"></div></div>
+    </div>
+    <div class="flow-body">
+      <div class="step-head">
+        <span class="step-ico warm"><svg viewBox="0 0 24 24" fill="none" stroke="#0A9E7C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21.4c4.2-4.6 6.4-8 6.4-10.8a6.4 6.4 0 0 0-12.8 0c0 2.8 2.2 6.2 6.4 10.8z"/><circle cx="12" cy="10.4" r="2.4"/></svg></span>
+        <div><h2>이 길을 먼저 뛰어본<br />페이스메이커예요.</h2>
+          <p>선배 러너들을 클릭하면 각자 어떤 구간을 지나왔는지 볼 수 있어요.</p></div>
+      </div>
+      <div class="prow" id="prow"></div>
+      <p class="pm-hint">카드에 마우스를 올리거나 눌러 상세 정보를 확인해보세요</p>
+
+      <div class="optin" id="optin">
+        <div class="optin-k">PACEMAKER OPT-IN</div>
+        <h3>당신의 러닝 기록이<br />누군가의 새로운 코스가 될 수 있습니다.<br />페이스메이커로 활동하시겠어요?</h3>
+        <p id="optinWhy">기록을 평가한 결과, 페이스메이커 기준 3가지를 모두 충족했어요.</p>
+        <ul class="optin-r">
+          <li><b>01</b><span>희망 직무와 경험이 실질적으로 이어져요</span></li>
+          <li><b>02</b><span>맡은 역할과 해결한 문제가 구체적으로 드러나요</span></li>
+          <li><b>03</b><span>강점과 고민을 자기 언어로 풀어냈어요</span></li>
+        </ul>
+        <button class="optin-btn" id="optinBtn">페이스메이커로 활동할게요</button>
+      </div>
+    </div>
+    <div class="flow-nav">
+      <button class="btn btn-ghost" data-go="start"><span>처음부터 다시 뛰기</span></button>
+      <button class="flow-back" data-go="ai-chat">← 이전 걸음으로 돌아가기</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- 마일스톤 모달 -->
+<div class="modal" id="msModal" role="dialog" aria-modal="true" aria-label="마일스톤 상세">
+  <div class="modal-card" id="msCard">
+    <div class="modal-grab" aria-hidden="true"></div>
+    <div class="mc-k" id="msK">MILESTONE</div>
+    <div class="mc-n" id="msName" style="margin-top:10px">—</div>
+    <div class="mc-sec"><div class="mc-k">GOAL · 세부 달성 목표</div><div class="ms-goal" id="msGoal">—</div></div>
+    <div class="mc-sec"><div class="mc-k">ACTION · 추천 액션</div><ul class="jlist" id="msActions"></ul></div>
+    <div class="modal-nav"><button class="modal-close" id="msClose">닫기</button></div>
+  </div>
+</div>
+
+<!-- 페이스메이커 모달 -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="페이스메이커 상세">
+  <div class="modal-card" id="modalCard">
+    <div class="modal-grab" aria-hidden="true"></div>
+    <div class="mc-top">
+      <span class="mc-av"><img class="mc-fig" id="mcFig" src="assets/pacer1.png" alt="" /></span>
+      <div>
+        <div class="mc-n" id="mcName">—</div>
+        <div class="mc-j" id="mcJob">—</div>
+        <span class="mc-badge" id="mcBadge">—</span>
+      </div>
+    </div>
+    <div class="mc-sec"><div class="mc-k">COURSE · 먼저 지나온 구간</div><div class="mc-v" id="mcCourse">—</div></div>
+    <div class="mc-sec"><div class="mc-k">CONNECTION · 나와 이어지는 이야기</div><div class="mc-v" id="mcStory">—</div></div>
+
+    <div class="bk-k">STEP 1 · 날짜 선택</div>
+    <div class="bk-scroll" id="bkDates"></div>
+    <div class="bk-k">STEP 2 · 시간 선택 (24시간제)</div>
+    <div class="bk-times" id="bkTimes"></div>
+    <div class="bk-sel empty" id="bkSel">날짜와 시간을 선택해주세요</div>
+
+    <div class="modal-nav">
+      <button class="btn" id="bookBtn"><span>1:1 화상 상담 예약하기</span><span class="arw">→</span></button>
+      <button class="modal-close" id="modalClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 예약 확정 모달 -->
+<div class="bk-confirm" id="bkConfirm" role="dialog" aria-modal="true" aria-label="예약 확정">
+  <div class="bkc-card">
+    <div class="bkc-k">BOOKING CONFIRM</div>
+    <div class="bkc-n" id="bkcName">—</div>
+    <div class="bkc-t" id="bkcTime">—</div>
+    <p class="bkc-note">위 시간으로 1:1 화상 상담을 예약합니다. 확정 후에는 알림으로 링크가 전달돼요.</p>
+    <div class="bkc-row">
+      <button class="bkc-no" id="bkcNo">취소</button>
+      <button class="bkc-ok" id="bkcOk">예약 확정</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
