@@ -4,13 +4,13 @@
 
   function userPayload(){
     return [
-      "[호칭] " + (state.nick || "미입력"),
-      "[학년] " + (state.grade || "미입력"),
-      "[전공] " + (state.major || "미입력"),
-      "[희망 직무] " + (state.job || "미입력"),
-      "[어학·자격증] " + (state.cert || "미입력"),
-      "[잘 뛰는 구간 - 경험과 강점] " + (state.strength || "미입력"),
-      "[페이스가 흔들리는 구간 - 고민] " + (state.worry || "미입력")
+      "[호칭] " + (state.nick.trim() || "미입력"),
+      "[학년] " + (state.grade.trim() || "미입력"),
+      "[전공] " + (state.major.trim() || "미입력"),
+      "[희망 직무] " + (state.job.trim() || "미입력"),
+      "[어학·자격증] " + (state.cert.trim() || "미입력"),
+      "[잘 뛰는 구간 - 경험과 강점] " + (state.strength.trim() || "미입력"),
+      "[페이스가 흔들리는 구간 - 고민] " + (state.worry.trim() || "미입력")
     ].join("\n");
   }
 
@@ -34,7 +34,14 @@
     m.exps    = (list(m.exps).length ? list(m.exps) : fb.exps).slice(0,3);
     m.worries = (list(m.worries).length ? list(m.worries) : fb.worries).slice(0,2);
     m.courses = list(m.courses).length ? list(m.courses) : fb.courses;
-    m.strengthLine = clean(m.strengthLine || fb.strengthLine);
+    // Unanswered fields are not user facts, even if the AI supplies examples.
+    ['job','grade','major'].forEach(function(key){
+      if(!state[key].trim()) m[key] = '미입력';
+    });
+    [['cert','certs'],['strength','exps'],['worry','worries']].forEach(function(pair){
+      if(!state[pair[0]].trim()) m[pair[1]] = [];
+    });
+    m.strengthLine = state.strength.trim() ? clean(m.strengthLine || fb.strengthLine) : '미입력';
     m.reason = softenReason(m.reason || fb.reason);
     m.gaps = (Array.isArray(m.gaps) && m.gaps.length) ? m.gaps.slice(0,4).map(function(g){
       return { name: clean(g.name||'역량'), current: num(g.current,45), target: num(g.target,80), fix: clean(g.fix||'보완 액션 설정') };
@@ -92,13 +99,13 @@
     var c3 = w.replace(/\s/g,'').length>=15 && s.replace(/\s/g,'').length>=70;
     return {
       summary:{
-        job: state.job.trim() || DUMMY.job,
-        grade: state.grade || DUMMY.grade,
-        major: state.major.trim() || DUMMY.major,
-        certs: phrases(state.cert,4,DUMMY.certs),
-        exps: phrases(state.strength,3,DUMMY.exps),
-        worries: phrases(state.worry,2,DUMMY.worries),
-        strengthLine:'맡은 일을 끝까지 끌고 가는 힘',
+        job: state.job.trim() || '미입력',
+        grade: state.grade.trim() || '미입력',
+        major: state.major.trim() || '미입력',
+        certs: phrases(state.cert.trim(),4,[]),
+        exps: phrases(state.strength.trim(),3,[]),
+        worries: phrases(state.worry.trim(),2,[]),
+        strengthLine: state.strength.trim() ? '맡은 일을 끝까지 끌고 가는 힘' : '미입력',
         reason:'희망 직무와 적어주신 경험이 같은 흐름 위에 있고, 역할을 맡아 무엇을 해결했는지가 문장에 잘 드러나요. 지금 필요한 건 속도가 아니라 구간을 짧게 끊는 일이라, 다음 걸음만 하나씩 밟아도 충분히 나아갑니다.',
         courses: DUMMY.courses.slice(),
         gaps: JSON.parse(JSON.stringify(DUMMY.gaps)),
