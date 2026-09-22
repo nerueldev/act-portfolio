@@ -42,7 +42,7 @@
     <button role="menuitem" data-menu="pacer">페이스메이커<span class="mi">SOON</span></button>
   </div>
 </header>
-<div role="note" style="padding:10px 20px;text-align:center;background:#fff3cd;color:#5a4100;font-size:13px">프로토타입: 외부 직무 데이터·실제 예약은 미연동입니다. AI 실패 시 예시 결과가 표시될 수 있으며, 점수·자격·예약 완료 안내는 검증된 사실이 아닙니다.</div>
+<div class="proto-note" id="protoNote" role="note">프로토타입: 페이스메이커 프로필과 예약은 실제로 연결되지 않습니다. AI 응답에 실패하면 적어주신 내용만 정리한 결과가 표시됩니다.</div>
 
 <main>
 
@@ -307,13 +307,13 @@
       <div class="rhead">
         <div class="rk">ACT RUNNING RECORD</div>
         <h2 id="recTitle">러닝 기록이 완성됐어요.</h2>
-        <p id="recLead">적어주신 기록을 바탕으로 잘 뛰는 구간과 다음 걸음을 정리했어요.</p>
+        <p id="recLead">적어주신 경험과 강점, 해온 활동을 바탕으로 현재까지의 기록과 참고할 만한 활동을 정리했어요.</p>
         <div class="rmeta" id="recMeta"></div>
       </div>
 
       <div class="rmapwrap">
         <div class="rmap" id="rmap"></div>
-        <p class="rmap-hint">각 지점을 누르면 세부 달성 목표와 추천 액션을 볼 수 있어요</p>
+        <p class="rmap-hint">각 지점을 누르면 정리된 기록을 자세히 볼 수 있어요</p>
       </div>
 
       <div id="rBody"></div>
@@ -328,7 +328,8 @@
 
 <!-- AI 상담 -->
 <section class="view" id="view-ai-chat" data-view="ai-chat">
-  <div class="shell flow">
+  <!-- chat-flow: 헤더·제목·입력창을 고정하고 대화 내용만 안쪽에서 스크롤합니다. -->
+  <div class="shell flow chat-flow">
     <div class="pace-bar">
       <div class="pace-top">
         <span class="pace-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#2E6BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -343,8 +344,15 @@
           <path d="M4.4 5.6h15.2v10.2H10.6L5.6 19.4v-3.6H4.4z"/><path d="M8.6 10.6h6.8"/></svg></span>
         <div><h2>코스를 함께<br />점검해볼까요?</h2></div>
       </div>
-      <div class="chat" id="chat" aria-live="polite"></div>
-      <div class="chips" id="chatSuggest" style="margin-top:18px"></div>
+      <!-- 추천 질문은 AI 답변 바로 아래에 붙도록 채팅 흐름 안에 둡니다. -->
+      <div class="chat" id="chat" aria-live="polite">
+        <div class="chips chat-chips" id="chatSuggest" hidden></div>
+      </div>
+      <div id="mentorPrompt" class="optin" style="margin-top:18px"></div>
+      <!-- 입력창이 항상 화면 맨 아래에 오도록 이전 걸음 버튼을 그 위에 둡니다. -->
+      <div class="flow-nav">
+        <button class="flow-back" data-go="result">← 이전 걸음으로 돌아가기</button>
+      </div>
       <div class="chat-bar">
         <div class="chat-in">
           <textarea class="chat-ta" id="chatTa" rows="1" placeholder="궁금한 점을 편하게 적어주세요"></textarea>
@@ -353,10 +361,6 @@
               <path d="M4.4 12h14"/><path d="M12.6 6 18.8 12l-6.2 6"/></svg></button>
         </div>
       </div>
-    </div>
-    <div class="flow-nav">
-      <button class="btn" data-go="pacemaker"><span>해결되지 않은 고민이 있다면? 페이스메이커 매칭하기</span></button>
-      <button class="flow-back" data-go="result">← 이전 걸음으로 돌아가기</button>
     </div>
   </div>
 </section>
@@ -403,21 +407,22 @@
 
 </main>
 
-<!-- 마일스톤 모달 -->
-<div class="modal" id="msModal" role="dialog" aria-modal="true" aria-label="마일스톤 상세">
+<!-- 러닝맵 기록 구간 모달 -->
+<div class="modal" id="msModal" role="dialog" aria-modal="true" aria-label="기록 구간 상세">
   <div class="modal-card" id="msCard">
     <div class="modal-grab" aria-hidden="true"></div>
-    <div class="mc-k" id="msK">MILESTONE</div>
+    <div class="mc-k" id="msK">RECORD</div>
     <div class="mc-n" id="msName" style="margin-top:10px">—</div>
-    <div class="mc-sec"><div class="mc-k">GOAL · 세부 달성 목표</div><div class="ms-goal" id="msGoal">—</div></div>
-    <div class="mc-sec"><div class="mc-k">ACTION · 추천 액션</div><ul class="jlist" id="msActions"></ul></div>
+    <div class="mc-sec"><div class="mc-k">RECORD · 구간 설명</div><div class="ms-goal" id="msGoal">—</div></div>
+    <div class="mc-sec"><div class="mc-k">REFERENCE · 참고 활동</div><ul class="jlist" id="msActions"></ul></div>
     <div class="modal-nav"><button class="modal-close" id="msClose">닫기</button></div>
   </div>
 </div>
 
 <!-- 페이스메이커 모달 -->
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="페이스메이커 상세">
-  <div class="modal-card" id="modalCard">
+  <!-- split: 프로필과 예약 버튼은 고정하고 상세·예약 슬롯만 안쪽에서 스크롤합니다. -->
+  <div class="modal-card split" id="modalCard">
     <div class="modal-grab" aria-hidden="true"></div>
     <div class="mc-top">
       <span class="mc-av"><img class="mc-fig" id="mcFig" src="assets/pacer1.png" alt="" /></span>
@@ -427,14 +432,16 @@
         <span class="mc-badge" id="mcBadge">—</span>
       </div>
     </div>
-    <div class="mc-sec"><div class="mc-k">COURSE · 먼저 지나온 구간</div><div class="mc-v" id="mcCourse">—</div></div>
-    <div class="mc-sec"><div class="mc-k">CONNECTION · 나와 이어지는 이야기</div><div class="mc-v" id="mcStory">—</div></div>
+    <div class="mc-body">
+      <div class="mc-sec"><div class="mc-k">COURSE · 먼저 지나온 구간</div><div class="mc-v" id="mcCourse">—</div></div>
+      <div class="mc-sec"><div class="mc-k">CONNECTION · 나와 이어지는 이야기</div><div class="mc-v" id="mcStory">—</div></div>
 
-    <div class="bk-k">STEP 1 · 날짜 선택</div>
-    <div class="bk-scroll" id="bkDates"></div>
-    <div class="bk-k">STEP 2 · 시간 선택 (24시간제)</div>
-    <div class="bk-times" id="bkTimes"></div>
-    <div class="bk-sel empty" id="bkSel">날짜와 시간을 선택해주세요</div>
+      <div class="bk-k">STEP 1 · 날짜 선택</div>
+      <div class="bk-scroll" id="bkDates"></div>
+      <div class="bk-k">STEP 2 · 시간 선택 (24시간제)</div>
+      <div class="bk-times" id="bkTimes"></div>
+      <div class="bk-sel empty" id="bkSel">날짜와 시간을 선택해주세요</div>
+    </div>
 
     <div class="modal-nav">
       <button class="btn" id="bookBtn"><span>1:1 화상 상담 예약하기</span><span class="arw">→</span></button>
@@ -449,7 +456,7 @@
     <div class="bkc-k">BOOKING CONFIRM</div>
     <div class="bkc-n" id="bkcName">—</div>
     <div class="bkc-t" id="bkcTime">—</div>
-    <p class="bkc-note">위 시간으로 1:1 화상 상담을 예약합니다. 확정 후에는 알림으로 링크가 전달돼요.</p>
+    <p class="bkc-note">프로토타입 화면입니다. 실제 예약이 접수되거나 상담 링크가 전달되지는 않습니다.</p>
     <div class="bkc-row">
       <button class="bkc-no" id="bkcNo">취소</button>
       <button class="bkc-ok" id="bkcOk">예약 확정</button>

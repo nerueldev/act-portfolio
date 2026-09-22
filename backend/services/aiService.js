@@ -1,71 +1,104 @@
-const BASE = 'https://generativelanguage.googleapis.com/v1beta/';
+const DEFAULT_URL = 'https://factchat-cloud.mindlogic.ai/v1/gateway';
+
 function failure(code, message, status = 502) {
   return Object.assign(new Error(message), { code, status });
 }
-async function request(resource, body) {
+
+// vercel.json의 maxDuration(60초) 안에서 직무 데이터 조회 시간까지 감당해야 하므로 상한을 둡니다.
+function timeoutMs() {
+  return Math.min(50000, Math.max(1000, Number(process.env.API_TIMEOUT_MS) || 45000));
+}
+
+function endpoint() {
+  const base = (process.env.FACTCHAT_API_URL || DEFAULT_URL).trim().replace(/\/$/, '');
+  return /\/chat\/completions$/.test(base) ? base : `${base}/chat/completions`;
+}
+
+function authHeaders() {
+  const key = (process.env.FACTCHAT_API_KEY || '').trim();
+  return {
+    'Content-Type': 'application/json',
+    ...(key ? { Authorization: `Bearer ${key}`, 'x-api-key': key } : {})
+  };
+}
+
+function extractText(data) {
+  const openAi = data?.choices?.[0]?.message?.content;
+  if (typeof openAi === 'string') return openAi.trim();
+  if (Array.isArray(openAi)) return openAi.map(p => p.text || '').join('').trim();
+  const gemini = (data?.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
+  if (gemini) return gemini;
+  if (typeof data?.text === 'string') return data.text.trim();
+  return '';
+}
+
+// 참고자료는 문자열을 잘라내면 JSON이 깨지므로 항목 단위로 줄여 예산을 맞춥니다.
+function renderCareerData(careerData, budget = 20000) {
+  if (!careerData) return '';
+  const sources = (careerData.sources || []).map(s => ({ source: s.source, items: s.items.slice() }));
+  let payload = { ...careerData, sources };
+  // 가장 항목이 많은 출처부터 하나씩 줄여 모든 출처가 최소 1건씩은 남도록 합니다.
+  while (JSON.stringify(payload).length > budget) {
+    const largest = sources.filter(s => s.items.length > 1).sort((a, b) => b.items.length - a.items.length)[0];
+    if (!largest) break;
+    largest.items.pop();
+    payload = { ...careerData, sources };
+  }
+  const text = JSON.stringify(payload);
+  return text.length > budget ? JSON.stringify({ ...careerData, sources: [] }) : text;
+}
+
+async function generate(userText, systemText, jsonMode, context = {}) {
+  if (!process.env.FACTCHAT_API_KEY?.trim()) throw failure('AUTH', 'FACTCHAT_API_KEY가 설정되지 않았습니다.', 503);
+  const model = (process.env.FACTCHAT_MODEL || '').trim();
+  const careerData = renderCareerData(context.careerData);
+  const userContent = careerData
+    ? `${userText}\n\n[직무 데이터 참고자료]\n${careerData}`
+    : userText;
+  const body = {
+    model,
+    messages: [
+      { role: 'system', content: systemText },
+      { role: 'user', content: userContent }
+    ],
+    temperature: 0.7,
+    max_tokens: 8192,
+    ...(jsonMode ? { response_format: { type: 'json_object' } } : {})
+  };
   let response;
   try {
-    response = await fetch(BASE + resource, {
-      method: body ? 'POST' : 'GET',
-      signal: AbortSignal.timeout(Math.min(60000, Math.max(1000, Number(process.env.API_TIMEOUT_MS) || 60000))),
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY.trim() },
-      ...(body ? { body: JSON.stringify(body) } : {})
+    response = await fetch(endpoint(), {
+      method: 'POST',
+      signal: AbortSignal.timeout(timeoutMs()),
+      headers: authHeaders(),
+      body: JSON.stringify(body)
     });
   } catch (err) {
     if (['TimeoutError', 'AbortError'].includes(err.name)) throw failure('TIMEOUT', 'AI 응답 대기 시간을 초과했습니다. 잠시 후 다시 시도하세요.', 504);
-    throw failure('NETWORK', '서버에서 Gemini에 연결하지 못했습니다. 인터넷·프록시·방화벽 설정을 확인하세요.');
+    throw failure('NETWORK', 'FactChat에 연결하지 못했습니다. 엔드포인트와 네트워크를 확인하세요.');
   }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const reasons = (data.error?.details || []).map(x => x.reason || '').join(' ');
-    const auth = /API_KEY|PERMISSION|UNAUTHENTICATED/.test(reasons) || [401,403].includes(response.status);
-    if (auth) throw failure('AUTH', 'Gemini 키가 유효하지 않거나 권한·API 키 제한에 의해 거부되었습니다.', 502);
-    if (response.status === 429) throw failure('QUOTA', 'Gemini 사용량·요청 한도에 도달했습니다. 해당 프로젝트의 할당량과 결제 상태를 확인하세요.', 429);
-    if (response.status === 404) throw failure('MODEL', '설정한 모델을 사용할 수 없습니다. GEMINI_MODEL을 비우면 지원 모델을 자동 탐색합니다.');
-    if (response.status === 400) throw failure('BAD_REQUEST', 'Gemini가 요청을 거부했습니다. API 키, 모델 및 생성 옵션의 지원 여부를 확인하세요.');
-    throw failure('UPSTREAM', 'Gemini 서비스 오류가 발생했습니다. 잠시 후 다시 시도하세요.');
+    if ([401, 403].includes(response.status)) throw failure('AUTH', 'FactChat API 키 또는 권한을 확인하세요.', 502);
+    if (response.status === 429) throw failure('QUOTA', 'FactChat 요청 한도에 도달했습니다.', 429);
+    throw failure('UPSTREAM', data.error?.message || 'FactChat 서비스 오류가 발생했습니다.');
   }
-  return data;
-}
-let cachedModel = '';
-async function resolveModel() {
-  const configured = (process.env.GEMINI_MODEL || '').trim().replace(/^models\//, '');
-  if (configured) return configured;
-  if (cachedModel) return cachedModel;
-  let models = [], token = '';
-  do {
-    const data = await request('models?pageSize=100' + (token ? '&pageToken=' + encodeURIComponent(token) : ''));
-    models.push(...(data.models || [])); token = data.nextPageToken || '';
-  } while (token);
-  const supported = models.filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini.*flash/.test(m.name) && !/image|audio|live|tts|robotics|embedding/.test(m.name));
-  supported.sort((a,b) => {
-    const rank = m => (/preview|exp/.test(m.name) ? 10 : 0) + (/lite/.test(m.name) ? 0 : 1);
-    return rank(a)-rank(b) || b.name.localeCompare(a.name, undefined, {numeric:true});
-  });
-  if (!supported.length) throw failure('MODEL', '자동 선택 가능한 Flash 모델이 없습니다. 계정에서 지원되는 GEMINI_MODEL을 직접 설정하세요.');
-  cachedModel = supported[0].name.replace(/^models\//,'');
-  console.log('[ACT] Selected model:', cachedModel);
-  return cachedModel;
-}
-async function generate(userText, systemText, jsonMode) {
-  const model = await resolveModel();
-  const data = await request('models/' + encodeURIComponent(model) + ':generateContent', {
-    system_instruction: { parts: [{ text: systemText }] },
-    contents: [{ role: 'user', parts: [{ text: userText }] }],
-    generationConfig: { temperature: 0.7, maxOutputTokens: 8192, ...(jsonMode ? { responseMimeType: 'application/json' } : {}) }
-  });
-  const candidate = data.candidates?.[0];
-  if (data.promptFeedback?.blockReason || ['SAFETY','RECITATION'].includes(candidate?.finishReason)) throw failure('BLOCKED','AI가 응답 생성을 제한했습니다. 입력 내용을 확인해 주세요.');
-  if (candidate?.finishReason === 'MAX_TOKENS') throw failure('TRUNCATED','AI 응답이 길이 제한으로 중단됐습니다. 입력이나 프롬프트를 간결하게 수정하세요.');
-  let text = (candidate?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
-  if (!text) throw failure('EMPTY','AI가 빈 응답을 반환했습니다. 다시 시도하세요.');
+  let text = extractText(data);
+  if (!text) throw failure('EMPTY', 'AI가 빈 응답을 반환했습니다. 다시 시도하세요.');
   if (jsonMode) {
-    text = text.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+    text = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+    let parsed;
     try {
-      const parsed = JSON.parse(text);
-      if (!parsed.summary || typeof parsed.summary !== 'object' || Array.isArray(parsed.summary)) throw new Error();
-    } catch { throw failure('FORMAT','AI 분석 응답 형식이 올바르지 않습니다. 분석 프롬프트의 JSON 구조를 확인하세요.'); }
+      parsed = JSON.parse(text);
+    } catch {
+      parsed = null;
+    }
+    const valid = parsed && (context.validate ? context.validate(parsed) : true);
+    // lenient 모드에서는 형식이 어긋나도 원문을 살려 상담이 끊기지 않게 합니다.
+    if (!valid && !context.lenient) throw failure('FORMAT', 'AI 응답 형식이 올바르지 않습니다.', 502);
+    return { text, parsed: valid ? parsed : null };
   }
-  return text;
+  return { text, parsed: null };
 }
-module.exports = { generate };
+
+module.exports = { generate, renderCareerData };
