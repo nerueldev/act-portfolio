@@ -348,10 +348,11 @@
       <div class="chat" id="chat" aria-live="polite">
         <div class="chips chat-chips" id="chatSuggest" hidden></div>
       </div>
-      <div id="mentorPrompt" class="optin" style="margin-top:18px"></div>
-      <!-- 입력창이 항상 화면 맨 아래에 오도록 이전 걸음 버튼을 그 위에 둡니다. -->
-      <div class="flow-nav">
+      <!-- 입력창이 항상 화면 맨 아래에 오도록 이전 걸음 버튼을 그 위에 둡니다.
+           멘토 연결은 항상 보이되, AI 상담을 일정 횟수 거치거나 AI가 추천하면 열립니다. -->
+      <div class="flow-nav chat-nav">
         <button class="flow-back" data-go="result">← 이전 걸음으로 돌아가기</button>
+        <button class="mentor-link locked" id="mentorLink" type="button" aria-disabled="true">🔒 멘토 연결</button>
       </div>
       <div class="chat-bar">
         <div class="chat-in">

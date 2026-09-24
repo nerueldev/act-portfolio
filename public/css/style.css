@@ -382,7 +382,20 @@ body[data-mood="worry"] .bloom.b1{ background:#BDB6FF; opacity:.48; }
 .chat-flow > *{ flex:none; }
 .chat-flow .flow-body{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding-bottom:0; overflow:hidden; }
 .chat-flow .chat{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-bottom:4px; }
-.chat-flow .optin{ flex:none; }
+/* 멘토 추천은 대화 흐름 안의 작은 안내로 둡니다. 고정 높이 화면 밖에 큰 카드를 두면 대화 영역이 눌려 사라집니다. */
+.chat-nav{ flex-direction:row; justify-content:space-between; align-items:center; }
+.chat-nav .flow-back{ align-self:auto; white-space:nowrap; padding:10px 8px; }
+.mentor-link{ white-space:nowrap; font-size:12.5px; font-weight:700; color:var(--blue); padding:10px 14px; border-radius:var(--r-pill);
+  background:rgba(46,107,255,.08); transition:background .2s var(--ease); }
+.mentor-link:hover{ background:rgba(46,107,255,.15); }
+.mentor-link.locked{ color:var(--ink-45); background:rgba(14,27,46,.05); font-weight:600; }
+.mentor-link.locked:hover{ background:rgba(14,27,46,.08); }
+.mentor-nudge{ margin:4px 0 10px 46px; padding:12px 14px; border-radius:var(--r-sm); background:rgba(46,107,255,.07);
+  border:1px solid rgba(46,107,255,.18); font-size:12.5px; color:var(--ink-70); line-height:1.6; }
+.mentor-nudge-acts{ margin-top:9px; display:flex; gap:8px; flex-wrap:wrap; }
+.mentor-nudge-acts button{ padding:7px 13px; border-radius:var(--r-pill); font-size:12px; font-weight:700; }
+.mentor-nudge-go{ background:var(--blue); color:#fff; }
+.mentor-nudge-x{ background:#fff; color:var(--ink-70); border:1px solid var(--ink-15); }
 .chat-flow .flow-nav{ flex:none; padding-bottom:0; }
 .chat-flow .chat-bar{ flex:none; position:relative; padding-bottom:12px; }
 /* 대화가 입력창 아래로 흘러가지 않으므로 페이드 레이어는 끕니다. 켜두면 위쪽 '이전 걸음' 버튼까지 흐려집니다. */

@@ -28,8 +28,9 @@
     var m = json.summary;
     m.job = clean(m.job || fb.job); m.grade = clean(m.grade || fb.grade); m.major = clean(m.major || fb.major);
     m.certs   = list(m.certs).length ? list(m.certs) : fb.certs;
-    // exps·worries는 분석 프롬프트가 반환하지 않는 필드입니다. 사용자 입력에서 직접 뽑습니다.
-    m.exps    = (list(m.exps).length ? list(m.exps) : fb.exps).slice(0,3);
+    // 요약 카드는 AI가 해석한 exps를 우선하고, 없으면 AI가 정리한 experience를 씁니다.
+    // 입력 원문을 잘라 쓰는 fb는 AI가 두 값을 모두 주지 않았을 때만 사용합니다.
+    m.exps    = (list(m.exps).length ? list(m.exps) : list(m.experience).length ? list(m.experience) : fb.exps).slice(0,3);
     m.worries = (list(m.worries).length ? list(m.worries) : fb.worries).slice(0,2);
     // Unanswered fields are not user facts, even if the AI supplies examples.
     ['job','grade','major'].forEach(function(key){
@@ -430,9 +431,26 @@
   }
   /* ── AI 상담 ── */
   var chat = document.getElementById('chat'), chatTa = document.getElementById('chatTa'),
-      chatSend = document.getElementById('chatSend'), chatSuggest = document.getElementById('chatSuggest'),
-      mentorPrompt = document.getElementById('mentorPrompt');
+      chatSend = document.getElementById('chatSend'), chatSuggest = document.getElementById('chatSuggest');
   var chatLog = [];
+  /* 멘토 연결은 AI 상담을 건너뛰지 않도록 MENTOR_UNLOCK_TURNS번 대화하거나 AI가 추천하면 열립니다.
+     열린 뒤에는 닫으면 몇 턴 쉬고, 직접 요청하면 언제든 다시 보여줍니다. */
+  var MENTOR_UNLOCK_TURNS = 2, MENTOR_COOLDOWN_TURNS = 3, MENTOR_NUDGE_TURN = 5;
+  var MENTOR_REQUEST_RE = /(멘토|선배|현직자|페이스메이커|1:1|일대일|사람(과|이랑|한테)|직접\s*상담|상담\s*(연결|받|신청))/;
+  var mentorState = { turn:0, cooldownUntil:0, shownOnce:false, unlocked:false };
+  var mentorLink = document.getElementById('mentorLink');
+  function turnsToUnlock(){ return Math.max(1, MENTOR_UNLOCK_TURNS - mentorState.turn); }
+  function renderMentorLink(){
+    mentorLink.classList.toggle('locked', !mentorState.unlocked);
+    mentorLink.setAttribute('aria-disabled', String(!mentorState.unlocked));
+    // 잠긴 동안에는 data-go를 빼서 공통 화면 이동 핸들러가 동작하지 않게 합니다.
+    if(mentorState.unlocked){ mentorLink.setAttribute('data-go','pacemaker'); mentorLink.textContent = '멘토 연결하기 →'; }
+    else { mentorLink.removeAttribute('data-go'); mentorLink.textContent = '🔒 멘토 연결 · '+turnsToUnlock()+'회 남음'; }
+  }
+  mentorLink.addEventListener('click', function(){
+    if(!mentorState.unlocked) toast('AI와 '+turnsToUnlock()+'번 더 이야기하면 멘토 연결이 열려요');
+  });
+  renderMentorLink();
   /* 대화 목록만 스크롤합니다. scrollIntoView를 쓰면 고정해둔 화면 전체가 함께 움직입니다. */
   function scrollChatToEnd(){
     chat.scrollTo({ top: chat.scrollHeight, behavior:'smooth' });
@@ -486,16 +504,46 @@
   function stripLegacyTags(text){
     return String(text).replace(/\[추천질문:[^\]]*\]/ig,'').replace(/\[멘토연결:\s*(?:true|false)\]/ig,'').trim();
   }
-  function updateTutorMeta(res){
+  /* 직접 요청은 AI 판단과 무관하게 항상, AI 추천은 쉬는 턴이 아닐 때만,
+     대화가 길어지면 한 번만 가볍게 안내합니다. */
+  function shouldNudgeMentor(userText, aiMentor){
+    // 잠긴 상태의 직접 요청은 거절 대신 멘토에게 가져갈 질문을 정리하도록 안내합니다.
+    if(MENTOR_REQUEST_RE.test(userText)) return mentorState.unlocked ? 'request' : 'prep';
+    if(mentorState.turn < mentorState.cooldownUntil) return '';
+    if(aiMentor) return 'ai';
+    if(!mentorState.shownOnce && mentorState.turn >= MENTOR_NUDGE_TURN) return 'long';
+    return '';
+  }
+  var MENTOR_COPY = {
+    request:'원하시면 지금 바로 페이스메이커와 1:1로 이야기해볼 수 있어요.',
+    ai:'이 부분은 실제 경험이 있는 페이스메이커에게 물어보면 더 구체적으로 들을 수 있어요.',
+    long:'지금까지 나눈 이야기를 바탕으로 페이스메이커와 함께 코스를 점검해볼 수도 있어요.',
+    prep:'멘토에게 가져갈 질문을 AI와 먼저 정리해볼까요? 궁금한 점을 조금 더 이야기해주시면 멘토 연결이 열려요.'
+  };
+  function showMentorNudge(kind){
+    var old = chat.querySelector('.mentor-nudge'); if(old) old.remove();
+    if(!kind) return;
+    mentorState.shownOnce = true;
+    var el = document.createElement('div');
+    el.className = 'mentor-nudge';
+    el.innerHTML = esc(MENTOR_COPY[kind]) + (kind === 'prep' ? '' :
+      '<div class="mentor-nudge-acts"><button class="mentor-nudge-go" type="button" data-go="pacemaker">멘토 보기</button>'
+      + '<button class="mentor-nudge-x" type="button">계속 질문하기</button></div>');
+    chat.appendChild(el);
+  }
+  chat.addEventListener('click', function(e){
+    if(!e.target.closest('.mentor-nudge-x')) return;
+    var n = e.target.closest('.mentor-nudge'); if(n) n.remove();
+    mentorState.cooldownUntil = mentorState.turn + MENTOR_COOLDOWN_TURNS;
+    chatTa.focus();
+  });
+  function updateTutorMeta(res, userText){
+    mentorState.turn++;
+    if(res.mentor || mentorState.turn >= MENTOR_UNLOCK_TURNS) mentorState.unlocked = true;
+    renderMentorLink();
+    showMentorNudge(shouldNudgeMentor(userText || '', !!res.mentor));
+    // 추천 질문은 멘토 안내 아래에 두어 안내를 닫지 않아도 바로 다음 질문을 고를 수 있게 합니다.
     showSuggestions(res.suggestions && res.suggestions.length ? res.suggestions : INITIAL_QUESTIONS);
-    if(res.mentor){
-      mentorPrompt.classList.add('show');
-      mentorPrompt.innerHTML = '<div class="optin-k">MENTOR CONNECTION</div><h3>이 질문은 멘토와 함께 더 구체화해볼 수 있어요.</h3><p>AI 상담에서 정리한 내용을 바탕으로 관련 페이스메이커를 확인해보세요.</p><button class="optin-btn" type="button" data-go="pacemaker">멘토 연결하기</button>';
-    }else{
-      // 멘토 연결이 필요한 질문에서만 버튼을 노출합니다.
-      mentorPrompt.classList.remove('show');
-      mentorPrompt.innerHTML = '';
-    }
   }
   chatSuggest.addEventListener('click', function(e){ var c = e.target.closest('.chip'); if(!c) return; send(c.textContent.trim()); });
   chatTa.addEventListener('input', function(){ chatTa.style.height='auto'; chatTa.style.height = Math.min(120, chatTa.scrollHeight)+'px'; });
@@ -512,14 +560,14 @@
       t.remove();
       var visibleReply = stripLegacyTags(res.text);
       bubble(visibleReply);
-      updateTutorMeta(res);
+      updateTutorMeta(res, text);
       chatLog.push({role:'user',text:text}); chatLog.push({role:'act',text:clean(visibleReply)});
     }catch(err){
       console.error('[ACT] 채팅 오류 → 로컬 응답으로 대체:', err);
       t.remove(); alert("AI 요청 실패: " + (err.message || "알 수 없는 오류") + "\n이후 표시되는 내용은 실제 AI 분석이 아닌 예시 응답입니다.");
       var fb = localReply(text);
       bubble(fb.text);
-      updateTutorMeta(fb);
+      updateTutorMeta(fb, text);
       chatLog.push({role:'user',text:text}); chatLog.push({role:'act',text:fb.text});
     }
   }
