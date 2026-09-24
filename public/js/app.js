@@ -357,7 +357,7 @@
     });
     html += '<div class="rm-runner" style="left:'+pct(runnerIdx)+'%">'
           + '<span class="rr-ring"></span>'
-          + '<span class="rr-body"><svg viewBox="0 0 32 32"><g transform="translate(16,15.5) scale(.95)" stroke="#2E6BFF" fill="#2E6BFF"><use href="#runnerGlyph"/></g></svg></span>'
+          + '<span class="rr-body"><svg viewBox="0 0 32 32"><g transform="translate(16,15.5) scale(.95)" stroke="currentColor" fill="currentColor"><use href="#runnerGlyph"/></g></svg></span>'
           + '</div>';
     html += '<div class="rm-bubble" style="left:'+pct(runnerIdx)+'%"><b>NOW</b>현재 구간: '+esc(nodes[runnerIdx]?.k || '경험')+'</div>';
 
@@ -732,11 +732,16 @@
     toast('페이스메이커 활동 신청이 접수됐어요');
   });
 
+  /* 랜딩 러너 애니메이션 — 무대를 누르면 처음부터 다시 달립니다. */
+  var heroStage = document.getElementById('heroStage');
+  heroStage.addEventListener('click', function(){
+    heroStage.classList.add('replay'); void heroStage.offsetWidth; heroStage.classList.remove('replay');
+  });
+
   /* REVEAL */
   var io = new IntersectionObserver(function(en){
     en.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); } });
   }, { threshold:.2, rootMargin:'0px 0px -8% 0px' });
   document.querySelectorAll('.loop-card').forEach(function(el,i){ el.style.transitionDelay = (i*90)+'ms'; io.observe(el); });
-
   go((location.hash || '#start').slice(1), false);
 })();

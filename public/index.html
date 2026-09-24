@@ -8,14 +8,11 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&display=swap" rel="stylesheet" />
 
 <link rel="stylesheet" href="css/style.css" />
 </head>
 <body data-mood="base">
-
-<div class="ambient" aria-hidden="true"><div class="bloom b1"></div><div class="bloom b2"></div><div class="bloom b3"></div></div>
-<div class="grain" aria-hidden="true"></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <g id="runnerGlyph" fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
@@ -49,10 +46,30 @@
 <!-- LANDING -->
 <section class="view active" id="view-start" data-view="start">
   <div class="shell hero">
-    <span class="kicker"><i></i>Ready, Set, ACT!</span>
-    <h1>혼자 고민하는 커리어 준비,<br /><em>내 페이스에 맞춰 찾는 나만의 트랙</em></h1>
-    <p class="lead">내 경험과 역량을 살펴보고,<br />나에게 맞는 다음 걸음과 페이스메이커를 만나보세요.</p>
-    <div class="hero-image-wrapper"><img src="assets/runner.jpg" alt="러닝 궤적 메인 이미지" /></div>
+    <!-- 러너가 달려 지나간 자리에 ACT가 드러납니다. 누르면 다시 재생합니다. -->
+    <div class="stage" id="heroStage" role="img" aria-label="러너가 달려가며 ACT 로고가 나타나는 애니메이션">
+      <div class="stage-word" aria-hidden="true">ACT<span class="dot">.</span></div>
+      <div class="stage-runner" aria-hidden="true">
+        <span class="trail"><i></i><i></i><i></i><i></i></span>
+        <svg class="runner" viewBox="0 0 100 124">
+          <g class="rn-body">
+            <g class="rn-limb rn-arm b"><line x1="57" y1="36" x2="57" y2="55"/><g class="rn-fore"><line x1="57" y1="55" x2="57" y2="71"/></g></g>
+            <g class="rn-limb rn-leg b"><line x1="50" y1="64" x2="50" y2="90"/><g class="rn-shin"><line x1="50" y1="90" x2="50" y2="115"/><line x1="50" y1="115" x2="58" y2="115"/></g></g>
+            <line class="rn-torso" x1="50" y1="64" x2="57" y2="36"/>
+            <circle class="rn-head" cx="62" cy="21" r="9"/>
+            <g class="rn-limb rn-leg f"><line x1="50" y1="64" x2="50" y2="90"/><g class="rn-shin"><line x1="50" y1="90" x2="50" y2="115"/><line x1="50" y1="115" x2="58" y2="115"/></g></g>
+            <g class="rn-limb rn-arm f"><line x1="57" y1="36" x2="57" y2="55"/><g class="rn-fore"><line x1="57" y1="55" x2="57" y2="71"/></g></g>
+          </g>
+        </svg>
+      </div>
+      <div class="stage-track" aria-hidden="true"><span>START</span></div>
+    </div>
+
+    <div class="hero-copy">
+      <span class="kicker"><i></i>Ready, Set, ACT!</span>
+      <h1>혼자 고민하는 커리어 준비,<br /><em>내 페이스에 맞춰 찾는 나만의 트랙</em></h1>
+      <p class="lead">내 경험과 역량을 살펴보고,<br />나에게 맞는 다음 걸음과 페이스메이커를 만나보세요.</p>
+    </div>
   </div>
 
   <div class="shell sec">
@@ -60,21 +77,17 @@
     <h2>나의 경험을 방향으로,<br />방향을 다음 걸음으로</h2>
     <p class="sub">당신의 기록이 다음 러너의 코스를 단축시키고, 페이스메이커의 데이터가 모여 더 정교한 가이드를 제공하는 <b>선순환</b>을 경험하세요.</p>
     <div class="loop">
-      <article class="loop-card"><div class="loop-km">01</div><div class="loop-b"><h3>START | 나를 살펴보기</h3><p>전공·경험·역량을 바탕으로<br />지금 나의 위치를 확인합니다.</p></div></article>
-      <div class="loop-arrow">↓</div>
-      <article class="loop-card"><div class="loop-km">02</div><div class="loop-b"><h3>PACE CHECK | AI와 방향 잡기</h3><p>ACT만의 커리어 전문 AI가<br />나의 이야기를 정리하고<br />목표 직무에 필요한 다음 행동을 찾아갑니다.</p></div></article>
-      <div class="loop-arrow">↓</div>
-      <article class="loop-card"><div class="loop-km">03</div><div class="loop-b"><h3>PACEMAKER | 멘토 매칭하기</h3><p>직무 이해도를 갖춘 페이스메이커와<br />대화를 나눠볼 수 있어요.</p></div></article>
-      <div class="loop-arrow">↓</div>
-      <article class="loop-card"><div class="loop-km">04</div><div class="loop-b"><h3>NEXT RUN | 다음 사람의 길이 되기</h3><p>남긴 멘토링 후기를 통해<br />또 다른 러너에게 도움으로 이어집니다.</p></div></article>
+      <article class="loop-card"><div class="loop-km">01</div><div class="loop-b"><span class="loop-tag">START</span><h3>나를 살펴보기</h3><p>전공·경험·역량을 바탕으로<br />지금 나의 위치를 확인합니다.</p></div></article>
+      <article class="loop-card"><div class="loop-km">02</div><div class="loop-b"><span class="loop-tag">PACE CHECK</span><h3>AI와 방향 잡기</h3><p>ACT만의 커리어 전문 AI가<br />나의 이야기를 정리하고<br />목표 직무에 필요한 다음 행동을 찾아갑니다.</p></div></article>
+      <article class="loop-card"><div class="loop-km">03</div><div class="loop-b"><span class="loop-tag">PACEMAKER</span><h3>멘토 매칭하기</h3><p>직무 이해도를 갖춘 페이스메이커와<br />대화를 나눠볼 수 있어요.</p></div></article>
+      <article class="loop-card"><div class="loop-km">04</div><div class="loop-b"><span class="loop-tag">NEXT RUN</span><h3>다음 사람의 길이 되기</h3><p>남긴 멘토링 후기를 통해<br />또 다른 러너에게 도움으로 이어집니다.</p></div></article>
     </div>
   </div>
 
   <div class="shell cta-wrap">
     <div class="flag-mark" aria-hidden="true"></div>
-    <h2 style="font-size:var(--t-h2);font-weight:800;letter-spacing:-.04em;line-height:1.34;">나만의 코스를 달릴 준비가 되었다면,<br />이제 첫 걸음을 시작해보세요.</h2>
-    <div style="height:22px"></div>
-    <button class="btn" data-go="consent"><span>ACT 시작하기</span><span class="arw">→</span></button>
+    <h2 class="cta-h">나만의 코스를 달릴 준비가 되었다면,<br />이제 첫 걸음을 시작해보세요.</h2>
+        <button class="btn" data-go="consent"><span>ACT 시작하기</span><span class="arw">→</span></button>
     <p class="cta-note">약 4분 소요 · 언제든 잠시 멈춰도 괜찮아요</p>
   </div>
 
@@ -89,7 +102,7 @@
   <div class="shell flow">
     <div class="pace-bar">
       <div class="pace-top">
-        <span class="pace-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#2E6BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <span class="pace-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 2.8 20 6v5.6c0 4.7-3.3 8.3-8 9.6-4.7-1.3-8-4.9-8-9.6V6z"/><path d="M8.8 12.2 11.2 14.6 15.6 10"/></svg></span>
         <span class="pace-step">STEP 01 / 05</span><span class="pace-name">출발선 서기</span>
       </div>
@@ -97,7 +110,7 @@
     </div>
     <div class="flow-body">
       <div class="step-head">
-        <span class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#2E6BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <span class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 2.8 20 6v5.6c0 4.7-3.3 8.3-8 9.6-4.7-1.3-8-4.9-8-9.6V6z"/><path d="M8.8 12.2 11.2 14.6 15.6 10"/></svg></span>
         <div><h2>출발 전에,<br />딱 하나만 확인할게요.</h2>
           <p>코스를 정확히 그리려면 최소한의 정보가 필요해요. 무엇을 어디에 쓰는지 먼저 알려드릴게요.</p></div>
@@ -120,7 +133,7 @@
         </details>
         <label class="agree" id="agreeBox">
           <input type="checkbox" id="agreeChk" />
-          <span class="box"><svg viewBox="0 0 14 14" fill="none"><path d="M2 7.4 5.4 11 12 3.4" stroke="#8BF43C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="box"><svg viewBox="0 0 14 14" fill="none"><path d="M2 7.4 5.4 11 12 3.4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <span class="lb">개인정보 수집 및 이용에 동의합니다<small>필수 · 동의해야 다음 걸음으로 갈 수 있어요</small></span>
         </label>
       </div>
@@ -137,7 +150,7 @@
   <div class="shell flow">
     <div class="pace-bar">
       <div class="pace-top">
-        <span class="pace-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#2E6BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <span class="pace-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M5 21V4.2c3.6-1.8 6.4 1.4 10 .2v9c-3.6 1.2-6.4-2-10-.2"/></svg></span>
         <span class="pace-step">STEP 02 / 05</span><span class="pace-name">현위치</span>
       </div>
@@ -145,7 +158,7 @@
     </div>
     <div class="flow-body">
       <div class="step-head">
-        <span class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#2E6BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <span class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <path d="M5 21V4.2c3.6-1.8 6.4 1.4 10 .2v9c-3.6 1.2-6.4-2-10-.2"/></svg></span>
         <div><h2>어디를 향하고 있나요?</h2>
           <p>정해진 형식은 없어요. 떠오르는 대로 말하듯 적어주시면, 나머지는 제가 정리할게요.</p></div>
@@ -189,7 +202,7 @@
   <div class="shell flow">
     <div class="pace-bar">
       <div class="pace-top">
-        <span class="pace-ico warm"><svg viewBox="0 0 24 24" fill="none" stroke="#0A9E7C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <span class="pace-ico warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 18 9 9.4l4.2 4.6L21 4.6"/><path d="M15.4 4.6H21V10"/></svg></span>
         <span class="pace-step">STEP 03 / 05</span><span class="pace-name warm">달려온 기록</span>
       </div>
@@ -197,7 +210,7 @@
     </div>
     <div class="flow-body">
       <div class="step-head">
-        <span class="step-ico warm"><svg viewBox="0 0 24 24" fill="none" stroke="#0A9E7C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <span class="step-ico warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 18 9 9.4l4.2 4.6L21 4.6"/><path d="M15.4 4.6H21V10"/></svg></span>
         <div><h2>지금까지 어떤 경험을 쌓아왔나요?</h2>
           <p>대외활동, 전공 수업 과제, 프로젝트, 봉사, 아르바이트 — 어떤 경험이든 좋아요. 해본 일과 그때 발휘했던 나의 강점을 함께 적어주시면, 그게 곧 잘 뛰는 구간이 됩니다.</p></div>
@@ -224,7 +237,7 @@
   <div class="shell flow">
     <div class="pace-bar">
       <div class="pace-top">
-        <span class="pace-ico cool"><svg viewBox="0 0 24 24" fill="none" stroke="#6355E0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <span class="pace-ico cool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M2.6 13.4h4L9 8.2l3.4 8.6 2.6-5.4h6.4"/></svg></span>
         <span class="pace-step">STEP 04 / 05</span><span class="pace-name cool">나의 페이스</span>
       </div>
@@ -232,7 +245,7 @@
     </div>
     <div class="flow-body">
       <div class="step-head">
-        <span class="step-ico cool"><svg viewBox="0 0 24 24" fill="none" stroke="#6355E0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <span class="step-ico cool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <path d="M2.6 13.4h4L9 8.2l3.4 8.6 2.6-5.4h6.4"/></svg></span>
         <div><h2>어떤 구간에서 숨이 차나요?</h2>
           <p>진로를 준비하면서 궁금하거나 막막했던 점을 편하게 이야기해주세요.</p></div>
@@ -259,7 +272,7 @@
   <div class="shell flow">
     <div class="pace-bar">
       <div class="pace-top">
-        <span class="pace-ico gold"><svg viewBox="0 0 24 24" fill="none" stroke="#6B8A18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <span class="pace-ico gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M5 4.6h9.4L19 9.2V20H5z"/><path d="M8.4 12.6h7.2"/><path d="M8.4 16.2h4.6"/></svg></span>
         <span class="pace-step">STEP 05 / 05</span><span class="pace-name gold">기록 맞춰보기</span>
       </div>
@@ -268,7 +281,7 @@
     <div class="flow-body">
       <div class="sum-wrap" id="sumWrap">
         <div class="step-head">
-          <span class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#2E6BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <span class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M5 4.6h9.4L19 9.2V20H5z"/><path d="M8.4 12.6h7.2"/><path d="M8.4 16.2h4.6"/></svg></span>
           <div><span class="sum-date" id="sumDate">RECORD</span>
             <h2 id="sumTitle" style="margin-top:8px">러닝 기록을<br />이렇게 정리해봤어요.</h2></div>
@@ -297,7 +310,7 @@
   <div class="shell flow">
     <div class="pace-bar">
       <div class="pace-top">
-        <span class="pace-ico gold"><svg viewBox="0 0 24 24" fill="none" stroke="#6B8A18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <span class="pace-ico gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M6 3.4v17.2"/><path d="M6 4.4h12l-2.6 4 2.6 4H6"/></svg></span>
         <span class="pace-step">RECORD</span><span class="pace-name gold">러닝 기록</span>
       </div>
@@ -332,7 +345,7 @@
   <div class="shell flow chat-flow">
     <div class="pace-bar">
       <div class="pace-top">
-        <span class="pace-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#2E6BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <span class="pace-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4.4 5.6h15.2v10.2H10.6L5.6 19.4v-3.6H4.4z"/><path d="M8.6 10.6h6.8"/></svg></span>
         <span class="pace-step">AI TUTOR</span><span class="pace-name">1차 상담</span>
       </div>
@@ -340,7 +353,7 @@
     </div>
     <div class="flow-body">
       <div class="step-head">
-        <span class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#2E6BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <span class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4.4 5.6h15.2v10.2H10.6L5.6 19.4v-3.6H4.4z"/><path d="M8.6 10.6h6.8"/></svg></span>
         <div><h2>코스를 함께<br />점검해볼까요?</h2></div>
       </div>
@@ -371,7 +384,7 @@
   <div class="shell flow">
     <div class="pace-bar">
       <div class="pace-top">
-        <span class="pace-ico warm"><svg viewBox="0 0 24 24" fill="none" stroke="#0A9E7C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <span class="pace-ico warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 21.4c4.2-4.6 6.4-8 6.4-10.8a6.4 6.4 0 0 0-12.8 0c0 2.8 2.2 6.2 6.4 10.8z"/><circle cx="12" cy="10.4" r="2.4"/></svg></span>
         <span class="pace-step">MATCHING</span><span class="pace-name warm">페이스메이커</span>
       </div>
@@ -379,7 +392,7 @@
     </div>
     <div class="flow-body">
       <div class="step-head">
-        <span class="step-ico warm"><svg viewBox="0 0 24 24" fill="none" stroke="#0A9E7C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <span class="step-ico warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 21.4c4.2-4.6 6.4-8 6.4-10.8a6.4 6.4 0 0 0-12.8 0c0 2.8 2.2 6.2 6.4 10.8z"/><circle cx="12" cy="10.4" r="2.4"/></svg></span>
         <div><h2>이 길을 먼저 뛰어본<br />페이스메이커예요.</h2>
           <p>선배 러너들을 클릭하면 각자 어떤 구간을 지나왔는지 볼 수 있어요.</p></div>
