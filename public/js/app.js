@@ -435,7 +435,7 @@
   var chatLog = [];
   /* 멘토 연결은 AI 상담을 건너뛰지 않도록 MENTOR_UNLOCK_TURNS번 대화하거나 AI가 추천하면 열립니다.
      열린 뒤에는 닫으면 몇 턴 쉬고, 직접 요청하면 언제든 다시 보여줍니다. */
-  var MENTOR_UNLOCK_TURNS = 2, MENTOR_COOLDOWN_TURNS = 3, MENTOR_NUDGE_TURN = 5;
+  var MENTOR_UNLOCK_TURNS = 5, MENTOR_COOLDOWN_TURNS = 3, MENTOR_NUDGE_TURN = 5;
   var MENTOR_REQUEST_RE = /(멘토|선배|현직자|페이스메이커|1:1|일대일|사람(과|이랑|한테)|직접\s*상담|상담\s*(연결|받|신청))/;
   var mentorState = { turn:0, cooldownUntil:0, shownOnce:false, unlocked:false };
   var mentorLink = document.getElementById('mentorLink');
@@ -523,7 +523,8 @@
   function showMentorNudge(kind){
     var old = chat.querySelector('.mentor-nudge'); if(old) old.remove();
     if(!kind) return;
-    mentorState.shownOnce = true;
+    // 잠긴 상태의 준비 안내는 멘토 연결 안내로 치지 않아, 해금되는 턴에 한 번 안내가 나가도록 둡니다.
+    if(kind !== 'prep') mentorState.shownOnce = true;
     var el = document.createElement('div');
     el.className = 'mentor-nudge';
     el.innerHTML = esc(MENTOR_COPY[kind]) + (kind === 'prep' ? '' :
