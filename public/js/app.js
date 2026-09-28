@@ -547,6 +547,7 @@
     showSuggestions(res.suggestions && res.suggestions.length ? res.suggestions : INITIAL_QUESTIONS);
   }
   chatSuggest.addEventListener('click', function(e){ var c = e.target.closest('.chip'); if(!c) return; send(c.textContent.trim()); });
+  chatTa.addEventListener('focus', function(){ setTimeout(scrollChatToEnd, 300); });
   chatTa.addEventListener('input', function(){ chatTa.style.height='auto'; chatTa.style.height = Math.min(120, chatTa.scrollHeight)+'px'; });
   chatTa.addEventListener('keydown', function(e){ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); send(chatTa.value); } });
   chatSend.addEventListener('click', function(){ send(chatTa.value); });
