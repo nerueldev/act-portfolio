@@ -528,9 +528,15 @@
     if(bullets.length) html += '<ul class="bub-ul">' + bullets.map(function(b){ return '<li>'+esc(b)+'</li>'; }).join('') + '</ul>';
     return html;
   }
+  /* 웹 검색이 섞이면 답변까지 수십 초 걸릴 수 있어, 기다리는 동안 진행 단계를 보여줍니다. */
+  var TYPING_STEPS = [[0,'질문을 살펴보고 있어요'],[4000,'필요한 정보를 찾고 있어요'],[14000,'자료의 출처를 확인하고 있어요'],[28000,'답변을 정리하고 있어요. 조금만 기다려주세요']];
   function typing(){
     var el = document.createElement('div'); el.className='msg';
-    el.innerHTML = '<span class="msg-av"><img src="assets/logo.jpg" alt="" /></span><div class="bub"><span class="typing"><i></i><i></i><i></i></span></div>';
+    el.innerHTML = '<span class="msg-av"><img src="assets/logo.jpg" alt="" /></span><div class="bub"><span class="typing"><i></i><i></i><i></i></span><span class="typing-lb"></span></div>';
+    var lb = el.querySelector('.typing-lb');
+    var timers = TYPING_STEPS.map(function(st){ return setTimeout(function(){ lb.textContent = st[1]; }, st[0]); });
+    var remove = el.remove.bind(el);
+    el.remove = function(){ timers.forEach(clearTimeout); remove(); };
     chat.appendChild(el); scrollChatToEnd(); return el;
   }
   /* 최초 상담에서만 노출하는 고정 추천 질문 3개. 이후에는 AI가 생성한 질문으로 교체됩니다. */
@@ -618,6 +624,7 @@
     text = (text||'').trim(); if(!text) return;
     showSuggestions([]); // 답변이 올 때까지 이전 추천 질문은 숨깁니다.
     bubble(text, true); chatTa.value=''; chatTa.style.height='auto';
+    chat.closest('.chat-flow').classList.add('started');
     var t = typing();
     try{
       var res = await ACTApi.request('chat', { userText: text, summary: sum, history: chatLog.slice(-6), persona: persona });

@@ -575,8 +575,6 @@ textarea:focus-visible,input:focus-visible{ outline:none; }
   #view-input .shell{ padding-left:12px; padding-right:12px; }
   /* iOS는 16px 미만 입력창에 포커스하면 화면을 확대하므로 모바일에서는 16px로 맞춥니다. */
   .inp,.ta,.pop textarea{ font-size:16px; }
-  /* 말투 칩이 화면 밖으로 잘리지 않도록 줄바꿈합니다. */
-  .persona{ flex-wrap:wrap; overflow:visible; }
 
   /* ── AI 챗봇 모바일 전용 UI 최적화 ── */
   #view-ai-chat .shell{ padding-left:14px; padding-right:14px; }
@@ -617,6 +615,19 @@ textarea:focus-visible,input:focus-visible{ outline:none; }
 
   /* 하단 입력 바: 대화창 바로 아래 밀착 + iOS 자동 줌인 방지(16px) + Safe Area 대응 */
   .chat-flow .chat-bar{ order:4; padding:8px 0 max(10px, env(safe-area-inset-bottom, 0px)); }
+
+  /* 대화 영역 확보: 안내 배너는 상담 화면에서 숨기고, 말투 칩은 한 줄 가로 스크롤로 줄입니다. */
+  body:has(#view-ai-chat.active) #protoNote{ display:none; }
+  .chat-flow .persona{ order:2; flex-wrap:nowrap; overflow-x:auto; margin:0 -14px 6px; padding:0 14px;
+    -webkit-mask-image:linear-gradient(to right,#000 85%,transparent); mask-image:linear-gradient(to right,#000 85%,transparent); }
+  .chat-flow .pchip{ padding:5px 11px; font-size:12px; }
+  /* 첫 질문을 보낸 뒤에는 인사 제목을 숨겨 대화가 더 보이게 합니다. */
+  .chat-flow.started .step-head{ display:none; }
+  /* 키보드가 올라오면 입력창과 대화만 남깁니다. */
+  .chat-flow:has(.chat-ta:focus) .pace-bar,
+  .chat-flow:has(.chat-ta:focus) .persona,
+  .chat-flow:has(.chat-ta:focus) .chat-nav,
+  .chat-flow:has(.chat-ta:focus) .step-head{ display:none; }
   .chat-in{ padding:5px 6px 5px 14px; gap:8px; border-radius:22px; }
   .chat-ta{ font-size:16px; min-height:26px; max-height:84px; line-height:1.5; padding:6px 0; }
   .send{ width:38px; height:38px; border-radius:50%; }
@@ -644,6 +655,8 @@ textarea:focus-visible,input:focus-visible{ outline:none; }
 .act-title{ display:block; margin-top:8px; font-size:16px; font-weight:800; letter-spacing:-.03em; color:var(--ink); line-height:1.45; }
 .jcard .act-why{ margin-top:4px; font-size:13.5px; line-height:1.65; }
 /* AI 튜터 말투 선택 */
+.typing-lb{ display:block; margin-top:6px; font-size:12.5px; color:var(--ink-45); }
+.typing-lb:empty{ display:none; }
 .persona{ display:flex; align-items:center; gap:6px; margin-top:12px; overflow-x:auto; scrollbar-width:none; flex:none; }
 .persona::-webkit-scrollbar{ display:none; }
 .persona-lb{ flex:none; font-size:12px; font-weight:700; color:var(--ink-45); margin-right:2px; }

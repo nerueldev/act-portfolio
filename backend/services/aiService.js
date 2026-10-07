@@ -164,7 +164,9 @@ async function generateWithSearch(userText, systemText, context = {}) {
       model: model(),
       instructions: systemText,
       input: userContentOf(userText, context),
-      tools: [{ type: 'web_search' }],
+      // 검색 자료량과 추론 단계를 줄여 응답 시간을 단축합니다. (게이트웨이가 거절하면 일반 응답으로 대체됩니다)
+      tools: [{ type: 'web_search', search_context_size: 'low' }],
+      reasoning: { effort: 'low' },
       include: ['web_search_call.action.sources'],
       max_output_tokens: 8192
     }, searchTimeoutMs());

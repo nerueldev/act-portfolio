@@ -26,6 +26,14 @@ function isCareerUnclear(job) {
   return UNDECIDED.test(text);
 }
 
+// 웹 검색은 답변을 20~30초 늦추므로 최신·확인이 필요한 질문에만 씁니다.
+// 공고·일정·자격증·교육과정처럼 지어내면 안 되는 정보가 대상이고, 계획·자기소개서 조언 같은 질문은 바로 답합니다.
+const NEEDS_SEARCH = /공고|모집|채용|인턴|일정|마감|접수|시험|최신|요즘|올해|이번\s*(달|학기|년)|20\d\d|링크|사이트|어디서|신청|교육\s*과정|강의|국비|내일배움|지원\s*사업|박람회|공모전|대외\s*활동|자격증|연봉|경쟁률|합격/;
+
+function needsSearch(question) {
+  return NEEDS_SEARCH.test(String(question || ''));
+}
+
 function validateAnalysis(parsed) {
   return Boolean(parsed.summary) && typeof parsed.summary === 'object' && !Array.isArray(parsed.summary);
 }
@@ -45,15 +53,17 @@ for (const kind of ['analysis', 'chat']) {
     let prompt = prompts.analysisPrompt;
     let text = body.userText;
     let careerData = null;
+    let search = false;
     if (kind === 'chat') {
       if (!body.summary || typeof body.summary !== 'object' || Array.isArray(body.summary) || !Array.isArray(body.history) || body.history.length > 6 || body.history.some(m => !m || !['user','act'].includes(m.role) || typeof m.text !== 'string')) {
         return res.status(400).json({ error: '상담 요약 또는 대화 형식이 올바르지 않습니다.' });
       }
       const job = String(body.summary.job || '').trim();
       const unclear = isCareerUnclear(job);
-      // 웹 검색 규칙은 검색이 켜져 있을 때만 붙입니다. 말투는 허용된 페르소나만 반영합니다.
+      // 웹 검색 규칙은 이번 질문에 검색을 쓸 때만 붙입니다. 말투는 허용된 페르소나만 반영합니다.
+      search = webSearchEnabled() && needsSearch(body.userText);
       prompt = [unclear ? prompts.unclearCareerPrompt : prompts.clearCareerPrompt,
-        ...(webSearchEnabled() ? [prompts.webSearchRules] : []),
+        ...(search ? [prompts.webSearchRules] : []),
         prompts.personaRule(body.persona)].join('\n');
       if (!unclear) careerData = await searchCareerData({ job, question: body.userText });
       // 사용자 데이터는 시스템 지시문과 분리하여 전달합니다.
@@ -64,8 +74,11 @@ for (const kind of ['analysis', 'chat']) {
         const result = await generate(text, prompt, true, { validate: validateAnalysis });
         return res.json({ text: result.text });
       }
-      // 상담은 웹 검색을 함께 쓰고, 형식이 어긋나도 원문을 살립니다.
-      const result = await generateWithSearch(text, prompt, { careerData, validate: validateChat, lenient: true });
+      // 상담은 필요할 때만 웹 검색을 쓰고, 형식이 어긋나도 원문을 살립니다.
+      const context = { careerData, validate: validateChat, lenient: true };
+      const started = Date.now();
+      const result = search ? await generateWithSearch(text, prompt, context) : await generate(text, prompt, true, context);
+      console.log('[ACT] 상담 응답', search ? '(웹 검색)' : '(일반)', Date.now() - started, 'ms');
       const parsed = result.parsed;
       res.json({
         text: parsed ? parsed.reply : result.text,
