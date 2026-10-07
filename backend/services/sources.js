@@ -86,10 +86,12 @@ function collectSources(reply, { model = [], cited = [] } = {}) {
   const seen = new Set();
   for (const s of ordered) {
     const key = s.url ? pageKey(s.url) : s.title;
-    if (seen.has(key)) continue;
+    // 같은 사이트에서 제목까지 같은 항목은 목록에서 구분이 안 되어 하나만 남깁니다.
+    const label = hostOf(s.url) + '|' + cleanTitle(s.title, s.url);
+    if (seen.has(key) || (s.title && seen.has(label))) continue;
     if (!s.title && list.some(item => hostOf(item.url) === hostOf(s.url))) continue;
     if (list.length >= MAX_SOURCES) break;
-    seen.add(key);
+    seen.add(key); seen.add(label);
     list.push({ title: cleanTitle(s.title, s.url), url: s.url });
   }
   return { reply: text, sources: list };
