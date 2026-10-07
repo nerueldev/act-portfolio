@@ -594,7 +594,7 @@
     }).join('') + '</div>';
   }
   function hostOf(url){
-    try { return new URL(url).hostname.replace(/^www\./,''); } catch(e){ return ''; }
+    try { return new URL(url).hostname.replace(/^(www|m)\./,''); } catch(e){ return ''; }
   }
   /* 서버가 본문의 링크를 걷어내지만, 이전 기록 등에 남은 주소는 여기서도 빼서 출처 목록으로 옮깁니다. */
   var URL_RE = /\(?\s*\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)\s*\)?|\(?\s*(https?:\/\/[^\s()<>\]]+)\s*\)?/g;

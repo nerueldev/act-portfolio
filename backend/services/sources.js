@@ -17,7 +17,21 @@ function normalizeUrl(raw) {
 }
 
 function hostOf(url) {
-  try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; }
+  // m.·www. 차이는 같은 사이트로 봅니다.
+  try { return new URL(url).hostname.replace(/^(www|m)\./, ''); } catch { return ''; }
+}
+
+// 모바일·PC 주소나 빈 파라미터만 다른 같은 페이지를 하나로 묶는 비교용 키입니다.
+function pageKey(url) {
+  const u = new URL(url);
+  const params = [...u.searchParams].filter(([, v]) => v !== '').map(([k, v]) => k + '=' + v).sort().join('&');
+  return hostOf(url) + u.pathname.replace(/\/$/, '') + '?' + params;
+}
+
+// 제목 자리에 사이트 주소만 적힌 경우는 이름이 없는 것으로 봅니다.
+function realTitle(s) {
+  const t = typeof s.title === 'string' ? s.title.trim() : '';
+  return /^(https?:\/\/)?[\w.-]+\.[a-z]{2,}\/?$/i.test(t) ? '' : t;
 }
 
 // 검색 결과 제목은 '페이지 | 메뉴 | 사이트'처럼 길어 첫 부분만 씁니다.
@@ -58,22 +72,24 @@ function stripCitations(reply) {
 // 본문에서 걷어낸 출처, 모델이 sources에 적은 출처, 검색 인용(url_citation)을 합칩니다.
 function collectSources(reply, { model = [], cited = [] } = {}) {
   const { text, found } = stripCitations(reply);
+  const all = [...found, ...(Array.isArray(model) ? model : []), ...(cited || [])]
+    .filter(s => s && typeof s === 'object')
+    .map(s => ({ title: realTitle(s), url: normalizeUrl(s.url) }))
+    .filter(s => s.title || s.url);
+  // 링크 있는 출처가 있으면 이름만 있는 항목은 뺍니다. (대개 같은 출처를 이름만 다시 적은 것입니다)
+  const linked = all.filter(s => s.url);
+  const pool = linked.length ? linked : all;
+  // 제목 있는 항목을 먼저 넣고, 이름 없는 주소는 같은 사이트가 이미 있으면 중복으로 보고 뺍니다.
+  const ordered = [...pool.filter(s => s.title), ...pool.filter(s => !s.title)];
   const list = [];
   const seen = new Set();
-  // 이름 없는 주소는 맨 뒤에 두고, 같은 사이트의 출처가 이미 있으면 중복으로 보고 뺍니다.
-  const all = [...found, ...(Array.isArray(model) ? model : []), ...(cited || [])];
-  const titled = all.filter(s => s && typeof s === 'object' && String(s.title || '').trim());
-  const bare = all.filter(s => s && typeof s === 'object' && !String(s.title || '').trim());
-  for (const s of [...titled, ...bare]) {
-    const url = normalizeUrl(s.url);
-    const title = typeof s.title === 'string' ? s.title.trim() : '';
-    if (!url && !title) continue;
-    const key = url || title;
+  for (const s of ordered) {
+    const key = s.url ? pageKey(s.url) : s.title;
     if (seen.has(key)) continue;
-    if (!title && list.some(item => item.url && hostOf(item.url) === hostOf(url))) continue;
+    if (!s.title && list.some(item => hostOf(item.url) === hostOf(s.url))) continue;
     if (list.length >= MAX_SOURCES) break;
     seen.add(key);
-    list.push({ title: cleanTitle(title, url), url });
+    list.push({ title: cleanTitle(s.title, s.url), url: s.url });
   }
   return { reply: text, sources: list };
 }

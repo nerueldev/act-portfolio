@@ -101,10 +101,38 @@ function finish(text, jsonMode, context) {
     const s = text.indexOf('{'), e = text.lastIndexOf('}');
     try { parsed = s > -1 && e > s ? JSON.parse(text.slice(s, e + 1)) : null; } catch { parsed = null; }
   }
-  const valid = parsed && (context.validate ? context.validate(parsed) : true);
+  let valid = parsed && (context.validate ? context.validate(parsed) : true);
+  // 검색 응답은 JSON 대신 'suggestions: …', 'mentor: false' 같은 문장으로 오기도 해 필드를 되살립니다.
+  if (!valid && context.lenient) {
+    parsed = looseParse(text);
+    valid = context.validate ? context.validate(parsed) : true;
+  }
   // lenient 모드에서는 형식이 어긋나도 원문을 살려 상담이 끊기지 않게 합니다.
   if (!valid && !context.lenient) throw failure('FORMAT', 'AI 응답 형식이 올바르지 않습니다.', 502);
   return { text, parsed: valid ? parsed : null };
+}
+
+const META_LINE = /^\s*["']?(reply|suggestions|mentor|sources)["']?\s*(?:는|은|:|：)\s*(.*)$/i;
+
+function looseParse(text) {
+  const result = { reply: '', suggestions: [], mentor: false, sources: [] };
+  const body = [];
+  for (const line of String(text).split(/\r?\n/)) {
+    const m = line.match(META_LINE);
+    if (!m) { body.push(line); continue; }
+    const [, key, rest] = m;
+    const field = key.toLowerCase();
+    if (field === 'reply') body.push(rest);
+    if (field === 'mentor') result.mentor = /true/i.test(rest);
+    if (field === 'suggestions') result.suggestions = (rest.match(/[^?？]+[?？]/g) || []).map(s => s.replace(/^[\s"',\[\]-]+/, '').trim()).filter(Boolean).slice(0, 3);
+    if (field === 'sources') {
+      for (const obj of rest.match(/\{[^{}]*\}/g) || []) {
+        try { result.sources.push(JSON.parse(obj)); } catch { /* 형식이 깨진 항목은 버립니다. */ }
+      }
+    }
+  }
+  result.reply = body.join('\n').trim();
+  return result;
 }
 
 function userContentOf(userText, context) {
