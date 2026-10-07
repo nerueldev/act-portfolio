@@ -16,6 +16,15 @@
 
   function clean(t){ return String(t).replace(/\*\*/g,'').replace(/^\s*[*#>-]+\s?/gm,'').replace(/`/g,'').trim(); }
   function list(v){ if(!Array.isArray(v)) return []; return v.map(String).map(clean).filter(Boolean); }
+  /* 어학·자격증은 필수 항목이라 '없음'으로 답할 수 있습니다. 이 답은 보유 항목이 아닙니다. */
+  function isNone(v){ return /^(없음|없어요|없습니다|아직\s*없(음|어요|습니다)?|무|x|-)$/i.test(String(v||'').trim()); }
+  var ACTION_TYPES = ['자격증','교육과정','대외활동','인턴·채용'];
+  function actionList(v){
+    if(!Array.isArray(v)) return [];
+    return v.filter(function(a){ return a && typeof a.title==='string' && a.title.trim(); }).slice(0,5).map(function(a){
+      return { type: ACTION_TYPES.indexOf(a.type)>-1 ? a.type : '활동', title: clean(a.title), reason: clean(a.reason || '') };
+    });
+  }
 
   async function analyze(){
     var raw = (await ACTApi.request('analysis', { userText: userPayload() })).text;
@@ -39,6 +48,7 @@
     [['cert','certs'],['strength','exps'],['worry','worries']].forEach(function(pair){
       if(!state[pair[0]].trim()) m[pair[1]] = [];
     });
+    if(isNone(state.cert)) m.certs = [];
     m.experience = list(m.experience).length ? list(m.experience) : m.exps.slice();
     // 강점·분석·피드백은 AI가 준 값만 씁니다. 로컬 예시 문장을 채우면 근거 없는 서술이 되고,
     // summary가 상담 요청에 그대로 실려 AI 분석 결과처럼 재사용됩니다.
@@ -48,6 +58,7 @@
     m.feedback = clean(m.feedback || '');
     m.recommendations = list(m.recommendations).length ? list(m.recommendations) : fb.recommendations;
     m.recommendationText = clean(m.recommendationText || '') || fb.recommendationText;
+    m.actions = actionList(m.actions);
     m.mapPoints = Array.isArray(m.mapPoints) && m.mapPoints.length ? m.mapPoints.slice(0,4) : fb.mapPoints;
     // 분석 프롬프트는 적격 판정을 내리지 않으므로 입력 내용으로 로컬에서 판단합니다.
     return { summary:m, isPacemakerEligible: local.isPacemakerEligible };
@@ -74,7 +85,7 @@
         job: state.job.trim() || '미입력',
         grade: state.grade.trim() || '미입력',
         major: state.major.trim() || '미입력',
-        certs: phrases(state.cert.trim(),4,[]),
+        certs: isNone(state.cert) ? [] : phrases(state.cert.trim(),4,[]),
         exps: phrases(state.strength.trim(),3,[]),
         worries: phrases(state.worry.trim(),2,[]),
         experience: phrases(state.strength.trim(),3,[]),
@@ -85,6 +96,7 @@
         feedback:'경험을 상황·역할·행동·결과로 정리하면 희망 직무와의 연결을 더 분명하게 보여줄 수 있어요.',
         recommendations: FALLBACK_RECOMMENDATIONS.slice(),
         recommendationText: FALLBACK_RECOMMENDATION_TEXT,
+        actions: [],
         mapPoints:[{label:'출발',type:'start'},{label:'경험',type:'experience'},{label:'활동',type:'activity'},{label:'추천',type:'recommendation'}]
       },
       isPacemakerEligible: c1 && c2 && c3
@@ -219,6 +231,8 @@
     if(!state.nick.trim()){ toast('뭐라고 불러드릴지 먼저 알려주세요'); fNick.focus(); return false; }
     if(!state.grade){ toast('학년을 골라주세요'); return false; }
     if(!state.major.trim()){ toast('전공을 적어주세요'); fMajor.focus(); return false; }
+    if(!state.job.trim()){ toast('희망 직무를 적어주세요. 아직 흐릿해도 괜찮아요'); fJob.focus(); return false; }
+    if(!state.cert.trim()){ toast("어학·자격증을 적어주세요. 없다면 '없음'이라고 적어주세요"); fCert.focus(); return false; }
     return true;
   }
   [['taStrength','cStrength','strength'],['taWorry','cWorry','worry']].forEach(function(p){
@@ -335,59 +349,80 @@
     if(!e.target.closest('.hl, .mk, .pop')) closeEditors();
   });
 
-  /* ═══ 결과 : 러닝맵 + Gap + 로드맵 ═══ */
+  /* ═══ 결과 : 러닝 코스 ═══
+     세로 코스로 그립니다. 출발점은 작게 두고, 실제 내용이 담긴 나머지 지점은 큰 카드로 보여줍니다. */
   var rmapEl = document.getElementById('rmap');
-
-  function buildRunningMap(){
-    var points = Array.isArray(sum.mapPoints) && sum.mapPoints.length ? sum.mapPoints : [
-      {label:'출발',type:'start'},{label:'경험',type:'experience'},{label:'활동',type:'activity'},{label:'추천',type:'recommendation'}
-    ];
-    var nodes = points.map(function(point,i){ return { k:point.label || ('구간 '+(i+1)), title:point.label || '', done:i===0, type:point.type || 'activity', i:i }; });
-    var n = nodes.length;
-    var runnerIdx = Math.min(1,n-1);
-    var pct = function(i){ return (i/(n-1))*100; };
-
-    var html = '<div class="rm-line"><div class="rm-fill" id="rmFill"></div></div>';
-    nodes.forEach(function(nd,i){
-      var cls = 'rm-node' + (nd.done?' done':'');
-      var inner = nd.done ? '✓' : String(i);
-      html += '<div class="'+cls+'" style="left:'+pct(i)+'%" data-t="'+nd.type+'" data-i="'+(nd.i===undefined?'':nd.i)+'" role="button" tabindex="0">'
-            + '<span class="rm-dot">'+inner+'</span>'
-            + '<span class="rm-lb">'+esc(nd.k)+'</span></div>';
-    });
-    html += '<div class="rm-runner" style="left:'+pct(runnerIdx)+'%">'
-          + '<span class="rr-ring"></span>'
-          + '<span class="rr-body"><svg viewBox="0 0 32 32"><g transform="translate(16,15.5) scale(.95)" stroke="currentColor" fill="currentColor"><use href="#runnerGlyph"/></g></svg></span>'
-          + '</div>';
-    html += '<div class="rm-bubble" style="left:'+pct(runnerIdx)+'%"><b>NOW</b>현재 구간: '+esc(nodes[runnerIdx]?.k || '경험')+'</div>';
-
-    rmapEl.innerHTML = html;
-    setTimeout(function(){
-      var f = document.getElementById('rmFill'); if(f) f.style.width = pct(runnerIdx)+'%';
-    }, 120);
+  var POINT_TYPE = {
+    start:{ k:'START', name:'출발' }, experience:{ k:'RECORD', name:'달려온 경험' },
+    activity:{ k:'RECORD', name:'해온 활동' }, recommendation:{ k:'NEXT', name:'다음 구간' }
+  };
+  var DEFAULT_POINTS = [{label:'출발',type:'start'},{label:'경험',type:'experience'},{label:'활동',type:'activity'},{label:'추천',type:'recommendation'}];
+  function mapPoints(){ return Array.isArray(sum.mapPoints) && sum.mapPoints.length ? sum.mapPoints : DEFAULT_POINTS; }
+  /* 지점마다 보여줄 실제 내용입니다. 추천 지점은 구체적 활동명을 우선합니다. */
+  function pointItems(type){
+    if(type==='recommendation') return (sum.actions && sum.actions.length)
+      ? sum.actions.map(function(a){ return a.type+' · '+a.title; }) : (sum.recommendations || []);
+    if(type==='experience') return (sum.exps && sum.exps.length) ? sum.exps : (sum.experience || []);
+    if(type==='activity') return (sum.activities && sum.activities.length) ? sum.activities : (sum.experience || []);
+    return [];
+  }
+  /* 현재 위치는 아직 달리지 않은 첫 추천 지점 바로 앞입니다. */
+  function currentIdx(points){
+    var r = points.findIndex(function(p,i){ return i>0 && p.type==='recommendation'; });
+    return r>1 ? r-1 : Math.min(1, points.length-1);
   }
 
-  rmapEl.addEventListener('click', function(e){
-    var nd = e.target.closest('.rm-node'); if(!nd) return;
-    openMs(nd.getAttribute('data-t'), nd.getAttribute('data-i'));
-  });
-  rmapEl.addEventListener('keydown', function(e){
-    if(e.key!=='Enter' && e.key!==' ') return;
-    var nd = e.target.closest('.rm-node'); if(!nd) return; e.preventDefault();
-    openMs(nd.getAttribute('data-t'), nd.getAttribute('data-i'));
-  });
+  function buildRunningMap(){
+    var points = mapPoints(), now = currentIdx(points);
+    var runner = '<svg viewBox="0 0 32 32" aria-hidden="true"><g transform="translate(16,15.5) scale(.95)" stroke="currentColor" fill="currentColor"><use href="#runnerGlyph"/></g></svg>';
+    var km = 0;
+    rmapEl.innerHTML = '<ol class="course">' + points.map(function(p,i){
+      var t = POINT_TYPE[p.type] || POINT_TYPE.activity;
+      if(i===0 && p.type==='start'){
+        return '<li class="cp cp-start" data-i="0" role="button" tabindex="0">'
+          + '<span class="cp-pin">✓</span><span class="cp-start-lb"><b>START</b>'+esc(p.label || '출발')+'</span></li>';
+      }
+      km++;
+      var st = i<now ? 'done' : i===now ? 'now' : 'next';
+      var items = pointItems(p.type);
+      var preview = items.length ? items[0] + (items.length>1 ? ' 외 '+(items.length-1)+'개' : '') : '';
+      return '<li class="cp cp-'+st+'" data-i="'+i+'" role="button" tabindex="0" style="animation-delay:'+(i*110)+'ms">'
+        + '<span class="cp-pin">'+(st==='now' ? '<span class="cp-ring"></span>'+runner : ('0'+km).slice(-2))+'</span>'
+        + '<div class="cp-card">'
+        +   '<div class="cp-top"><span class="cp-k">'+t.k+' · '+t.name+'</span>'
+        +     (st==='now' ? '<span class="cp-badge">NOW 현재 위치</span>' : '')+'</div>'
+        +   '<div class="cp-title">'+esc(p.label || t.name)+'</div>'
+        +   (preview ? '<div class="cp-sub">'+esc(preview)+'</div>' : '')
+        +   '<span class="cp-more" aria-hidden="true">›</span>'
+        + '</div></li>';
+    }).join('') + '</ol>';
+  }
+
+  function onPoint(e){
+    var nd = e.target.closest('.cp'); if(!nd) return;
+    if(e.type==='keydown'){ if(e.key!=='Enter' && e.key!==' ') return; e.preventDefault(); }
+    openMs(nd.getAttribute('data-i'));
+  }
+  rmapEl.addEventListener('click', onPoint);
+  rmapEl.addEventListener('keydown', onPoint);
 
   var msModal = document.getElementById('msModal'), msCard = document.getElementById('msCard');
-  function openMs(type, i){
-    var point = (sum.mapPoints || [])[parseInt(i,10)] || { label:'구간', type:'activity' };
-    var k = point.type === 'start' ? 'START · 출발' : 'RECORD · 기록 구간';
-    var name = point.label || '기록 구간';
-    var goal = point.type === 'start' ? '입력해주신 기록을 바탕으로 러닝맵을 시작했어요.' : '이 구간은 입력 내용과 AI 분석을 바탕으로 표시한 임시 기록입니다.';
-    var actions = point.type === 'recommendation' ? (sum.recommendations || []) : (sum.activities || sum.experience || []);
-    document.getElementById('msK').textContent = k;
-    document.getElementById('msName').textContent = name;
-    document.getElementById('msGoal').textContent = goal;
-    document.getElementById('msActions').innerHTML = actions.map(function(a){ return '<li>'+esc(a)+'</li>'; }).join('');
+  var POINT_GOAL = {
+    start:'적어주신 기록을 바탕으로 러닝 코스를 시작했어요.',
+    experience:'지금까지 쌓아온 경험 중 희망 진로와 이어지는 구간이에요.',
+    activity:'실제로 해온 활동을 정리한 구간이에요.',
+    recommendation:'다음으로 달려볼 만한 구간이에요. 언제, 무엇부터 할지는 AI 튜터와 내 일정에 맞춰 짜볼 수 있어요.'
+  };
+  function openMs(i){
+    var point = mapPoints()[parseInt(i,10)] || { label:'구간', type:'activity' };
+    var t = POINT_TYPE[point.type] || POINT_TYPE.activity;
+    var items = pointItems(point.type), actEl = document.getElementById('msActions');
+    document.getElementById('msK').textContent = t.k + ' · ' + t.name;
+    document.getElementById('msName').textContent = point.label || t.name;
+    document.getElementById('msGoal').textContent = POINT_GOAL[point.type] || POINT_GOAL.activity;
+    document.getElementById('msActK').textContent = point.type==='recommendation' ? 'NEXT · 추천 활동' : 'DETAIL · 정리된 내용';
+    actEl.innerHTML = items.map(function(a){ return '<li>'+esc(a)+'</li>'; }).join('');
+    actEl.parentNode.style.display = items.length ? '' : 'none';
     msModal.classList.add('open'); document.body.style.overflow='hidden';
   }
   function closeMs(){ msModal.classList.remove('open'); document.body.style.overflow=''; }
@@ -415,12 +450,21 @@
       + (activities.length ? '<h3 style="margin-top:20px">해온 활동</h3><ul class="jlist">'+activities.map(function(item){ return '<li>'+esc(item)+'</li>'; }).join('')+'</ul>' : '')
       + '<p>'+esc(sum.feedback || '')+'</p></div>';
 
-    // 실행계획 목록이 아니라 줄글 형태의 참고 활동으로 보여줍니다.
+    // 구체적인 활동을 먼저 보여주고, 일정·실행 계획은 AI 튜터 상담으로 넘깁니다.
     var recText = sum.recommendationText || recommendations.join(' ');
-    html += '<div class="jcard"><div class="jk step"><i></i>RECOMMENDATION · 참고 활동</div>'
-      + '<h3>이러한 활동을 진행해보는 건 어떨까요?</h3>'
-      + recText.split(/\n+/).filter(Boolean).map(function(p){ return '<p class="jtext">'+esc(p)+'</p>'; }).join('')
-      + '<p class="jnote">* AI 추천 활동은 응답한 진로를 기반으로 한 보편적인 추천 활동입니다. 심층 AI 상담 및 멘토 상담을 통하여 해당 추천은 구체화되거나 변경될 수 있습니다.</p>'
+    var actions = sum.actions || [];
+    html += '<div class="jcard"><div class="jk step"><i></i>NEXT · 다음 구간 추천</div>'
+      + '<h3>지금 바로 찾아볼 수 있는 활동이에요.</h3>'
+      + (actions.length ? (recText ? '<p class="jtext">'+esc(recText)+'</p>' : '')
+          + '<ul class="act-list">' + actions.map(function(a){
+              return '<li class="act-item"><span class="act-type">'+esc(a.type)+'</span>'
+                + '<b class="act-title">'+esc(a.title)+'</b>'
+                + (a.reason ? '<p class="act-why">'+esc(a.reason)+'</p>' : '') + '</li>';
+            }).join('') + '</ul>'
+        : recText.split(/\n+/).filter(Boolean).map(function(p){ return '<p class="jtext">'+esc(p)+'</p>'; }).join(''))
+      + '<div class="plan-cta"><p><b>언제, 무엇부터 시작할지</b>는 AI 튜터와 내 일정에 맞춰 구체적인 실행 계획으로 짜볼 수 있어요.</p>'
+      +   '<button class="plan-btn" type="button" data-go="ai-chat">AI 튜터와 실행 계획 짜기 →</button></div>'
+      + '<p class="jnote">* 추천 활동은 입력한 희망 직무를 기준으로 AI가 고른 것이에요. 모집 일정과 세부 조건은 각 공식 사이트에서 꼭 확인해주세요.</p>'
       + '</div>';
 
     document.getElementById('rBody').innerHTML = html;
@@ -435,7 +479,7 @@
   var chatLog = [];
   /* 멘토 연결은 AI 상담을 건너뛰지 않도록 MENTOR_UNLOCK_TURNS번 대화하거나 AI가 추천하면 열립니다.
      열린 뒤에는 닫으면 몇 턴 쉬고, 직접 요청하면 언제든 다시 보여줍니다. */
-  var MENTOR_UNLOCK_TURNS = 5, MENTOR_COOLDOWN_TURNS = 3, MENTOR_NUDGE_TURN = 5;
+  var MENTOR_UNLOCK_TURNS = 3, MENTOR_COOLDOWN_TURNS = 3, MENTOR_NUDGE_TURN = 3;
   var MENTOR_REQUEST_RE = /(멘토|선배|현직자|페이스메이커|1:1|일대일|사람(과|이랑|한테)|직접\s*상담|상담\s*(연결|받|신청))/;
   var mentorState = { turn:0, cooldownUntil:0, shownOnce:false, unlocked:false };
   var mentorLink = document.getElementById('mentorLink');
@@ -455,11 +499,15 @@
   function scrollChatToEnd(){
     chat.scrollTo({ top: chat.scrollHeight, behavior:'smooth' });
   }
-  function bubble(text, me){
+  function bubble(text, me, sources){
     var el = document.createElement('div');
     el.className = 'msg' + (me?' me':'');
+    var links = (sources || []).filter(function(s){ return s && /^https?:\/\//.test(s.url); });
     el.innerHTML = (me ? '' : '<span class="msg-av"><img src="assets/logo.jpg" alt="" /></span>')
-      + '<div class="bub">'+fmtChat(text)+'</div>';
+      + '<div class="bub">'+fmtChat(text)
+      + (links.length ? '<div class="bub-src"><span>웹 검색 출처</span>'+links.map(function(s){
+          return '<a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.title || s.url)+'</a>'; }).join('')+'</div>' : '')
+      + '</div>';
     chat.appendChild(el); scrollChatToEnd(); return el;
   }
   function fmtChat(text){
@@ -480,7 +528,7 @@
     chat.appendChild(el); scrollChatToEnd(); return el;
   }
   /* 최초 상담에서만 노출하는 고정 추천 질문 3개. 이후에는 AI가 생성한 질문으로 교체됩니다. */
-  var INITIAL_QUESTIONS = ['주목할만한 대외활동이 있나요?','희망직무 인턴을 준비하는데 필요한 자격증은 무엇인가요?','관련 직무 합격자의 스펙을 알려주세요'];
+  var INITIAL_QUESTIONS = ['추천 활동으로 3개월 실행 계획을 짜주세요','지금 지원할 수 있는 인턴 공고가 있나요?','희망 직무에 도움이 되는 교육과정을 알려주세요'];
 
   /* 추천 질문은 항상 마지막 AI 답변 바로 아래에 오도록 채팅 흐름 끝으로 옮깁니다. */
   function showSuggestions(questions){
@@ -546,6 +594,14 @@
     // 추천 질문은 멘토 안내 아래에 두어 안내를 닫지 않아도 바로 다음 질문을 고를 수 있게 합니다.
     showSuggestions(res.suggestions && res.suggestions.length ? res.suggestions : INITIAL_QUESTIONS);
   }
+  /* 말투 선택 — 다음 답변부터 반영됩니다. */
+  var persona = 'coach', personaEl = document.getElementById('persona');
+  personaEl.addEventListener('click', function(e){
+    var b = e.target.closest('.pchip'); if(!b || b.getAttribute('data-p')===persona) return;
+    persona = b.getAttribute('data-p');
+    personaEl.querySelectorAll('.pchip').forEach(function(x){ var on = x===b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
+    toast('다음 답변부터 '+b.textContent.trim()+' 말투로 이야기할게요');
+  });
   chatSuggest.addEventListener('click', function(e){ var c = e.target.closest('.chip'); if(!c) return; send(c.textContent.trim()); });
   chatTa.addEventListener('focus', function(){ setTimeout(scrollChatToEnd, 300); });
   chatTa.addEventListener('input', function(){ chatTa.style.height='auto'; chatTa.style.height = Math.min(120, chatTa.scrollHeight)+'px'; });
@@ -558,10 +614,10 @@
     bubble(text, true); chatTa.value=''; chatTa.style.height='auto';
     var t = typing();
     try{
-      var res = await ACTApi.request('chat', { userText: text, summary: sum, history: chatLog.slice(-6) });
+      var res = await ACTApi.request('chat', { userText: text, summary: sum, history: chatLog.slice(-6), persona: persona });
       t.remove();
       var visibleReply = stripLegacyTags(res.text);
-      bubble(visibleReply);
+      bubble(visibleReply, false, res.sources);
       updateTutorMeta(res, text);
       chatLog.push({role:'user',text:text}); chatLog.push({role:'act',text:clean(visibleReply)});
     }catch(err){

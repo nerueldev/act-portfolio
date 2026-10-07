@@ -2,7 +2,7 @@ const path = require('node:path');
 require('dotenv').config({ path: path.join(__dirname, '../.env') });
 const express = require('express');
 const prompts = require('./config/prompt');
-const { generate } = require('./services/aiService');
+const { generate, generateWithSearch, webSearchEnabled } = require('./services/aiService');
 const { searchCareerData } = require('./services/careerDataService');
 const app = express();
 app.disable('x-powered-by');
@@ -10,7 +10,7 @@ app.use(express.json({ limit: '64kb' }));
 app.get('/api/health', (req, res) => res.json({
   ok: true,
   demoMode: String(process.env.DEMO_MODE).trim().toLowerCase() === 'true',
-  aiGateway: Boolean(process.env.FACTCHAT_API_KEY?.trim()),
+  aiGateway: Boolean(process.env.GEMINI_API_KEY?.trim()),
   careerDataIntegrated: ['ONTONG_CAREER_API_KEY', 'CAREERNET_API_KEY', 'NCS_LEARNING_API_KEY', 'HRDKOREA_NCS_API_KEY'].every(key => Boolean(process.env[key]?.trim()))
 }));
 
@@ -41,7 +41,7 @@ for (const kind of ['analysis', 'chat']) {
       return res.status(400).json({ error: '입력 텍스트는 1~12000자여야 합니다.' });
     }
     if (String(process.env.DEMO_MODE).trim().toLowerCase() === 'true') return res.status(503).json({ error: '데모 모드: 실제 AI 대신 프로토타입 예시 응답을 사용합니다.' });
-    if (!process.env.FACTCHAT_API_KEY?.trim()) return res.status(503).json({ error: 'FACTCHAT_API_KEY를 등록하고 재배포/재시작하세요.' });
+    if (!process.env.GEMINI_API_KEY?.trim()) return res.status(503).json({ error: 'GEMINI_API_KEY를 등록하고 재배포/재시작하세요.' });
     let prompt = prompts.analysisPrompt;
     let text = body.userText;
     let careerData = null;
@@ -51,23 +51,27 @@ for (const kind of ['analysis', 'chat']) {
       }
       const job = String(body.summary.job || '').trim();
       const unclear = isCareerUnclear(job);
-      prompt = unclear ? prompts.unclearCareerPrompt : prompts.clearCareerPrompt;
+      // 웹 검색 규칙은 검색이 켜져 있을 때만 붙입니다. 말투는 허용된 페르소나만 반영합니다.
+      prompt = [unclear ? prompts.unclearCareerPrompt : prompts.clearCareerPrompt,
+        ...(webSearchEnabled() ? [prompts.webSearchRules] : []),
+        prompts.personaRule(body.persona)].join('\n');
       if (!unclear) careerData = await searchCareerData({ job, question: body.userText });
       // 사용자 데이터는 시스템 지시문과 분리하여 전달합니다.
       text = JSON.stringify({ report: body.summary, history: body.history, question: body.userText });
     }
     try {
-      const result = await generate(text, prompt, true, {
-        careerData,
-        validate: kind === 'analysis' ? validateAnalysis : validateChat,
-        lenient: kind === 'chat' // 상담은 형식이 어긋나도 원문을 살립니다.
-      });
-      if (kind === 'analysis') return res.json({ text: result.text });
+      if (kind === 'analysis') {
+        const result = await generate(text, prompt, true, { validate: validateAnalysis });
+        return res.json({ text: result.text });
+      }
+      // 상담은 웹 검색을 함께 쓰고, 형식이 어긋나도 원문을 살립니다.
+      const result = await generateWithSearch(text, prompt, { careerData, validate: validateChat, lenient: true });
       const parsed = result.parsed;
       res.json({
         text: parsed ? parsed.reply : result.text,
         suggestions: Array.isArray(parsed?.suggestions) ? parsed.suggestions.filter(s => typeof s === 'string' && s.trim()).slice(0, 3) : [],
-        mentor: parsed ? parsed.mentor === true : false
+        mentor: parsed ? parsed.mentor === true : false,
+        sources: result.sources || []
       });
     } catch (error) {
       console.error('[ACT]', error.code || error.name);

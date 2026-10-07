@@ -116,13 +116,13 @@
       <div class="card" style="margin-top:24px">
         <ul class="consent-list">
           <li><span class="cl-k">수집 항목</span><span class="cl-v"><strong>호칭, 학년, 전공, 희망 직무, 어학·자격 사항, 경험과 강점, 고민</strong><br />— 모두 직접 적어주신 내용에 한합니다.</span></li>
-          <li><span class="cl-k">이용 목적</span><span class="cl-v">커리어 역량 진단, AI 1차 상담, 페이스메이커 매칭</span></li>
+          <li><span class="cl-k">이용 목적</span><span class="cl-v">커리어 역량 진단, AI 상담, 멘토(페이스메이커) 상담 매칭</span></li>
           <li><span class="cl-k">보유 기간</span><span class="cl-v">최대 <strong>1년</strong>, 프로젝트 종료 후 즉시 <span class="danger">파기</span>됩니다.</span></li>
         </ul>
         <details class="detail"><summary>동의서 전문 보기</summary>
           <div class="detail-body">
             ACT는 「개인정보 보호법」 제15조 및 제22조에 따라 아래와 같이 개인정보 수집·이용에 대한 동의를 받습니다.<br /><br />
-            1. 수집·이용 목적 : AI 기반 커리어 역량 진단 결과 산출, 진단 결과에 기반한 AI 1차 상담 및 페이스메이커 매칭·예약 지원.<br />
+            1. 수집·이용 목적 : AI 기반 커리어 역량 진단 결과 산출, 진단 결과에 기반한 AI 상담 및 멘토(페이스메이커) 상담 매칭·예약 지원.<br />
             2. 수집 항목 : 이용자가 직접 입력한 호칭, 학년, 전공, 희망 직무, 어학·자격 사항, 경험과 강점, 고민.<br />
             3. 보유·이용 기간 : 최대 1년이며, 프로젝트 종료 후 즉시 <span class="danger">파기</span>됩니다.<br />
             4. 동의 거부 권리 : 이용자는 동의를 거부할 수 있으며, 이 경우 진단 서비스 이용이 제한됩니다.<br />
@@ -180,12 +180,12 @@
           <textarea class="ta two" id="fMajor" rows="2" placeholder="예) 창의인재개발학과"></textarea>
         </div>
         <div class="field">
-          <div class="flabel">희망 직무</div>
-          <textarea class="ta" id="fJob" rows="3" placeholder="예) 'HRD 담당자'처럼 적어도 좋고, 아직 흐릿하면 '사람 가르치는 일'처럼 적어도 좋아요."></textarea>
+          <div class="flabel">희망 직무<span class="req">*</span></div>
+          <textarea class="ta" id="fJob" rows="3" placeholder="예) '마케터', '공무원'처럼 적어도 좋고, 아직 흐릿하면 '사람을 돕는 일'처럼 적어도 좋아요."></textarea>
         </div>
         <div class="field">
-          <div class="flabel">어학 · 자격증</div>
-          <textarea class="ta" id="fCert" rows="3" placeholder="예) 토익 800점, 컴퓨터활용능력 1급 등. 아직 취득한 항목이 없다면 비우고 넘어가도 괜찮아요."></textarea>
+          <div class="flabel">어학 · 자격증<span class="req">*</span></div>
+          <textarea class="ta" id="fCert" rows="3" placeholder="예) 토익 800점, 컴퓨터활용능력 1급. 아직 없다면 '없음'이라고 적어주세요."></textarea>
         </div>
       </div>
     </div>
@@ -212,6 +212,10 @@
           <path d="M3 18 9 9.4l4.2 4.6L21 4.6"/><path d="M15.4 4.6H21V10"/></svg></span>
         <div><h2>지금까지 어떤 경험을 쌓아왔나요?</h2>
           <p>대외활동, 전공 수업 과제, 프로젝트, 봉사, 아르바이트 — 어떤 경험이든 좋아요. 해본 일과 그때 발휘했던 나의 강점을 함께 적어주시면, 그게 곧 잘 뛰는 구간이 됩니다.</p></div>
+      </div>
+      <div class="page-guide warm">
+        <b>이 페이지에는 이미 해본 경험과 그때 발휘한 강점을 적어요.</b>
+        <span>고민이나 걱정은 다음 페이지 ‘나의 페이스’에서 따로 적을 수 있어요.</span>
       </div>
       <div class="canvas">
         <textarea class="canvas-ta" id="taStrength" placeholder="예) '기업 교육기획 공모전에서 팀장으로서 요구 분석을 맡았던 일'이나 '사회조사분석 수업에서 SPSS로 설문 데이터를 분석했던 과제', 혹은 '카페 아르바이트에서 손님 응대'처럼 어떤 경험이든 좋아요. 직접 부딪혀본 일과 거기서 발휘한 나의 강점을 편하게 적어주세요."></textarea>
@@ -247,6 +251,10 @@
           <path d="M2.6 13.4h4L9 8.2l3.4 8.6 2.6-5.4h6.4"/></svg></span>
         <div><h2>어떤 구간에서 숨이 차나요?</h2>
           <p>진로를 준비하면서 궁금하거나 막막했던 점을 편하게 이야기해주세요.</p></div>
+      </div>
+      <div class="page-guide cool">
+        <b>이 페이지에는 진로를 준비하며 막막하거나 궁금한 점을 적어요.</b>
+        <span>경험과 강점은 앞 페이지 ‘달려온 기록’에 적었으니, 여기서는 앞으로의 고민에만 집중해주세요.</span>
       </div>
       <div class="canvas cool">
         <textarea class="canvas-ta" id="taWorry" placeholder="예) 하고 싶은 일은 있는데 지금 뭘 준비해야 하는지 모르겠어요. 남들은 방향을 정한 것 같은데 저만 제자리인 것 같아요."></textarea>
@@ -284,7 +292,7 @@
           <div><span class="sum-date" id="sumDate">RECORD</span>
             <h2 id="sumTitle" style="margin-top:8px">러닝 기록을<br />이렇게 정리해봤어요.</h2></div>
         </div>
-        <p class="sum-guide">AI가 요약하고 핵심 포인트를 하이라이트 했어요. 수정하고 싶은 부분만 눌러서 고칠 수 있어요. 이렇게 정리해본 내용은 페이스메이커에게 미리 전달되어 딱 하고 싶은 이야기부터 나눌 수 있어요.</p>
+        <p class="sum-guide">AI가 요약하고 핵심 포인트를 하이라이트 했어요. <mark class="guide-hl"><b>수정하고 싶은 부분만 눌러서 고칠 수 있어요.</b></mark> 이렇게 정리해본 내용은 페이스메이커에게 미리 전달되어 딱 하고 싶은 이야기부터 나눌 수 있어요.</p>
         <div class="loading" id="sumLoading"><div class="spin"></div><p>기록을 정리하고 있어요…</p></div>
         <div class="fallback-note" id="fallbackNote"><b>오프라인 정리 모드</b> — API 응답을 받지 못해, 적어주신 내용을 기준으로 자체 정리한 결과를 보여드리고 있어요. 다음 단계는 그대로 진행돼요.</div>
         <div id="sumBody"></div>
@@ -324,14 +332,14 @@
 
       <div class="rmapwrap">
         <div class="rmap" id="rmap"></div>
-        <p class="rmap-hint">각 지점을 누르면 정리된 기록을 자세히 볼 수 있어요</p>
+        <p class="rmap-hint">각 지점을 누르면 자세한 내용을 볼 수 있어요</p>
       </div>
 
       <div id="rBody"></div>
       <div class="source"><span aria-hidden="true">ⓘ</span><span id="srcNote"></span></div>
     </div>
     <div class="flow-nav">
-      <button class="btn" data-go="ai-chat"><span>AI 튜터와 코스 상의하기</span><span class="arw">→</span></button>
+      <button class="btn" data-go="ai-chat"><span>AI 튜터와 실행 계획 짜기</span><span class="arw">→</span></button>
       <button class="flow-back" data-go="summary">← 이전 걸음으로 돌아가기</button>
     </div>
   </div>
@@ -345,7 +353,7 @@
       <div class="pace-top">
         <span class="pace-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4.4 5.6h15.2v10.2H10.6L5.6 19.4v-3.6H4.4z"/><path d="M8.6 10.6h6.8"/></svg></span>
-        <span class="pace-step">AI TUTOR</span><span class="pace-name">1차 상담</span>
+        <span class="pace-step">AI TUTOR</span><span class="pace-name">AI 상담</span>
       </div>
       <div class="pace-track"><div class="pace-run" style="width:100%"></div></div>
     </div>
@@ -354,6 +362,14 @@
         <span class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4.4 5.6h15.2v10.2H10.6L5.6 19.4v-3.6H4.4z"/><path d="M8.6 10.6h6.8"/></svg></span>
         <div><h2>코스를 함께<br />점검해볼까요?</h2></div>
+      </div>
+      <!-- 말투만 바뀝니다. 답변의 사실 확인 기준은 페르소나와 관계없이 같습니다. -->
+      <div class="persona" id="persona" role="radiogroup" aria-label="AI 튜터 말투">
+        <span class="persona-lb">말투</span>
+        <button type="button" class="pchip on" data-p="coach" role="radio" aria-checked="true">든든한 코치</button>
+        <button type="button" class="pchip" data-p="senior" role="radio" aria-checked="false">친근한 선배</button>
+        <button type="button" class="pchip" data-p="expert" role="radio" aria-checked="false">냉철한 전문가</button>
+        <button type="button" class="pchip" data-p="brief" role="radio" aria-checked="false">핵심만 간단히</button>
       </div>
       <!-- 추천 질문은 AI 답변 바로 아래에 붙도록 채팅 흐름 안에 둡니다. -->
       <div class="chat" id="chat" aria-live="polite">
@@ -384,7 +400,7 @@
       <div class="pace-top">
         <span class="pace-ico warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 21.4c4.2-4.6 6.4-8 6.4-10.8a6.4 6.4 0 0 0-12.8 0c0 2.8 2.2 6.2 6.4 10.8z"/><circle cx="12" cy="10.4" r="2.4"/></svg></span>
-        <span class="pace-step">MATCHING</span><span class="pace-name warm">페이스메이커</span>
+        <span class="pace-step">MENTOR</span><span class="pace-name warm">멘토 상담</span>
       </div>
       <div class="pace-track"><div class="pace-run" style="width:100%"></div></div>
     </div>
@@ -426,7 +442,7 @@
     <div class="mc-k" id="msK">RECORD</div>
     <div class="mc-n" id="msName" style="margin-top:10px">—</div>
     <div class="mc-sec"><div class="mc-k">RECORD · 구간 설명</div><div class="ms-goal" id="msGoal">—</div></div>
-    <div class="mc-sec"><div class="mc-k">REFERENCE · 참고 활동</div><ul class="jlist" id="msActions"></ul></div>
+    <div class="mc-sec"><div class="mc-k" id="msActK">DETAIL · 정리된 내용</div><ul class="jlist" id="msActions"></ul></div>
     <div class="modal-nav"><button class="modal-close" id="msClose">닫기</button></div>
   </div>
 </div>
