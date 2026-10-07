@@ -114,10 +114,29 @@ function finish(text, jsonMode, context) {
 
 const META_LINE = /^\s*["']?(reply|suggestions|mentor|sources)["']?\s*(?:는|은|:|：)\s*(.*)$/i;
 
+// 본문 뒤에 {"suggestions": …} 같은 JSON 조각만 붙여 오는 경우, 그 조각을 떼어 필드로 씁니다.
+function trailingJson(text) {
+  const end = text.lastIndexOf('}');
+  for (let i = text.indexOf('{'); i > -1 && i < end; i = text.indexOf('{', i + 1)) {
+    try {
+      const obj = JSON.parse(text.slice(i, end + 1));
+      const isMeta = obj && typeof obj === 'object' && ['reply', 'suggestions', 'mentor', 'sources'].some(k => k in obj);
+      if (isMeta) return { obj, rest: (text.slice(0, i) + text.slice(end + 1)).trim() };
+    } catch { /* 다음 '{' 위치에서 다시 시도합니다. */ }
+  }
+  return { obj: {}, rest: text };
+}
+
 function looseParse(text) {
-  const result = { reply: '', suggestions: [], mentor: false, sources: [] };
-  const body = [];
-  for (const line of String(text).split(/\r?\n/)) {
+  const { obj, rest } = trailingJson(String(text));
+  const result = {
+    reply: '',
+    suggestions: Array.isArray(obj.suggestions) ? obj.suggestions.filter(s => typeof s === 'string').slice(0, 3) : [],
+    mentor: obj.mentor === true,
+    sources: Array.isArray(obj.sources) ? obj.sources : []
+  };
+  const body = typeof obj.reply === 'string' && obj.reply.trim() ? [obj.reply] : [];
+  for (const line of rest.split(/\r?\n/)) {
     const m = line.match(META_LINE);
     if (!m) { body.push(line); continue; }
     const [, key, rest] = m;
