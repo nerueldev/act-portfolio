@@ -216,9 +216,13 @@
   [[fNick,'nick'],[fMajor,'major'],[fJob,'job'],[fCert,'cert']].forEach(function(p){
     p[0].addEventListener('input', function(){
       state[p[1]] = p[0].value; analyzed = false; sum = null;
+      if(p[0].tagName!=='TEXTAREA') return;
       p[0].style.height='auto'; p[0].style.height = Math.max(p[0].classList.contains('two')?80:92, p[0].scrollHeight)+'px';
     });
   });
+  // 한 줄 입력칸에서 Enter(모바일 '다음')를 누르면 다음 항목으로 넘어갑니다.
+  fNick.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); var g = document.querySelector('#gradeGrid button'); if(g) g.focus(); } });
+  fMajor.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); fJob.focus(); } });
   var gradeGrid = document.getElementById('gradeGrid');
   gradeGrid.addEventListener('click', function(e){
     var b = e.target.closest('.gchip'); if(!b) return;
@@ -374,7 +378,11 @@
 
   function buildRunningMap(){
     var points = mapPoints(), now = currentIdx(points);
-    var runner = '<svg viewBox="0 0 32 32" aria-hidden="true"><g transform="translate(16,15.5) scale(.95)" stroke="currentColor" fill="currentColor"><use href="#runnerGlyph"/></g></svg>';
+    // 현재 위치는 러닝화 아이콘으로 표시합니다.
+    var shoe = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
+      + '<path d="M3 15.2V9.6c0-.6.6-1 1.2-.8l2.3.9c.4.1.8 0 1-.4l1.2-2c.3-.5 1-.6 1.4-.2l5.4 4.6c.6.5 1.3.8 2.1.9l1.8.2c1 .1 1.6.9 1.6 1.8v.6c0 .6-.4 1-1 1H3.9"/>'
+      + '<path d="M3 15.2c0 1.4 1.1 2.6 2.6 2.6h13.8c1.4 0 2.6-1.2 2.6-2.6"/>'
+      + '<path d="M10.2 9.8l1.4-1.1M12.2 11.4l1.4-1.1M14.2 13l1.4-1.1"/></svg>';
     var km = 0;
     rmapEl.innerHTML = '<ol class="course">' + points.map(function(p,i){
       var t = POINT_TYPE[p.type] || POINT_TYPE.activity;
@@ -387,10 +395,10 @@
       var items = pointItems(p.type);
       var preview = items.length ? items[0] + (items.length>1 ? ' 외 '+(items.length-1)+'개' : '') : '';
       return '<li class="cp cp-'+st+'" data-i="'+i+'" role="button" tabindex="0" style="animation-delay:'+(i*110)+'ms">'
-        + '<span class="cp-pin">'+(st==='now' ? '<span class="cp-ring"></span>'+runner : ('0'+km).slice(-2))+'</span>'
+        + '<span class="cp-pin">'+(st==='now' ? '<span class="cp-ring"></span>'+shoe : ('0'+km).slice(-2))+'</span>'
         + '<div class="cp-card">'
-        +   '<div class="cp-top"><span class="cp-k">'+t.k+' · '+t.name+'</span>'
-        +     (st==='now' ? '<span class="cp-badge">NOW 현재 위치</span>' : '')+'</div>'
+        +   '<div class="cp-top">'+(st==='now' ? '<span class="cp-badge">NOW 현재 위치</span>' : '')
+        +     '<span class="cp-k">'+t.k+' · '+t.name+'</span></div>'
         +   '<div class="cp-title">'+esc(p.label || t.name)+'</div>'
         +   (preview ? '<div class="cp-sub">'+esc(preview)+'</div>' : '')
         +   '<span class="cp-more" aria-hidden="true">›</span>'
@@ -450,7 +458,7 @@
       + (activities.length ? '<h3 style="margin-top:20px">해온 활동</h3><ul class="jlist">'+activities.map(function(item){ return '<li>'+esc(item)+'</li>'; }).join('')+'</ul>' : '')
       + '<p>'+esc(sum.feedback || '')+'</p></div>';
 
-    // 구체적인 활동을 먼저 보여주고, 일정·실행 계획은 AI 튜터 상담으로 넘깁니다.
+    // 구체적인 활동을 먼저 보여주고, 일정·실행 계획은 카드 아래 AI 튜터 버튼으로 넘깁니다.
     var recText = sum.recommendationText || recommendations.join(' ');
     var actions = sum.actions || [];
     html += '<div class="jcard"><div class="jk step"><i></i>NEXT · 다음 구간 추천</div>'
@@ -462,8 +470,6 @@
                 + (a.reason ? '<p class="act-why">'+esc(a.reason)+'</p>' : '') + '</li>';
             }).join('') + '</ul>'
         : recText.split(/\n+/).filter(Boolean).map(function(p){ return '<p class="jtext">'+esc(p)+'</p>'; }).join(''))
-      + '<div class="plan-cta"><p><b>언제, 무엇부터 시작할지</b>는 AI 튜터와 내 일정에 맞춰 구체적인 실행 계획으로 짜볼 수 있어요.</p>'
-      +   '<button class="plan-btn" type="button" data-go="ai-chat">AI 튜터와 실행 계획 짜기 →</button></div>'
       + '<p class="jnote">* 추천 활동은 입력한 희망 직무를 기준으로 AI가 고른 것이에요. 모집 일정과 세부 조건은 각 공식 사이트에서 꼭 확인해주세요.</p>'
       + '</div>';
 

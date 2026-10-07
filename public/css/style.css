@@ -37,6 +37,7 @@ h1,h2,h3,p,li,span,div,button,label{ word-break:keep-all; overflow-wrap:break-wo
 button,input,textarea{ font:inherit; color:inherit; }
 button{ border:0; background:none; cursor:pointer; }
 h1,h2,h3,p{ margin:0; }
+h1,h2,h3{ text-wrap:balance; }
 a{ color:inherit; text-decoration:none; }
 img{ display:block; max-width:100%; }
 ::selection{ background:var(--ember); color:#fff; }
@@ -375,7 +376,7 @@ textarea:focus-visible,input:focus-visible{ outline:none; }
 .cp-card{ position:relative; flex:1; min-width:0; padding:16px 40px 16px 18px; border-radius:var(--r-md); background:var(--card);
   border:1.5px solid var(--line); transition:border-color .2s var(--ease), transform .2s var(--ease), box-shadow .2s var(--ease); }
 .cp:hover .cp-card,.cp:focus-visible .cp-card{ border-color:var(--ink); transform:translateX(2px); box-shadow:var(--shadow-md); }
-.cp-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.cp-top{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; }
 .cp-k{ font-family:var(--font-data); font-size:10.5px; font-weight:700; letter-spacing:.14em; color:var(--ink-45); }
 .cp-badge{ flex:none; font-size:10.5px; font-weight:800; letter-spacing:.06em; color:#fff; background:var(--ember); border-radius:var(--r-pill); padding:3px 9px; }
 .cp-title{ margin-top:6px; font-size:19px; font-weight:800; letter-spacing:-.04em; line-height:1.4; color:var(--ink); }
@@ -572,6 +573,10 @@ textarea:focus-visible,input:focus-visible{ outline:none; }
 }
 @media (max-width:599px){
   #view-input .shell{ padding-left:12px; padding-right:12px; }
+  /* iOS는 16px 미만 입력창에 포커스하면 화면을 확대하므로 모바일에서는 16px로 맞춥니다. */
+  .inp,.ta,.pop textarea{ font-size:16px; }
+  /* 말투 칩이 화면 밖으로 잘리지 않도록 줄바꿈합니다. */
+  .persona{ flex-wrap:wrap; overflow:visible; }
 
   /* ── AI 챗봇 모바일 전용 UI 최적화 ── */
   #view-ai-chat .shell{ padding-left:14px; padding-right:14px; }
@@ -638,11 +643,6 @@ textarea:focus-visible,input:focus-visible{ outline:none; }
 .act-type{ display:inline-block; font-size:11px; font-weight:800; color:var(--ember-deep); background:var(--ember-soft); border-radius:var(--r-pill); padding:2px 9px; }
 .act-title{ display:block; margin-top:8px; font-size:16px; font-weight:800; letter-spacing:-.03em; color:var(--ink); line-height:1.45; }
 .jcard .act-why{ margin-top:4px; font-size:13.5px; line-height:1.65; }
-.plan-cta{ margin-top:18px; padding:16px; border-radius:var(--r-md); background:var(--ink); color:#fff; }
-.jcard .plan-cta p{ margin:0; color:rgba(255,255,255,.85); font-size:13.5px; line-height:1.7; }
-.jcard .plan-cta b{ color:#fff; }
-.plan-btn{ margin-top:12px; width:100%; padding:12px 14px; border-radius:var(--r-sm); background:var(--ember); color:#fff; font-size:14.5px; font-weight:800; }
-.plan-btn:hover{ background:var(--ember-deep); }
 /* AI 튜터 말투 선택 */
 .persona{ display:flex; align-items:center; gap:6px; margin-top:12px; overflow-x:auto; scrollbar-width:none; flex:none; }
 .persona::-webkit-scrollbar{ display:none; }

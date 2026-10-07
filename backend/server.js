@@ -10,7 +10,7 @@ app.use(express.json({ limit: '64kb' }));
 app.get('/api/health', (req, res) => res.json({
   ok: true,
   demoMode: String(process.env.DEMO_MODE).trim().toLowerCase() === 'true',
-  aiGateway: Boolean(process.env.GEMINI_API_KEY?.trim()),
+  aiGateway: Boolean(process.env.FACTCHAT_API_KEY?.trim()),
   careerDataIntegrated: ['ONTONG_CAREER_API_KEY', 'CAREERNET_API_KEY', 'NCS_LEARNING_API_KEY', 'HRDKOREA_NCS_API_KEY'].every(key => Boolean(process.env[key]?.trim()))
 }));
 
@@ -41,7 +41,7 @@ for (const kind of ['analysis', 'chat']) {
       return res.status(400).json({ error: '입력 텍스트는 1~12000자여야 합니다.' });
     }
     if (String(process.env.DEMO_MODE).trim().toLowerCase() === 'true') return res.status(503).json({ error: '데모 모드: 실제 AI 대신 프로토타입 예시 응답을 사용합니다.' });
-    if (!process.env.GEMINI_API_KEY?.trim()) return res.status(503).json({ error: 'GEMINI_API_KEY를 등록하고 재배포/재시작하세요.' });
+    if (!process.env.FACTCHAT_API_KEY?.trim()) return res.status(503).json({ error: 'FACTCHAT_API_KEY를 등록하고 재배포/재시작하세요.' });
     let prompt = prompts.analysisPrompt;
     let text = body.userText;
     let careerData = null;

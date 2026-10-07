@@ -23,7 +23,7 @@ npm start
 
 주요 변수:
 
-- `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` (Google AI Studio, 기본 `gemini-3.5-flash`, 과부하 시 `gemini-3.1-flash-lite`)
+- `FACTCHAT_API_URL`, `FACTCHAT_API_KEY`, `FACTCHAT_MODEL`
 - `ONTONG_CAREER_API_URL`, `ONTONG_CAREER_API_KEY`
 - `CAREERNET_API_URL`, `CAREERNET_API_KEY`
 - `NCS_LEARNING_API_URL`, `NCS_LEARNING_API_KEY`
@@ -31,11 +31,11 @@ npm start
 
 웹 검색:
 
-- `WEB_SEARCH` (기본 true): AI 상담에서 Gemini의 Google 검색 그라운딩(`google_search` 도구)을 사용합니다. 무료 등급 키는 검색 요청이 429로 거절되므로 일반 응답으로 자동 대체됩니다. 검색을 쓰려면 AI Studio에서 결제(유료 등급)를 활성화하세요.
+- `WEB_SEARCH` (기본 true): AI 상담에서 FactChat Responses API(`/responses/`)의 `web_search` 도구를 사용합니다. 모델이 지원하지 않거나(`GET /v1/gateway/models/{model}/`의 `pricing.web_search_per_1k`가 null) 검색이 늦으면 일반 응답으로 자동 대체되며, 검색 1회마다 별도 과금됩니다.
 
 타임아웃 관련 변수:
 
-- `API_TIMEOUT_MS` (기본 45000, 상한 50000): Gemini 응답 대기 시간
+- `API_TIMEOUT_MS` (기본 45000, 상한 50000): FactChat 응답 대기 시간 (웹 검색에는 이 중 60%를 쓰고, 실패 시 남은 시간으로 일반 응답)
 - `CAREER_API_TIMEOUT_MS` (기본 7000, 범위 2000~20000): 직무 API 4종 조회 전체 예산 (측정값 약 2.0초)
 
 두 값의 합은 `vercel.json`의 `functions["server.js"].maxDuration`(60초)보다 작아야 합니다. 값을 올릴 때는 `maxDuration`도 함께 확인하세요.
@@ -46,7 +46,7 @@ npm start
 
 | API | 상태 | 사용 |
 | --- | --- | --- |
-| Google AI Studio (Gemini API) | 정상 (2026-10-07 확인) | 사용 |
+| FactChat Cloud Gateway | 정상 | 사용 |
 | 커리어넷 직업정보 | 정상 | 사용 |
 | NCS 학습모듈 (data.go.kr) | 정상 (간헐적 지연 있음, 1회 재시도 적용) | 사용 |
 | 한국산업인력공단 NCS (ODCloud) | 정상 | 사용 |

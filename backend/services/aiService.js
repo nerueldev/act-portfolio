@@ -1,8 +1,4 @@
-// AI 제공자: Google AI Studio (Gemini API, generateContent)
-const API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
-const DEFAULT_MODEL = 'gemini-3.5-flash';
-// 기본 모델이 과부하(503)일 때 대신 쓰는 가벼운 모델입니다.
-const DEFAULT_FALLBACK_MODEL = 'gemini-3.1-flash-lite';
+const DEFAULT_URL = 'https://factchat-cloud.mindlogic.ai/v1/gateway';
 
 function failure(code, message, status = 502) {
   return Object.assign(new Error(message), { code, status });
@@ -13,28 +9,39 @@ function timeoutMs() {
   return Math.min(50000, Math.max(1000, Number(process.env.API_TIMEOUT_MS) || 45000));
 }
 
-function apiKey() {
-  return (process.env.GEMINI_API_KEY || '').trim();
+function gatewayBase() {
+  return (process.env.FACTCHAT_API_URL || DEFAULT_URL).trim().replace(/\/$/, '').replace(/\/chat\/completions$/, '');
 }
 
-function models() {
-  const clean = m => String(m || '').trim().replace(/^models\//, '');
-  const primary = clean(process.env.GEMINI_MODEL) || DEFAULT_MODEL;
-  const fallback = clean(process.env.GEMINI_FALLBACK_MODEL ?? DEFAULT_FALLBACK_MODEL);
-  return fallback && fallback !== primary ? [primary, fallback] : [primary];
+function endpoint() {
+  return `${gatewayBase()}/chat/completions`;
 }
 
-function endpoint(model) {
-  return `${API_BASE}/models/${encodeURIComponent(model)}:generateContent`;
+// 웹 검색은 Chat Completions가 아니라 Responses API의 web_search 서버 도구로만 지원됩니다.
+function responsesEndpoint() {
+  return `${gatewayBase()}/responses/`;
 }
 
 function webSearchEnabled() {
   return String(process.env.WEB_SEARCH || 'true').trim().toLowerCase() !== 'false';
 }
 
-// 사고 과정(thought) 파트는 사용자에게 보여주지 않습니다.
+function authHeaders() {
+  const key = (process.env.FACTCHAT_API_KEY || '').trim();
+  return {
+    'Content-Type': 'application/json',
+    ...(key ? { Authorization: `Bearer ${key}`, 'x-api-key': key } : {})
+  };
+}
+
 function extractText(data) {
-  return (data?.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
+  const openAi = data?.choices?.[0]?.message?.content;
+  if (typeof openAi === 'string') return openAi.trim();
+  if (Array.isArray(openAi)) return openAi.map(p => p.text || '').join('').trim();
+  const gemini = (data?.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
+  if (gemini) return gemini;
+  if (typeof data?.text === 'string') return data.text.trim();
+  return '';
 }
 
 // 참고자료는 문자열을 잘라내면 JSON이 깨지므로 항목 단위로 줄여 예산을 맞춥니다.
@@ -53,42 +60,27 @@ function renderCareerData(careerData, budget = 20000) {
   return text.length > budget ? JSON.stringify({ ...careerData, sources: [] }) : text;
 }
 
-async function postModel(model, body) {
-  if (!apiKey()) throw failure('AUTH', 'GEMINI_API_KEY가 설정되지 않았습니다.', 503);
+async function post(url, body, ms = timeoutMs()) {
+  if (!process.env.FACTCHAT_API_KEY?.trim()) throw failure('AUTH', 'FACTCHAT_API_KEY가 설정되지 않았습니다.', 503);
   let response;
   try {
-    response = await fetch(endpoint(model), {
+    response = await fetch(url, {
       method: 'POST',
-      signal: AbortSignal.timeout(timeoutMs()),
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey() },
+      signal: AbortSignal.timeout(ms),
+      headers: authHeaders(),
       body: JSON.stringify(body)
     });
   } catch (err) {
     if (['TimeoutError', 'AbortError'].includes(err.name)) throw failure('TIMEOUT', 'AI 응답 대기 시간을 초과했습니다. 잠시 후 다시 시도하세요.', 504);
-    throw failure('NETWORK', 'Gemini API에 연결하지 못했습니다. 네트워크를 확인하세요.');
+    throw failure('NETWORK', 'FactChat에 연결하지 못했습니다. 엔드포인트와 네트워크를 확인하세요.');
   }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const reason = data.error?.details?.find(d => d.reason)?.reason || '';
-    if ([401, 403].includes(response.status) || reason === 'API_KEY_INVALID') throw failure('AUTH', 'Gemini API 키 또는 권한을 확인하세요.', 502);
-    if (response.status === 429) throw failure('QUOTA', 'Gemini 요청 한도에 도달했습니다. 잠시 후 다시 시도하세요.', 429);
-    if (response.status === 503) throw failure('OVERLOAD', 'AI 사용량이 많아 응답하지 못했습니다. 잠시 후 다시 시도하세요.', 503);
-    throw failure('UPSTREAM', data.error?.message || 'Gemini 서비스 오류가 발생했습니다.');
+    if ([401, 403].includes(response.status)) throw failure('AUTH', 'FactChat API 키 또는 권한을 확인하세요.', 502);
+    if (response.status === 429) throw failure('QUOTA', 'FactChat 요청 한도에 도달했습니다.', 429);
+    throw failure('UPSTREAM', data.error?.message || 'FactChat 서비스 오류가 발생했습니다.');
   }
   return data;
-}
-
-// 과부하·한도 초과면 예비 모델로 한 번 더 시도합니다.
-async function post(body) {
-  const list = models();
-  for (let i = 0; ; i++) {
-    try {
-      return await postModel(list[i], body);
-    } catch (err) {
-      if (i + 1 >= list.length || !['OVERLOAD', 'QUOTA'].includes(err.code)) throw err;
-      console.warn('[ACT] 예비 모델로 재시도:', err.code);
-    }
-  }
 }
 
 function finish(text, jsonMode, context) {
@@ -109,51 +101,63 @@ function finish(text, jsonMode, context) {
   return { text, parsed: valid ? parsed : null };
 }
 
-function requestBody(userText, systemText, context, extra = {}) {
+function userContentOf(userText, context) {
   const careerData = renderCareerData(context.careerData);
-  return {
-    systemInstruction: { parts: [{ text: systemText }] },
-    contents: [{ role: 'user', parts: [{ text: careerData ? `${userText}\n\n[직무 데이터 참고자료]\n${careerData}` : userText }] }],
-    ...extra,
-    generationConfig: {
-      temperature: 0.7,
-      maxOutputTokens: 8192,
-      // 함수 실행 시간 상한(60초) 안에 응답하도록 사고 단계를 짧게 둡니다.
-      thinkingConfig: { thinkingLevel: 'low' },
-      ...(extra.generationConfig || {})
-    }
-  };
+  return careerData ? `${userText}\n\n[직무 데이터 참고자료]\n${careerData}` : userText;
 }
 
-async function generate(userText, systemText, jsonMode, context = {}) {
-  const data = await post(requestBody(userText, systemText, context, {
-    generationConfig: jsonMode ? { responseMimeType: 'application/json' } : {}
-  }));
+function model() {
+  return (process.env.FACTCHAT_MODEL || '').trim();
+}
+
+async function generate(userText, systemText, jsonMode, context = {}, ms = timeoutMs()) {
+  const data = await post(endpoint(), {
+    model: model(),
+    messages: [
+      { role: 'system', content: systemText },
+      { role: 'user', content: userContentOf(userText, context) }
+    ],
+    temperature: 0.7,
+    max_tokens: 8192,
+    ...(jsonMode ? { response_format: { type: 'json_object' } } : {})
+  }, ms);
   return finish(extractText(data), jsonMode, context);
 }
 
-// Google 검색 그라운딩 결과에서 출처를 꺼냅니다.
-function extractSources(data) {
+// Responses API 응답에서 답변 본문과 url_citation 출처를 꺼냅니다.
+function extractResponses(data) {
+  const contents = (data?.output || []).filter(o => o.type === 'message').flatMap(o => o.content || []);
+  const text = (typeof data?.output_text === 'string' && data.output_text.trim())
+    || contents.filter(c => c.type === 'output_text').map(c => c.text || '').join('').trim();
   const seen = new Set();
-  return (data?.candidates?.[0]?.groundingMetadata?.groundingChunks || [])
-    .map(c => c.web).filter(w => w && /^https?:\/\//.test(w.uri || ''))
-    .filter(w => !seen.has(w.uri) && seen.add(w.uri))
+  const sources = contents.flatMap(c => c.annotations || [])
+    .filter(a => a.type === 'url_citation' && /^https?:\/\//.test(a.url || ''))
+    .filter(a => !seen.has(a.url) && seen.add(a.url))
     .slice(0, 5)
-    .map(w => ({ title: String(w.title || w.uri).slice(0, 120), url: w.uri }));
+    .map(a => ({ title: String(a.title || a.url).slice(0, 120), url: a.url }));
+  return { text, sources };
 }
 
-// 웹 검색(Google 검색 그라운딩)을 쓰는 상담 응답입니다.
-// 검색을 쓸 수 없으면(무료 등급의 검색 한도 없음, 미지원 모델) 일반 응답으로 대체합니다.
+// 웹 검색을 쓰는 상담 응답입니다. 모델이 검색을 지원하지 않거나 검색이 늦으면 일반 응답으로 대체합니다.
+// 함수 실행 시간 상한(60초) 안에 대체 응답까지 끝나도록 검색에는 전체 대기 시간의 60%만 씁니다.
 async function generateWithSearch(userText, systemText, context = {}) {
   if (!webSearchEnabled()) return { ...(await generate(userText, systemText, true, context)), sources: [] };
+  const total = timeoutMs(), started = Date.now();
   try {
-    const data = await post(requestBody(userText, systemText, context, { tools: [{ google_search: {} }] }));
-    return { ...finish(extractText(data), true, context), sources: extractSources(data) };
+    const data = await post(responsesEndpoint(), {
+      model: model(),
+      instructions: systemText,
+      input: userContentOf(userText, context),
+      tools: [{ type: 'web_search' }],
+      max_output_tokens: 8192
+    }, Math.round(total * 0.6));
+    const { text, sources } = extractResponses(data);
+    return { ...finish(text, true, context), sources };
   } catch (err) {
-    // 시간 초과는 재시도하면 함수 실행 시간 상한을 넘기므로 그대로 실패시킵니다.
-    if (['TIMEOUT', 'AUTH', 'NETWORK'].includes(err.code)) throw err;
+    if (['AUTH', 'QUOTA', 'NETWORK'].includes(err.code)) throw err;
     console.warn('[ACT] 웹 검색 응답 실패 → 일반 응답으로 대체:', err.code || err.name);
-    return { ...(await generate(userText, systemText, true, context)), sources: [] };
+    const rest = Math.max(15000, total - (Date.now() - started));
+    return { ...(await generate(userText, systemText, true, context, rest)), sources: [] };
   }
 }
 
