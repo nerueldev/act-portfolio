@@ -44,8 +44,6 @@ function extractText(data) {
   const openAi = data?.choices?.[0]?.message?.content;
   if (typeof openAi === 'string') return openAi.trim();
   if (Array.isArray(openAi)) return openAi.map(p => p.text || '').join('').trim();
-  const gemini = (data?.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
-  if (gemini) return gemini;
   if (typeof data?.text === 'string') return data.text.trim();
   return '';
 }
@@ -84,7 +82,9 @@ async function post(url, body, ms = timeoutMs()) {
   if (!response.ok) {
     if ([401, 403].includes(response.status)) throw failure('AUTH', 'FactChat API 키 또는 권한을 확인하세요.', 502);
     if (response.status === 429) throw failure('QUOTA', 'FactChat 요청 한도에 도달했습니다.', 429);
-    throw failure('UPSTREAM', data.error?.message || 'FactChat 서비스 오류가 발생했습니다.');
+    // 게이트웨이 내부 문구는 로그에만 남기고 사용자에게는 고정 문구를 보냅니다.
+    console.error('[ACT] FactChat', response.status, data.error?.message || '');
+    throw failure('UPSTREAM', 'AI 서비스에 일시적인 오류가 생겼어요. 잠시 후 다시 시도해주세요.');
   }
   return data;
 }

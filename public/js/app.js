@@ -109,6 +109,37 @@
   var current='start';
   var state = { agree:false, nick:'', grade:'', major:'', job:'', cert:'', strength:'', worry:'' };
   var sum=null, eligible=false, analyzed=false, analyzing=null, chatStarted=false, usedFallback=false;
+  // 입력이 바뀔 때마다 올려서, 늦게 도착한 이전 분석 결과를 버리는 데 씁니다.
+  var ver = 0;
+
+  /* 새로고침해도 입력·분석 결과·상담 기록이 남도록 탭 단위(sessionStorage)로 저장합니다. */
+  var STORE_KEY = 'act-session-v1';
+  function save(){
+    try {
+      sessionStorage.setItem(STORE_KEY, JSON.stringify({
+        state: state, sum: analyzed ? sum : null, eligible: eligible, usedFallback: usedFallback,
+        chatLog: chatLog, lastSuggest: lastSuggest, mentor: mentorState, persona: persona
+      }));
+    } catch(e){ /* 저장 공간이 없거나 비공개 모드면 저장 없이 진행합니다. */ }
+  }
+  function load(){
+    try { return JSON.parse(sessionStorage.getItem(STORE_KEY) || 'null'); } catch(e){ return null; }
+  }
+  /* 필수 입력을 마쳐야 다음 화면으로 갈 수 있습니다. 주소로 바로 들어와도 빈 입력으로 AI를 부르지 않습니다. */
+  function ready(){
+    return state.agree && !!(state.nick.trim() && state.grade && state.major.trim() && state.job.trim() && state.cert.trim());
+  }
+  var NEEDS_INPUT = ['strength','worry','summary','result','ai-chat','pacemaker'];
+  function guard(name){
+    if(name==='input' && !state.agree) return 'consent';
+    if(NEEDS_INPUT.indexOf(name)>-1 && !ready()) return state.agree ? 'input' : 'start';
+    return name;
+  }
+  /* 입력이 바뀌면 이전 분석과 그 분석을 바탕으로 한 상담을 모두 비웁니다. */
+  function invalidate(){
+    analyzed = false; sum = null; ver++;
+    resetChat(); save();
+  }
 
   /* pacemaker.nickname : 온보딩에서 사용자가 지정한 호칭을 우선 사용 */
   var PACERS = [
@@ -161,6 +192,8 @@
 
   function go(name, push){
     if(VIEWS.indexOf(name)===-1) name='start';
+    var allowed = guard(name);
+    if(allowed !== name){ name = allowed; push = false; history.replaceState({view:name},'','#'+name); }
     var next = document.getElementById('view-'+name); if(!next) return;
     closeEditors(); closeModal(); closeMs(); closeConfirm(); closeMenu();
     document.querySelectorAll('.view.active').forEach(function(v){ v.classList.remove('active'); });
@@ -195,29 +228,39 @@
   var loadingEl = document.getElementById('sumLoading'), fbNote = document.getElementById('fallbackNote');
   function setLoading(on){ loadingEl.classList.toggle('on', !!on); }
   function ensureAnalyzed(after){
-    if(analyzed && sum){ if(after) after(); return; }
-    if(analyzing){ analyzing.then(function(){ if(after) after(); }); return; }
+    // 분석을 기다리는 사이 다른 화면으로 옮겼다면 그 화면에 결과를 그리지 않습니다.
+    var view = current;
+    function done(){ if(after && current===view) after(); }
+    if(analyzed && sum){ done(); return; }
+    if(analyzing){ analyzing.then(done); return; }
+    var v = ver;
     setLoading(true);
-    analyzing = analyze().then(function(res){
-      sum = res.summary; eligible = !!res.isPacemakerEligible; usedFallback = false;
-      analyzed = true; analyzing = null; setLoading(false); fbNote.classList.remove('on'); if(after) after();
-    }).catch(function(err){
+    analyzing = analyze().then(function(res){ return { res:res }; }, function(err){
       console.error('[ACT] AI 분석 오류 → 입력 내용만 정리해 진행:', err);
-      setLoading(false); alert("AI 요청 실패: " + (err.message || "알 수 없는 오류") + "\n이후 표시되는 내용은 실제 AI 분석이 아닌 예시 응답입니다.");
-      var fb = localAnalyze(); sum = fb.summary; eligible = fb.isPacemakerEligible; usedFallback = true;
-      analyzed = true; analyzing = null; fbNote.classList.add('on'); if(after) after();
+      return { res:localAnalyze(), err:err };
+    }).then(function(r){
+      analyzing = null; setLoading(false);
+      if(v !== ver) return;
+      sum = r.res.summary; eligible = !!r.res.isPacemakerEligible; usedFallback = !!r.err;
+      analyzed = true; fbNote.classList.toggle('on', usedFallback);
+      save(); done();
     });
   }
+  // 일시적인 오류일 수 있으니 예시 결과에 머물지 않고 다시 분석할 수 있게 합니다.
+  document.getElementById('reAnalyze').addEventListener('click', function(){
+    fbNote.classList.remove('on'); invalidate(); go(current, false);
+  });
 
   /* CONSENT / FORM */
   var chk = document.getElementById('agreeChk'), agreeBox = document.getElementById('agreeBox'), consentNext = document.getElementById('consentNext');
-  chk.addEventListener('change', function(){ state.agree = chk.checked; agreeBox.classList.toggle('on', chk.checked); consentNext.disabled = !chk.checked; });
+  function syncAgree(){ agreeBox.classList.toggle('on', chk.checked); consentNext.disabled = !chk.checked; }
+  chk.addEventListener('change', function(){ state.agree = chk.checked; syncAgree(); save(); });
   var fNick = document.getElementById('fNick'), fMajor = document.getElementById('fMajor'), fJob = document.getElementById('fJob'), fCert = document.getElementById('fCert');
+  function fitTa(ta){ ta.style.height='auto'; ta.style.height = Math.max(92, ta.scrollHeight)+'px'; }
   [[fNick,'nick'],[fMajor,'major'],[fJob,'job'],[fCert,'cert']].forEach(function(p){
     p[0].addEventListener('input', function(){
-      state[p[1]] = p[0].value; analyzed = false; sum = null;
-      if(p[0].tagName!=='TEXTAREA') return;
-      p[0].style.height='auto'; p[0].style.height = Math.max(p[0].classList.contains('two')?80:92, p[0].scrollHeight)+'px';
+      state[p[1]] = p[0].value; invalidate();
+      if(p[0].tagName==='TEXTAREA') fitTa(p[0]);
     });
   });
   // 한 줄 입력칸에서 Enter(모바일 '다음')를 누르면 다음 항목으로 넘어갑니다.
@@ -229,7 +272,7 @@
     var on = b.classList.contains('on');
     gradeGrid.querySelectorAll('.gchip').forEach(function(x){ x.classList.remove('on'); });
     if(!on){ b.classList.add('on'); state.grade = b.textContent.trim(); } else state.grade='';
-    analyzed = false; sum = null;
+    invalidate();
   });
   function checkRequired(){
     if(!state.nick.trim()){ toast('뭐라고 불러드릴지 먼저 알려주세요'); fNick.focus(); return false; }
@@ -241,9 +284,18 @@
   }
   [['taStrength','cStrength','strength'],['taWorry','cWorry','worry']].forEach(function(p){
     var ta = document.getElementById(p[0]), c = document.getElementById(p[1]);
-    ta.setAttribute('maxlength','800');
-    ta.addEventListener('input', function(){ state[p[2]] = ta.value; c.textContent = ta.value.length; analyzed = false; sum = null; });
+    ta.addEventListener('input', function(){ state[p[2]] = ta.value; c.textContent = ta.value.length; invalidate(); });
   });
+  /* 저장해둔 입력을 화면 입력칸에 되돌려 놓습니다. */
+  function fillForm(){
+    chk.checked = state.agree; syncAgree();
+    fNick.value = state.nick; fMajor.value = state.major; fJob.value = state.job; fCert.value = state.cert;
+    [fJob, fCert].forEach(function(ta){ if(ta.value) fitTa(ta); });
+    gradeGrid.querySelectorAll('.gchip').forEach(function(x){ x.classList.toggle('on', x.textContent.trim()===state.grade); });
+    [['taStrength','cStrength','strength'],['taWorry','cWorry','worry']].forEach(function(p){
+      document.getElementById(p[0]).value = state[p[2]]; document.getElementById(p[1]).textContent = state[p[2]].length;
+    });
+  }
   document.querySelectorAll('.chips[data-target]').forEach(function(box){
     var ta = document.getElementById(box.getAttribute('data-target'));
     box.addEventListener('click', function(e){
@@ -284,7 +336,7 @@
     if(sum.worries.length) html += card('PACE · 페이스가 흔들리는 구간', sum.worries.map(function(w,i){ return mark('worries',i,w,true); }).join(', ')+' 에서 페이스가 흔들리고 있네요. 이 구간부터 함께 코스를 잡아볼게요.');
     sumBody.innerHTML = html;
   }
-  function setVal(f,i,v){ if(i===null||i===undefined||i==='') sum[f]=v; else sum[f][parseInt(i,10)]=v; }
+  function setVal(f,i,v){ if(i===null||i===undefined||i==='') sum[f]=v; else sum[f][parseInt(i,10)]=v; save(); }
   function closeEditors(){
     if(inlineTarget){ inlineTarget.textContent = inlineOld; inlineTarget.classList.remove('editing'); inlineTarget=null; }
     pop.classList.remove('open'); popTarget=null;
@@ -414,6 +466,19 @@
   rmapEl.addEventListener('click', onPoint);
   rmapEl.addEventListener('keydown', onPoint);
 
+  /* 팝업을 열면 안으로 포커스를 옮기고, 닫으면 팝업을 연 요소로 되돌려 키보드·스크린리더 사용자가 길을 잃지 않게 합니다. */
+  var lastFocus = null;
+  function openDialog(el, focusEl){
+    lastFocus = document.activeElement;
+    el.classList.add('open'); document.body.style.overflow='hidden';
+    if(focusEl) focusEl.focus({ preventScroll:true });
+  }
+  function closeDialog(el){
+    if(!el.classList.contains('open')) return;
+    el.classList.remove('open'); document.body.style.overflow='';
+    if(lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll:true });
+    lastFocus = null;
+  }
   var msModal = document.getElementById('msModal'), msCard = document.getElementById('msCard');
   var POINT_GOAL = {
     start:'적어주신 기록을 바탕으로 러닝 코스를 시작했어요.',
@@ -431,9 +496,9 @@
     document.getElementById('msActK').textContent = point.type==='recommendation' ? 'NEXT · 추천 활동' : 'DETAIL · 정리된 내용';
     actEl.innerHTML = items.map(function(a){ return '<li>'+esc(a)+'</li>'; }).join('');
     actEl.parentNode.style.display = items.length ? '' : 'none';
-    msModal.classList.add('open'); document.body.style.overflow='hidden';
+    openDialog(msModal, document.getElementById('msClose'));
   }
-  function closeMs(){ msModal.classList.remove('open'); document.body.style.overflow=''; }
+  function closeMs(){ closeDialog(msModal); }
   document.getElementById('msClose').addEventListener('click', closeMs);
   msModal.addEventListener('click', function(e){ if(!msCard.contains(e.target)) closeMs(); });
 
@@ -482,12 +547,15 @@
   /* ── AI 상담 ── */
   var chat = document.getElementById('chat'), chatTa = document.getElementById('chatTa'),
       chatSend = document.getElementById('chatSend'), chatSuggest = document.getElementById('chatSuggest');
-  var chatLog = [];
+  // 서버에 보내는 대화 기록입니다. raw·sources는 새로고침 뒤 말풍선을 다시 그릴 때만 씁니다.
+  var chatLog = [], lastSuggest = [], sending = false;
+  var chatFlow = chat.closest('.chat-flow'), chatLive = document.getElementById('chatLive');
   /* 멘토 연결은 AI 상담을 건너뛰지 않도록 MENTOR_UNLOCK_TURNS번 대화하거나 AI가 추천하면 열립니다.
      열린 뒤에는 닫으면 몇 턴 쉬고, 직접 요청하면 언제든 다시 보여줍니다. */
   var MENTOR_UNLOCK_TURNS = 3, MENTOR_COOLDOWN_TURNS = 3, MENTOR_NUDGE_TURN = 3;
   var MENTOR_REQUEST_RE = /(멘토|선배|현직자|페이스메이커|1:1|일대일|사람(과|이랑|한테)|직접\s*상담|상담\s*(연결|받|신청))/;
-  var mentorState = { turn:0, cooldownUntil:0, shownOnce:false, unlocked:false };
+  function freshMentor(){ return { turn:0, cooldownUntil:0, shownOnce:false, unlocked:false }; }
+  var mentorState = freshMentor();
   var mentorLink = document.getElementById('mentorLink');
   function turnsToUnlock(){ return Math.max(1, MENTOR_UNLOCK_TURNS - mentorState.turn); }
   function renderMentorLink(){
@@ -575,6 +643,7 @@
   function showSuggestions(questions){
     var list = (questions || []).filter(Boolean).slice(0,3);
     if(!list.length){ chatSuggest.innerHTML = ''; chatSuggest.hidden = true; return; }
+    lastSuggest = list;
     chatSuggest.hidden = false;
     chatSuggest.innerHTML = list.map(function(s){ return '<button class="chip" type="button">'+esc(s)+'</button>'; }).join('');
     chat.appendChild(chatSuggest);
@@ -585,13 +654,18 @@
     if(chatStarted || !sum) return;
     chatStarted = true;
     bubble('무엇을 도와드릴까요?\n궁금한 내용을 질문해주세요.\n\n먼저 질문하기 어려우시다면, 추천 질문은 다음과 같습니다.');
-    showSuggestions(INITIAL_QUESTIONS);
+    // 새로고침 전에 나눈 대화가 있으면 이어서 보여줍니다.
+    chatLog.forEach(function(m){ bubble(m.raw || m.text, m.role==='user', m.sources); });
+    if(chatLog.length) chatFlow.classList.add('started');
+    renderMentorLink();
+    showSuggestions(lastSuggest.length ? lastSuggest : INITIAL_QUESTIONS);
   }
-
-  /* 서버가 suggestions·mentor를 구조화해 내려주므로 본문에서 태그를 파싱하지 않습니다.
-     구버전 응답이 섞여 들어올 때를 대비해 태그 제거만 남겨둡니다. */
-  function stripLegacyTags(text){
-    return String(text).replace(/\[추천질문:[^\]]*\]/ig,'').replace(/\[멘토연결:\s*(?:true|false)\]/ig,'').trim();
+  function resetChat(){
+    if(!chatStarted && !chatLog.length) return;
+    chatStarted = false; chatLog = []; lastSuggest = []; mentorState = freshMentor();
+    chat.querySelectorAll('.msg, .mentor-nudge').forEach(function(el){ el.remove(); });
+    showSuggestions([]); renderMentorLink();
+    chatFlow.classList.remove('started');
   }
   /* 직접 요청은 AI 판단과 무관하게 항상, AI 추천은 쉬는 턴이 아닐 때만,
      대화가 길어지면 한 번만 가볍게 안내합니다. */
@@ -625,7 +699,7 @@
     if(!e.target.closest('.mentor-nudge-x')) return;
     var n = e.target.closest('.mentor-nudge'); if(n) n.remove();
     mentorState.cooldownUntil = mentorState.turn + MENTOR_COOLDOWN_TURNS;
-    chatTa.focus();
+    save(); chatTa.focus();
   });
   function updateTutorMeta(res, userText){
     mentorState.turn++;
@@ -640,9 +714,12 @@
   personaEl.addEventListener('click', function(e){
     var b = e.target.closest('.pchip'); if(!b || b.getAttribute('data-p')===persona) return;
     persona = b.getAttribute('data-p');
-    personaEl.querySelectorAll('.pchip').forEach(function(x){ var on = x===b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
+    syncPersona(); save();
     toast('다음 답변부터 '+b.textContent.trim()+' 말투로 이야기할게요');
   });
+  function syncPersona(){
+    personaEl.querySelectorAll('.pchip').forEach(function(x){ var on = x.getAttribute('data-p')===persona; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
+  }
   chatSuggest.addEventListener('click', function(e){ var c = e.target.closest('.chip'); if(!c) return; send(c.textContent.trim()); });
   chatTa.addEventListener('focus', function(){ setTimeout(scrollChatToEnd, 300); });
   chatTa.addEventListener('input', function(){ chatTa.style.height='auto'; chatTa.style.height = Math.min(120, chatTa.scrollHeight)+'px'; });
@@ -650,65 +727,62 @@
   chatSend.addEventListener('click', function(){ send(chatTa.value); });
 
   async function send(text){
-    text = (text||'').trim(); if(!text) return;
+    text = (text||'').trim();
+    // 답변을 기다리는 동안 다시 보내면 순서가 꼬이고 멘토 해금 횟수가 부풀어 막아둡니다.
+    if(!text || sending) return;
+    sending = true; chatSend.disabled = true;
+    var v = ver;
     showSuggestions([]); // 답변이 올 때까지 이전 추천 질문은 숨깁니다.
     bubble(text, true); chatTa.value=''; chatTa.style.height='auto';
-    chat.closest('.chat-flow').classList.add('started');
+    chatFlow.classList.add('started');
     var t = typing();
     try{
-      var res = await ACTApi.request('chat', { userText: text, summary: sum, history: chatLog.slice(-6), persona: persona });
+      var history = chatLog.slice(-6).map(function(m){ return { role:m.role, text:m.text.slice(0, 3000) }; });
+      var res = await ACTApi.request('chat', { userText: text, summary: sum, history: history, persona: persona });
       t.remove();
-      var visibleReply = stripLegacyTags(res.text);
-      bubble(visibleReply, false, res.sources);
+      if(v !== ver) return;
+      bubble(res.text, false, res.sources);
+      chatLive.textContent = 'AI 답변: ' + clean(res.text);
+      chatLog.push({ role:'user', text:text }, { role:'act', text:clean(res.text), raw:res.text, sources:res.sources || [] });
       updateTutorMeta(res, text);
-      chatLog.push({role:'user',text:text}); chatLog.push({role:'act',text:clean(visibleReply)});
+      save();
     }catch(err){
-      console.error('[ACT] 채팅 오류 → 로컬 응답으로 대체:', err);
-      t.remove(); alert("AI 요청 실패: " + (err.message || "알 수 없는 오류") + "\n이후 표시되는 내용은 실제 AI 분석이 아닌 예시 응답입니다.");
-      var fb = localReply(text);
-      bubble(fb.text);
-      updateTutorMeta(fb, text);
-      chatLog.push({role:'user',text:text}); chatLog.push({role:'act',text:fb.text});
+      console.error('[ACT] 채팅 오류:', err);
+      t.remove();
+      if(v === ver) failBubble(text, err.message);
+    }finally{
+      sending = false; chatSend.disabled = false;
     }
   }
-  /* 로컬 폴백도 서버와 같은 { text, suggestions, mentor } 형태로 돌려줍니다. */
-  function localReply(t){
-    if(/경험|공모전|과제|풀어/.test(t))
-      return {
-        text: '경험은 "무엇을 했다"가 아니라 "어떤 문제를 어떻게 해결했다"로 써야 직무 역량으로 읽힙니다. '
-            + (sum.experience?.[0]||sum.exps?.[0]||'대표 경험')+'을 상황·역할·행동·결과로 나누어 정리해보세요.\n'
-            + '- 어떤 문제를 발견했는지 적어보세요.\n'
-            + '- 본인이 맡은 역할과 직접 한 행동을 구분해보세요.\n'
-            + '- 결과나 배운 점을 한 문장으로 덧붙여보세요.',
-        suggestions: ['경험을 직무 역량으로 바꾸려면 어떻게 해야 하나요?','관련 직무의 실제 업무는 어떤가요?'],
-        mentor: false
-      };
-    var recs = (sum.recommendations || []).slice(0,3).map(function(a){ return '- '+a; }).join('\n');
-    if(/달|채우|부족|준비/.test(t))
-      return {
-        text: '희망하신 직무를 구체적으로 이해하려면 관련 채용 공고와 현직자 이야기를 함께 살펴보는 것이 좋아요.\n' + recs,
-        suggestions: ['주목할만한 대외활동이 있나요?','관련 교육을 추천해주세요'],
-        mentor: false
-      };
-    return {
-      text: '현재 입력해주신 기록을 바탕으로 궁금한 내용을 함께 구체화해볼 수 있어요.\n' + recs,
-      suggestions: INITIAL_QUESTIONS.slice(0,2),
-      mentor: false
-    };
+  /* 실패한 답변은 대화 기록과 멘토 해금 횟수에 넣지 않고, 같은 질문을 다시 보낼 수 있게 합니다. */
+  function failBubble(text, msg){
+    var userEl = chat.lastElementChild;
+    var el = bubble('답변을 받아오지 못했어요. ' + (msg || '잠시 후 다시 시도해주세요.'));
+    el.classList.add('msg-err');
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'retry'; b.textContent = '다시 보내기';
+    b.addEventListener('click', function(){
+      el.remove(); if(userEl && userEl.classList.contains('me')) userEl.remove();
+      send(text);
+    });
+    el.querySelector('.bub').appendChild(b);
+    chatLive.textContent = '답변을 받아오지 못했어요. 다시 보내기 버튼을 눌러주세요.';
+    showSuggestions(lastSuggest);
   }
 
   /* ── 페이스메이커 카드 ── */
   var prow = document.getElementById('prow');
   function renderPacemaker(){
     prow.innerHTML = PACERS.map(function(p,i){
-      return '<div class="pcard" data-i="'+i+'" tabindex="0" role="button" aria-label="페이스메이커 상세 보기">'
+      // 카드 안에 예약 버튼이 있어 카드 자체는 버튼 역할을 두지 않습니다. (탭하면 정보가 펼쳐지는 장식 동작)
+      return '<div class="pcard" data-i="'+i+'">'
         + '<img class="pfig" src="'+p.img+'" alt="" />'
         + '<span class="pind"><i></i>'+esc(p.badge)+'</span>'
         + '<div class="player">'
         +   '<div class="pl-n">'+esc(pacerLabel(p))+'</div>'
         +   '<div class="pl-r">'+esc(p.headline)+'</div>'
         +   '<div class="pl-tags">'+p.tags.map(function(t){ return '<span>'+esc(t)+'</span>'; }).join('')+'</div>'
-        +   '<button class="pl-btn" data-book="'+i+'">1:1 예약하기</button>'
+        +   '<button class="pl-btn" type="button" data-book="'+i+'" aria-label="'+esc(pacerLabel(p))+'와 1:1 예약하기">1:1 예약하기</button>'
         + '</div></div>';
     }).join('');
     var optin = document.getElementById('optin');
@@ -772,7 +846,7 @@
     }).join('');
     renderTimes();
     updateSel();
-    modal.classList.add('open'); document.body.style.overflow='hidden';
+    openDialog(modal, document.getElementById('modalClose'));
   }
   function renderTimes(){
     bkTimes.innerHTML = curPacer.times.map(function(t){
@@ -804,7 +878,7 @@
     b.classList.add('on'); pickedTime = b.getAttribute('data-t'); updateSel();
   });
 
-  function closeModal(){ modal.classList.remove('open'); document.body.style.overflow=''; }
+  function closeModal(){ closeDialog(modal); }
   document.getElementById('modalClose').addEventListener('click', closeModal);
   modal.addEventListener('click', function(e){ if(!modalCard.contains(e.target)) closeModal(); });
 
@@ -815,6 +889,7 @@
     document.getElementById('bkcName').textContent = pacerLabel(curPacer) + ' 페이스메이커 · 1:1 화상 상담';
     document.getElementById('bkcTime').textContent = fmtFull(pickedDate)+' '+pickedTime+' ~ '+plusHour(pickedTime)+' (60분 진행)';
     bkConfirm.classList.add('open');
+    document.getElementById('bkcOk').focus({ preventScroll:true });
   });
   function closeConfirm(){ bkConfirm.classList.remove('open'); }
   document.getElementById('bkcNo').addEventListener('click', closeConfirm);
@@ -842,5 +917,24 @@
     en.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); } });
   }, { threshold:.2, rootMargin:'0px 0px -8% 0px' });
   document.querySelectorAll('.loop-card').forEach(function(el,i){ el.style.transitionDelay = (i*90)+'ms'; io.observe(el); });
+
+  /* iOS Safari는 키보드가 올라와도 100dvh가 줄지 않아, 실제로 보이는 높이를 직접 내려줍니다. */
+  if(window.visualViewport){
+    var vv = window.visualViewport;
+    var fitViewport = function(){ document.documentElement.style.setProperty('--app-h', Math.round(vv.height)+'px'); };
+    vv.addEventListener('resize', fitViewport); fitViewport();
+  }
+
+  /* 저장된 진행 상황을 되살린 뒤 첫 화면을 엽니다. */
+  (function restore(){
+    var saved = load(); if(!saved || !saved.state) return;
+    Object.keys(state).forEach(function(k){ if(typeof saved.state[k]===typeof state[k]) state[k] = saved.state[k]; });
+    if(saved.sum && typeof saved.sum==='object'){ sum = saved.sum; analyzed = true; eligible = !!saved.eligible; usedFallback = !!saved.usedFallback; fbNote.classList.toggle('on', usedFallback); }
+    if(analyzed && Array.isArray(saved.chatLog)) chatLog = saved.chatLog;
+    if(Array.isArray(saved.lastSuggest)) lastSuggest = saved.lastSuggest;
+    if(analyzed && saved.mentor) mentorState = Object.assign(freshMentor(), saved.mentor);
+    if(saved.persona && personaEl.querySelector('[data-p="'+saved.persona+'"]')){ persona = saved.persona; syncPersona(); }
+    fillForm();
+  })();
   go((location.hash || '#start').slice(1), false);
 })();

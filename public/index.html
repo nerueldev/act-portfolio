@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>ACT · Ai Career Tutor</title>
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
+<!-- 글꼴 CSS가 첫 화면 표시를 막지 않도록 비동기로 불러옵니다. (불러오기 전에는 시스템 글꼴로 보입니다) -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" media="print" onload="this.media='all'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
 
 <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -164,7 +166,7 @@
       <div class="card" style="margin-top:24px">
         <p class="req-note"><span class="req">*</span> 표시는 필수 항목입니다</p>
         <div class="field first">
-          <div class="flabel">닉네임<span class="req">*</span></div>
+          <label class="flabel" for="fNick">닉네임<span class="req">*</span></label>
           <input class="inp" id="fNick" type="text" maxlength="20" enterkeyhint="next" autocomplete="nickname" placeholder="예) 이름, 별명, 러너 K 등 편한 호칭" />
         </div>
         <div class="field">
@@ -176,16 +178,16 @@
           </div>
         </div>
         <div class="field">
-          <div class="flabel">전공<span class="req">*</span></div>
+          <label class="flabel" for="fMajor">전공<span class="req">*</span></label>
           <input class="inp" id="fMajor" type="text" maxlength="40" enterkeyhint="next" placeholder="예) 창의인재개발학과" />
         </div>
         <div class="field">
-          <div class="flabel">희망 직무<span class="req">*</span></div>
-          <textarea class="ta" id="fJob" rows="3" placeholder="예) '마케터', '공무원'처럼 적어도 좋고, 아직 흐릿하면 '사람을 돕는 일'처럼 적어도 좋아요."></textarea>
+          <label class="flabel" for="fJob">희망 직무<span class="req">*</span></label>
+          <textarea class="ta" id="fJob" rows="3" maxlength="200" placeholder="예) '마케터', '공무원'처럼 적어도 좋고, 아직 흐릿하면 '사람을 돕는 일'처럼 적어도 좋아요."></textarea>
         </div>
         <div class="field">
-          <div class="flabel">어학 · 자격증<span class="req">*</span></div>
-          <textarea class="ta" id="fCert" rows="3" placeholder="예) 토익 800점, 컴퓨터활용능력 1급. 아직 없다면 '없음'이라고 적어주세요."></textarea>
+          <label class="flabel" for="fCert">어학 · 자격증<span class="req">*</span></label>
+          <textarea class="ta" id="fCert" rows="3" maxlength="300" placeholder="예) 토익 800점, 컴퓨터활용능력 1급. 아직 없다면 '없음'이라고 적어주세요."></textarea>
         </div>
       </div>
     </div>
@@ -218,7 +220,7 @@
         <span>고민이나 걱정은 다음 페이지 ‘나의 페이스’에서 따로 적을 수 있어요.</span>
       </div>
       <div class="canvas">
-        <textarea class="canvas-ta" id="taStrength" placeholder="예) '기업 교육기획 공모전에서 팀장으로서 요구 분석을 맡았던 일'이나 '사회조사분석 수업에서 SPSS로 설문 데이터를 분석했던 과제', 혹은 '카페 아르바이트에서 손님 응대'처럼 어떤 경험이든 좋아요. 직접 부딪혀본 일과 거기서 발휘한 나의 강점을 편하게 적어주세요."></textarea>
+        <textarea class="canvas-ta" id="taStrength" maxlength="800" aria-label="경험과 강점" placeholder="예) '기업 교육기획 공모전에서 팀장으로서 요구 분석을 맡았던 일'이나 '사회조사분석 수업에서 SPSS로 설문 데이터를 분석했던 과제', 혹은 '카페 아르바이트에서 손님 응대'처럼 어떤 경험이든 좋아요. 직접 부딪혀본 일과 거기서 발휘한 나의 강점을 편하게 적어주세요."></textarea>
         <div class="canvas-foot"><span class="count"><b id="cStrength">0</b> / 800자</span><span class="count">AUTO SAVED</span></div>
       </div>
       <p class="chips-lb">떠오르지 않는다면, 눌러서 시작해보세요</p>
@@ -257,7 +259,7 @@
         <span>경험과 강점은 앞 페이지 ‘달려온 기록’에 적었으니, 여기서는 앞으로의 고민에만 집중해주세요.</span>
       </div>
       <div class="canvas cool">
-        <textarea class="canvas-ta" id="taWorry" placeholder="예) 하고 싶은 일은 있는데 지금 뭘 준비해야 하는지 모르겠어요. 남들은 방향을 정한 것 같은데 저만 제자리인 것 같아요."></textarea>
+        <textarea class="canvas-ta" id="taWorry" maxlength="800" aria-label="지금의 고민" placeholder="예) 하고 싶은 일은 있는데 지금 뭘 준비해야 하는지 모르겠어요. 남들은 방향을 정한 것 같은데 저만 제자리인 것 같아요."></textarea>
         <div class="canvas-foot"><span class="count"><b id="cWorry">0</b> / 800자</span><span class="count">AUTO SAVED</span></div>
       </div>
       <p class="chips-lb">이런 이야기도 많이 적어주세요</p>
@@ -294,12 +296,12 @@
         </div>
         <p class="sum-guide">AI가 요약하고 핵심 포인트를 하이라이트 했어요. <mark class="guide-hl"><b>수정하고 싶은 부분만 눌러서 고칠 수 있어요.</b></mark> 이렇게 정리해본 내용은 페이스메이커에게 미리 전달되어 딱 하고 싶은 이야기부터 나눌 수 있어요.</p>
         <div class="loading" id="sumLoading"><div class="spin"></div><p>기록을 정리하고 있어요…</p></div>
-        <div class="fallback-note" id="fallbackNote"><b>오프라인 정리 모드</b> — API 응답을 받지 못해, 적어주신 내용을 기준으로 자체 정리한 결과를 보여드리고 있어요. 다음 단계는 그대로 진행돼요.</div>
+        <div class="fallback-note" id="fallbackNote"><b>AI 분석을 받지 못했어요</b> — 지금은 적어주신 내용만 정리한 결과예요. <button class="re-analyze" id="reAnalyze" type="button">AI 분석 다시 받기</button></div>
         <div id="sumBody"></div>
         <div class="sum-tip"><span aria-hidden="true">✎</span><span>하이라이트된 부분을 누르면 그 자리에서 바로 고칠 수 있어요. <b>고친 내용이 그대로 코스에 반영</b>됩니다.</span></div>
         <div class="pop" id="pop" role="dialog" aria-label="내용 수정">
           <div class="pop-k" id="popKey">EDIT</div>
-          <textarea id="popTa"></textarea>
+          <textarea id="popTa" aria-label="고칠 내용" maxlength="300"></textarea>
           <div class="pop-row"><button class="pop-cancel" id="popCancel">취소</button><button class="pop-save" id="popSave">저장</button></div>
         </div>
       </div>
@@ -372,7 +374,7 @@
         <button type="button" class="pchip" data-p="brief" role="radio" aria-checked="false">핵심만 간단히</button>
       </div>
       <!-- 추천 질문은 AI 답변 바로 아래에 붙도록 채팅 흐름 안에 둡니다. -->
-      <div class="chat" id="chat" aria-live="polite">
+      <div class="chat" id="chat">
         <div class="chips chat-chips" id="chatSuggest" hidden></div>
       </div>
       <!-- 입력창이 항상 화면 맨 아래에 오도록 이전 걸음 버튼을 그 위에 둡니다.
@@ -381,10 +383,12 @@
         <button class="flow-back" data-go="result">← 이전 걸음으로 돌아가기</button>
         <button class="mentor-link locked" id="mentorLink" type="button" aria-disabled="true">🔒 멘토 연결</button>
       </div>
+      <!-- 새 답변만 스크린리더로 읽어줍니다. (대화 전체에 live를 걸면 추천 질문이 바뀔 때마다 모두 다시 읽습니다) -->
+      <div class="sr-only" id="chatLive" aria-live="polite"></div>
       <div class="chat-bar">
         <div class="chat-in">
-          <textarea class="chat-ta" id="chatTa" rows="1" placeholder="궁금한 점을 편하게 적어주세요"></textarea>
-          <button class="send" id="chatSend" aria-label="보내기">
+          <textarea class="chat-ta" id="chatTa" rows="1" maxlength="1000" aria-label="질문 입력" placeholder="궁금한 점을 편하게 적어주세요"></textarea>
+          <button class="send" id="chatSend" type="button" aria-label="보내기">
             <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M4.4 12h14"/><path d="M12.6 6 18.8 12l-6.2 6"/></svg></button>
         </div>

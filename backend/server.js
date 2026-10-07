@@ -34,6 +34,41 @@ function needsSearch(question) {
   return NEEDS_SEARCH.test(String(question || ''));
 }
 
+// AI 호출은 비용이 들어 IP마다 짧은 시간 안의 요청 수를 제한합니다.
+// 서버 인스턴스별 메모리 기준이라 완벽하지 않으므로, 트래픽이 커지면 Vercel Firewall 속도 제한을 함께 쓰세요.
+const RATE_LIMITS = { analysis: { max: 6, windowMs: 10 * 60 * 1000 }, chat: { max: 20, windowMs: 10 * 60 * 1000 } };
+const hits = new Map();
+
+function rateLimited(kind, ip) {
+  const { max, windowMs } = RATE_LIMITS[kind];
+  const now = Date.now();
+  const key = kind + ':' + ip;
+  const recent = (hits.get(key) || []).filter(t => now - t < windowMs);
+  if (recent.length >= max) { hits.set(key, recent); return true; }
+  recent.push(now);
+  hits.set(key, recent);
+  // 오래된 기록이 쌓이지 않도록 가끔 정리합니다.
+  if (hits.size > 5000) for (const [k, list] of hits) if (!list.some(t => now - t < windowMs)) hits.delete(k);
+  return false;
+}
+
+function clientIp(req) {
+  return String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+}
+
+// 대화 기록과 요약이 길어지면 토큰 비용만 늘어 항목별 길이를 제한합니다.
+const MAX_HISTORY_TEXT = 4000;
+const MAX_SUMMARY_JSON = 12000;
+const MAX_QUESTION = 1000;
+
+function invalidChat(body) {
+  if (!body.summary || typeof body.summary !== 'object' || Array.isArray(body.summary)) return true;
+  if (JSON.stringify(body.summary).length > MAX_SUMMARY_JSON) return true;
+  if (body.userText.length > MAX_QUESTION) return true;
+  if (!Array.isArray(body.history) || body.history.length > 6) return true;
+  return body.history.some(m => !m || !['user', 'act'].includes(m.role) || typeof m.text !== 'string' || m.text.length > MAX_HISTORY_TEXT);
+}
+
 function validateAnalysis(parsed) {
   return Boolean(parsed.summary) && typeof parsed.summary === 'object' && !Array.isArray(parsed.summary);
 }
@@ -50,14 +85,13 @@ for (const kind of ['analysis', 'chat']) {
     }
     if (String(process.env.DEMO_MODE).trim().toLowerCase() === 'true') return res.status(503).json({ error: '데모 모드: 실제 AI 대신 프로토타입 예시 응답을 사용합니다.' });
     if (!process.env.FACTCHAT_API_KEY?.trim()) return res.status(503).json({ error: 'FACTCHAT_API_KEY를 등록하고 재배포/재시작하세요.' });
+    if (kind === 'chat' && invalidChat(body)) return res.status(400).json({ error: '상담 요약 또는 대화 형식이 올바르지 않습니다.' });
+    if (rateLimited(kind, clientIp(req))) return res.status(429).json({ code: 'RATE_LIMIT', error: '요청이 너무 잦아요. 몇 분 뒤에 다시 시도해주세요.' });
     let prompt = prompts.analysisPrompt;
     let text = body.userText;
     let careerData = null;
     let search = false;
     if (kind === 'chat') {
-      if (!body.summary || typeof body.summary !== 'object' || Array.isArray(body.summary) || !Array.isArray(body.history) || body.history.length > 6 || body.history.some(m => !m || !['user','act'].includes(m.role) || typeof m.text !== 'string')) {
-        return res.status(400).json({ error: '상담 요약 또는 대화 형식이 올바르지 않습니다.' });
-      }
       const job = String(body.summary.job || '').trim();
       const unclear = isCareerUnclear(job);
       // 웹 검색 규칙은 이번 질문에 검색을 쓸 때만 붙입니다. 말투는 허용된 페르소나만 반영합니다.

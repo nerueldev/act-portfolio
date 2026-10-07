@@ -8,15 +8,19 @@ window.ACTApi = Object.freeze({
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload), signal: controller.signal
       });
-      if (!(response.headers.get('content-type') || '').includes('application/json')) throw new Error('API가 JSON을 반환하지 않았습니다. Vercel의 Root Directory, Express 진입점 및 /api/health 응답을 확인하세요.');
+      // 504 같은 플랫폼 오류 페이지는 HTML로 옵니다. 원인은 콘솔에만 남기고 사용자에게는 쉬운 말로 안내합니다.
+      if (!(response.headers.get('content-type') || '').includes('application/json')) {
+        console.error('[ACT] API가 JSON이 아닌 응답을 반환했습니다. HTTP', response.status);
+        throw new Error(response.status === 504 ? '답변이 너무 오래 걸려 중단됐어요. 질문을 조금 짧게 바꿔 다시 시도해주세요.' : '서버가 잠시 응답하지 않아요. 잠시 후 다시 시도해주세요.');
+      }
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || '서버 요청 실패 (HTTP ' + response.status + ')');
-      if (typeof data.text !== 'string') throw new Error('서버 응답 형식이 올바르지 않습니다.');
-      // 상담 응답은 text 외에 suggestions·mentor를 함께 전달하므로 객체 전체를 반환합니다.
+      if (!response.ok) throw new Error(data.error || '서버 요청에 실패했어요. (HTTP ' + response.status + ')');
+      if (typeof data.text !== 'string') throw new Error('서버 응답 형식이 올바르지 않아요.');
+      // 상담 응답은 text 외에 suggestions·mentor·sources를 함께 전달하므로 객체 전체를 반환합니다.
       return data;
     } catch (err) {
-      if (err.name === 'AbortError') throw new Error('서버 응답 시간을 초과했습니다. 잠시 후 다시 시도하세요.');
-      if (err instanceof TypeError) throw new Error('ACT 서버에 연결하지 못했습니다. 배포 상태와 접속 주소를 확인하세요.');
+      if (err.name === 'AbortError') throw new Error('답변이 너무 오래 걸려 중단됐어요. 잠시 후 다시 시도해주세요.');
+      if (err instanceof TypeError) throw new Error('인터넷 연결을 확인한 뒤 다시 시도해주세요.');
       throw err;
     } finally { clearTimeout(timer); }
   }
