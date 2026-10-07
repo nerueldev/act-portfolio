@@ -4,6 +4,7 @@ const express = require('express');
 const prompts = require('./config/prompt');
 const { generate, generateWithSearch, webSearchEnabled } = require('./services/aiService');
 const { searchCareerData } = require('./services/careerDataService');
+const { collectSources } = require('./services/sources');
 const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '64kb' }));
@@ -32,28 +33,6 @@ const NEEDS_SEARCH = /공고|모집|채용|인턴|일정|마감|접수|시험|�
 
 function needsSearch(question) {
   return NEEDS_SEARCH.test(String(question || ''));
-}
-
-// AI 호출은 비용이 들어 IP마다 짧은 시간 안의 요청 수를 제한합니다.
-// 서버 인스턴스별 메모리 기준이라 완벽하지 않으므로, 트래픽이 커지면 Vercel Firewall 속도 제한을 함께 쓰세요.
-const RATE_LIMITS = { analysis: { max: 6, windowMs: 10 * 60 * 1000 }, chat: { max: 20, windowMs: 10 * 60 * 1000 } };
-const hits = new Map();
-
-function rateLimited(kind, ip) {
-  const { max, windowMs } = RATE_LIMITS[kind];
-  const now = Date.now();
-  const key = kind + ':' + ip;
-  const recent = (hits.get(key) || []).filter(t => now - t < windowMs);
-  if (recent.length >= max) { hits.set(key, recent); return true; }
-  recent.push(now);
-  hits.set(key, recent);
-  // 오래된 기록이 쌓이지 않도록 가끔 정리합니다.
-  if (hits.size > 5000) for (const [k, list] of hits) if (!list.some(t => now - t < windowMs)) hits.delete(k);
-  return false;
-}
-
-function clientIp(req) {
-  return String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
 }
 
 // 대화 기록과 요약이 길어지면 토큰 비용만 늘어 항목별 길이를 제한합니다.
@@ -86,7 +65,6 @@ for (const kind of ['analysis', 'chat']) {
     if (String(process.env.DEMO_MODE).trim().toLowerCase() === 'true') return res.status(503).json({ error: '데모 모드: 실제 AI 대신 프로토타입 예시 응답을 사용합니다.' });
     if (!process.env.FACTCHAT_API_KEY?.trim()) return res.status(503).json({ error: 'FACTCHAT_API_KEY를 등록하고 재배포/재시작하세요.' });
     if (kind === 'chat' && invalidChat(body)) return res.status(400).json({ error: '상담 요약 또는 대화 형식이 올바르지 않습니다.' });
-    if (rateLimited(kind, clientIp(req))) return res.status(429).json({ code: 'RATE_LIMIT', error: '요청이 너무 잦아요. 몇 분 뒤에 다시 시도해주세요.' });
     let prompt = prompts.analysisPrompt;
     let text = body.userText;
     let careerData = null;
@@ -114,11 +92,13 @@ for (const kind of ['analysis', 'chat']) {
       const result = search ? await generateWithSearch(text, prompt, context) : await generate(text, prompt, true, context);
       console.log('[ACT] 상담 응답', search ? '(웹 검색)' : '(일반)', Date.now() - started, 'ms');
       const parsed = result.parsed;
+      // 출처는 본문에 섞지 않고 sources 하나로 모아 화면 아래에만 보여줍니다.
+      const { reply, sources } = collectSources(parsed ? parsed.reply : result.text, { model: parsed?.sources, cited: result.sources });
       res.json({
-        text: parsed ? parsed.reply : result.text,
+        text: reply,
         suggestions: Array.isArray(parsed?.suggestions) ? parsed.suggestions.filter(s => typeof s === 'string' && s.trim()).slice(0, 3) : [],
         mentor: parsed ? parsed.mentor === true : false,
-        sources: result.sources || []
+        sources
       });
     } catch (error) {
       console.error('[ACT]', error.code || error.name);

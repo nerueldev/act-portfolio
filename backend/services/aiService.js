@@ -137,22 +137,12 @@ function extractResponses(data) {
   const contents = output.filter(o => o.type === 'message').flatMap(o => o.content || []);
   const text = (typeof data?.output_text === 'string' && data.output_text.trim())
     || contents.filter(c => c.type === 'output_text').map(c => c.text || '').join('').trim();
-  const cited = contents.flatMap(c => c.annotations || [])
+  // 실제로 본문에 인용된 출처만 씁니다. 검색만 하고 인용하지 않은 페이지는 근거가 아니어서 넣지 않습니다.
+  const sources = contents.flatMap(c => c.annotations || [])
     .filter(a => a.type === 'url_citation')
-    .map(a => a.url_citation || a);
-  const searched = output.filter(o => o.type === 'web_search_call').flatMap(o => o.action?.sources || []);
-  const seen = new Set();
-  const sources = cited.concat(searched)
-    .filter(a => /^https?:\/\//.test(a?.url || ''))
-    .filter(a => !seen.has(a.url) && seen.add(a.url))
-    .slice(0, 5)
-    .map(a => ({ title: String(a.title || new URL(a.url).hostname).slice(0, 120), url: a.url }));
+    .map(a => a.url_citation || a)
+    .map(a => ({ title: a.title, url: a.url }));
   return { text, sources };
-}
-
-// 출처가 비었을 때 응답 구조만 기록합니다. (본문·키 값은 남기지 않습니다)
-function shapeOf(data) {
-  return (data?.output || []).map(o => o.type + (o.content ? '[' + o.content.map(c => c.type + ':' + Object.keys(c).join('/') + (c.annotations?.length ? '{' + Object.keys(c.annotations[0]).join('/') + '}' : '')).join(',') + ']' : '') + (o.action ? '(action:' + Object.keys(o.action).join('/') + ')' : '')).join(' ');
 }
 
 // 웹 검색을 쓰는 상담 응답입니다. 모델이 검색을 지원하지 않거나 검색이 늦으면 일반 응답으로 대체합니다.
@@ -167,11 +157,10 @@ async function generateWithSearch(userText, systemText, context = {}) {
       // 검색 자료량과 추론 단계를 줄여 응답 시간을 단축합니다. (게이트웨이가 거절하면 일반 응답으로 대체됩니다)
       tools: [{ type: 'web_search', search_context_size: 'low' }],
       reasoning: { effort: 'low' },
-      include: ['web_search_call.action.sources'],
       max_output_tokens: 8192
     }, searchTimeoutMs());
     const { text, sources } = extractResponses(data);
-    console.log('[ACT] 웹 검색 응답', Date.now() - started, 'ms, 출처', sources.length, '건', sources.length ? '' : shapeOf(data));
+    console.log('[ACT] 웹 검색 응답', Date.now() - started, 'ms, 인용', sources.length, '건');
     return { ...finish(text, true, context), sources };
   } catch (err) {
     if (['AUTH', 'QUOTA', 'NETWORK'].includes(err.code)) throw err;

@@ -576,53 +576,53 @@
   function bubble(text, me, sources){
     var el = document.createElement('div');
     el.className = 'msg' + (me?' me':'');
-    // 본문 속 주소는 번호 링크로 바꾸고, 같은 번호로 아래 출처 목록에 모읍니다.
-    var refs = (sources || []).filter(function(s){ return s && /^https?:\/\//.test(s.url); });
+    // 출처는 본문에 섞지 않고 말풍선 아래 목록 한곳에만 보여줍니다.
+    var refs = (sources || []).filter(function(s){ return s && (s.title || /^https?:\/\//.test(s.url)); });
     var body = fmtChat(text, refs);
     el.innerHTML = (me ? '' : '<span class="msg-av"><img src="assets/logo.jpg" alt="" /></span>')
-      + '<div class="bub">'+body
-      + (refs.length ? '<div class="bub-src"><span>출처 · 눌러서 확인하세요</span>'+refs.map(function(s, i){
-          return '<a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer"><b>'+(i+1)+'</b><em>'+esc(s.title || hostOf(s.url))+'</em><small>'+esc(hostOf(s.url))+'</small></a>'; }).join('')+'</div>' : '')
-      + '</div>';
+      + '<div class="bub">'+body + (refs.length ? sourceList(refs) : '') + '</div>';
     chat.appendChild(el); scrollChatToEnd(); return el;
   }
+  function sourceList(refs){
+    return '<div class="bub-src"><span>출처 · 눌러서 확인하세요</span>' + refs.map(function(s, i){
+      var host = s.url ? hostOf(s.url) : '';
+      var inner = '<b>'+(i+1)+'</b><em>'+esc(s.title || host)+'</em>' + (host ? '<small>'+esc(host)+'</small>' : '');
+      // 링크가 없는 참고자료(직무 데이터 등)는 이름만 보여줍니다.
+      return /^https?:\/\//.test(s.url)
+        ? '<a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+inner+'</a>'
+        : '<div class="src-item">'+inner+'</div>';
+    }).join('') + '</div>';
+  }
   function hostOf(url){
-    try { return new URL(url).hostname.replace(/^www\./,''); } catch(e){ return url; }
+    try { return new URL(url).hostname.replace(/^www\./,''); } catch(e){ return ''; }
   }
-  function sameRef(a, b){
-    var strip = function(u){ return u.replace(/[?#].*$/,'').replace(/\/+$/,'').toLowerCase(); };
-    return strip(a) === strip(b);
+  /* 서버가 본문의 링크를 걷어내지만, 이전 기록 등에 남은 주소는 여기서도 빼서 출처 목록으로 옮깁니다. */
+  var URL_RE = /\(?\s*\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)\s*\)?|\(?\s*(https?:\/\/[^\s()<>\]]+)\s*\)?/g;
+  // 이미 같은 사이트의 출처가 있으면 이름 없는 주소는 중복으로 보고 넣지 않습니다.
+  function addRef(url, refs){
+    url = url.replace(/[.,;:!?。]+$/, '');
+    var host = hostOf(url);
+    if(host && !refs.some(function(r){ return r.url && hostOf(r.url)===host; })) refs.push({ title: host, url: url });
   }
-  // 주소마다 출처 번호를 찾고, 목록에 없으면 새로 추가합니다.
-  function citeOf(url, refs){
-    var i = refs.findIndex(function(r){ return sameRef(r.url, url); });
-    if(i < 0) i = refs.findIndex(function(r){ return hostOf(r.url) === hostOf(url); });
-    if(i < 0){ refs.push({ title: hostOf(url), url: url }); i = refs.length - 1; }
-    return '<a class="cite" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="출처 '+(i+1)+' 열기">'+(i+1)+'</a>';
-  }
-  var URL_RE = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\(?(https?:\/\/[^\s()<>\]]+)\)?/g;
-  function linkify(line, refs){
-    var out = '', last = 0;
-    line.replace(URL_RE, function(m, label, mdUrl, rawUrl, at){
-      var url = mdUrl || rawUrl, tail = '';
-      // 문장 끝 구두점은 주소에서 떼어냅니다.
-      var p = url.match(/[.,;:!?。]+$/); if(p){ tail = p[0]; url = url.slice(0, -tail.length); }
-      out += esc(line.slice(last, at)).replace(/\s+$/,'') + (label ? esc(label) : '') + citeOf(url, refs) + esc(tail);
-      last = at + m.length;
-    });
-    return out + esc(line.slice(last));
+  function stripLinks(line, refs){
+    return line.replace(URL_RE, function(m, label, mdUrl, rawUrl){
+      addRef(mdUrl || rawUrl, refs);
+      return label && !/^[\w.-]+\.[a-z]{2,}(\/\S*)?$/i.test(label.trim()) ? label : '';
+    }).replace(/\(\s*\)/g, '').replace(/\s+([.,])/g, '$1').trim();
   }
   function fmtChat(text, refs){
     refs = refs || [];
-    var lines = String(text).replace(/\*\*/g,'').replace(/`/g,'').split(/\n+/).map(function(l){ return l.trim(); }).filter(Boolean);
+    var lines = String(text).replace(/\*\*/g,'').replace(/`/g,'').split(/\n+/)
+      .filter(function(l){ return !/^\s*[-•*]?\s*출처\s*[:：]/.test(l); })
+      .map(function(l){ return stripLinks(l.trim(), refs); }).filter(Boolean);
     var head = [], bullets = [];
     lines.forEach(function(l){
       if(/^[-•*]\s*/.test(l)) bullets.push(l.replace(/^[-•*]\s*/,'').trim());
       else if(bullets.length) bullets.push(l);
       else head.push(l);
     });
-    var html = head.map(function(l){ return linkify(l, refs); }).join('<br>');
-    if(bullets.length) html += '<ul class="bub-ul">' + bullets.map(function(b){ return '<li>'+linkify(b, refs)+'</li>'; }).join('') + '</ul>';
+    var html = head.map(esc).join('<br>');
+    if(bullets.length) html += '<ul class="bub-ul">' + bullets.map(function(b){ return '<li>'+esc(b)+'</li>'; }).join('') + '</ul>';
     return html;
   }
   /* 웹 검색이 섞이면 답변까지 수십 초 걸릴 수 있어, 기다리는 동안 진행 단계를 보여줍니다. */
