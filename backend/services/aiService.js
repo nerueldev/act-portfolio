@@ -185,6 +185,8 @@ async function generateWithSearch(userText, systemText, context = {}) {
       // 검색 자료량과 추론 단계를 줄여 응답 시간을 단축합니다. (게이트웨이가 거절하면 일반 응답으로 대체됩니다)
       tools: [{ type: 'web_search', search_context_size: 'low' }],
       reasoning: { effort: 'low' },
+      // 검색 응답은 JSON 형식을 자주 벗어나 형식을 API 수준에서 고정합니다.
+      text: { format: { type: 'json_object' } },
       max_output_tokens: 8192
     }, searchTimeoutMs());
     const { text, sources } = extractResponses(data);
