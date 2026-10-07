@@ -130,18 +130,29 @@ async function generate(userText, systemText, jsonMode, context = {}, ms = timeo
   return finish(extractText(data), jsonMode, context);
 }
 
-// Responses API 응답에서 답변 본문과 url_citation 출처를 꺼냅니다.
+// Responses API 응답에서 답변 본문과 출처를 꺼냅니다.
+// 게이트웨이·모델에 따라 출처 위치가 달라 url_citation 주석, 중첩된 url_citation, 검색 호출의 sources를 모두 확인합니다.
 function extractResponses(data) {
-  const contents = (data?.output || []).filter(o => o.type === 'message').flatMap(o => o.content || []);
+  const output = data?.output || [];
+  const contents = output.filter(o => o.type === 'message').flatMap(o => o.content || []);
   const text = (typeof data?.output_text === 'string' && data.output_text.trim())
     || contents.filter(c => c.type === 'output_text').map(c => c.text || '').join('').trim();
+  const cited = contents.flatMap(c => c.annotations || [])
+    .filter(a => a.type === 'url_citation')
+    .map(a => a.url_citation || a);
+  const searched = output.filter(o => o.type === 'web_search_call').flatMap(o => o.action?.sources || []);
   const seen = new Set();
-  const sources = contents.flatMap(c => c.annotations || [])
-    .filter(a => a.type === 'url_citation' && /^https?:\/\//.test(a.url || ''))
+  const sources = cited.concat(searched)
+    .filter(a => /^https?:\/\//.test(a?.url || ''))
     .filter(a => !seen.has(a.url) && seen.add(a.url))
     .slice(0, 5)
-    .map(a => ({ title: String(a.title || a.url).slice(0, 120), url: a.url }));
+    .map(a => ({ title: String(a.title || new URL(a.url).hostname).slice(0, 120), url: a.url }));
   return { text, sources };
+}
+
+// 출처가 비었을 때 응답 구조만 기록합니다. (본문·키 값은 남기지 않습니다)
+function shapeOf(data) {
+  return (data?.output || []).map(o => o.type + (o.content ? '[' + o.content.map(c => c.type + ':' + Object.keys(c).join('/') + (c.annotations?.length ? '{' + Object.keys(c.annotations[0]).join('/') + '}' : '')).join(',') + ']' : '') + (o.action ? '(action:' + Object.keys(o.action).join('/') + ')' : '')).join(' ');
 }
 
 // 웹 검색을 쓰는 상담 응답입니다. 모델이 검색을 지원하지 않거나 검색이 늦으면 일반 응답으로 대체합니다.
@@ -154,10 +165,11 @@ async function generateWithSearch(userText, systemText, context = {}) {
       instructions: systemText,
       input: userContentOf(userText, context),
       tools: [{ type: 'web_search' }],
+      include: ['web_search_call.action.sources'],
       max_output_tokens: 8192
     }, searchTimeoutMs());
     const { text, sources } = extractResponses(data);
-    console.log('[ACT] 웹 검색 응답', Date.now() - started, 'ms, 출처', sources.length, '건');
+    console.log('[ACT] 웹 검색 응답', Date.now() - started, 'ms, 출처', sources.length, '건', sources.length ? '' : shapeOf(data));
     return { ...finish(text, true, context), sources };
   } catch (err) {
     if (['AUTH', 'QUOTA', 'NETWORK'].includes(err.code)) throw err;
