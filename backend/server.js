@@ -75,7 +75,7 @@ for (const kind of ['analysis', 'chat']) {
       // 웹 검색 규칙은 이번 질문에 검색을 쓸 때만 붙입니다. 말투는 허용된 페르소나만 반영합니다.
       search = webSearchEnabled() && needsSearch(body.userText);
       prompt = [unclear ? prompts.unclearCareerPrompt : prompts.clearCareerPrompt,
-        ...(search ? [prompts.webSearchRules] : []),
+        ...(search ? [prompts.webSearchRules, prompts.searchFormat] : []),
         prompts.personaRule(body.persona)].join('\n');
       if (!unclear) careerData = await searchCareerData({ job, question: body.userText });
       // 사용자 데이터는 시스템 지시문과 분리하여 전달합니다.

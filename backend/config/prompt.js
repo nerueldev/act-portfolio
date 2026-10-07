@@ -66,6 +66,17 @@ const webSearchRules = [
   '마감이 지난 공고나 모집을 추천하지 마세요. 마감일을 확인하지 못했으면 "마감일은 공고에서 확인 필요"라고 쓰세요.'
 ].join('\n');
 
+// 검색 모델은 JSON을 요구하면 본문과 JSON을 섞거나 내부 메모를 흘리는 일이 잦아,
+// 검색 답변만 일반 텍스트 + 마지막 두 줄 형식으로 받습니다. (서버의 looseParse가 읽습니다)
+const searchFormat = [
+  '[검색 답변 형식] 이번 답변은 위의 JSON 반환 형식 대신 아래 형식을 따르세요.',
+  '답변 본문을 일반 텍스트로 바로 쓰세요. JSON, 코드펜스, reply 같은 키 이름, 영어 메모를 쓰지 마세요.',
+  '검색으로 확인한 문장에는 인용 링크를 다세요. 본문 끝에 출처 목록 단락은 만들지 마세요.',
+  '본문이 끝나면 마지막 두 줄을 정확히 다음 형식으로 쓰세요.',
+  '추천질문: 이어서 물어볼 질문1? | 질문2? | 질문3?',
+  '멘토추천: 예 또는 아니오'
+].join('\n');
+
 // 말투만 바꿉니다. 사실 확인 규칙과 답변 내용의 정확도는 페르소나와 무관하게 유지합니다.
 const PERSONAS = {
   coach: { label: '든든한 코치', tone: '러닝 코치처럼 힘 있게 격려하되 과장하지 마세요. 존댓말을 쓰고, 다음에 할 행동을 분명하게 짚어주세요.' },
@@ -114,5 +125,5 @@ const clearCareerPrompt = [
 
 module.exports = {
   analysisPrompt, chatPrompt: clearCareerPrompt, unclearCareerPrompt, clearCareerPrompt,
-  webSearchRules, personaRule, PERSONAS
+  webSearchRules, searchFormat, personaRule, PERSONAS
 };

@@ -112,7 +112,8 @@ function finish(text, jsonMode, context) {
   return { text, parsed: valid ? parsed : null };
 }
 
-const META_LINE = /^\s*["']?(reply|suggestions|mentor|sources)["']?\s*(?:는|은|:|：)\s*(.*)$/i;
+const META_LINE = /^\s*["']?(reply|suggestions|mentor|sources|추천\s*질문|멘토\s*추천)["']?\s*(?:는|은|:|：)\s*(.*)$/i;
+const META_FIELD = { '추천질문': 'suggestions', '멘토추천': 'mentor' };
 
 // 본문 뒤에 {"suggestions": …} 같은 JSON 조각만 붙여 오는 경우, 그 조각을 떼어 필드로 씁니다.
 function trailingJson(text) {
@@ -139,18 +140,19 @@ function looseParse(text) {
   for (const line of rest.split(/\r?\n/)) {
     const m = line.match(META_LINE);
     if (!m) { body.push(line); continue; }
-    const [, key, rest] = m;
-    const field = key.toLowerCase();
-    if (field === 'reply') body.push(rest);
-    if (field === 'mentor') result.mentor = /true/i.test(rest);
-    if (field === 'suggestions') result.suggestions = (rest.match(/[^?？]+[?？]/g) || []).map(s => s.replace(/^[\s"',\[\]-]+/, '').trim()).filter(Boolean).slice(0, 3);
+    const [, key, value] = m;
+    const field = META_FIELD[key.replace(/\s/g, '')] || key.toLowerCase();
+    if (field === 'reply') body.push(value);
+    if (field === 'mentor') result.mentor = /true|^\s*예/i.test(value);
+    if (field === 'suggestions') result.suggestions = (value.match(/[^?？|]+[?？]/g) || []).map(s => s.replace(/^[\s"',|[\]-]+/, '').trim()).filter(Boolean).slice(0, 3);
     if (field === 'sources') {
-      for (const obj of rest.match(/\{[^{}]*\}/g) || []) {
+      for (const obj of value.match(/\{[^{}]*\}/g) || []) {
         try { result.sources.push(JSON.parse(obj)); } catch { /* 형식이 깨진 항목은 버립니다. */ }
       }
     }
   }
-  result.reply = body.join('\n').trim();
+  // 한글이 하나도 없는 문단은 모델이 흘린 영어 메모로 보고 뺍니다. (답변은 한국어입니다)
+  result.reply = body.join('\n').split(/\n{2,}/).filter(p => /[가-힣]/.test(p) || p.trim().length < 20).join('\n\n').trim();
   return result;
 }
 

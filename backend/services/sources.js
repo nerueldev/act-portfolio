@@ -43,7 +43,9 @@ function cleanTitle(title, url) {
 function stripCitations(reply) {
   const found = [];
   // 답변 끝에 'Sources'·'출처' 제목으로 따로 붙인 목록 단락은 통째로 뺍니다. (출처는 아래 목록이 대신합니다)
-  let text = String(reply || '').replace(/\n[ \t]*(?:sources|출처|참고\s*자료)[ \t]*[:：]?[ \t]*\n[\s\S]*$/i, '');
+  let text = String(reply || '').replace(/\n[ \t]*(?:sources|출처|참고\s*자료)[ \t]*[:：]?[ \t]*\n[\s\S]*$/i, '')
+    // 'sources에서 확인하세요'처럼 내부 필드 이름을 언급한 줄도 뺍니다.
+    .replace(/^.*\bsources?\b.*$/gim, '');
   // '출처: 제목 https://...' 줄은 통째로 빼고, 제목은 출처 이름으로 씁니다.
   text = text.replace(/^[ \t\-•*]*출처\s*[:：]\s*(.*)$/gm, (m, rest) => {
     const url = (rest.match(URL_IN_TEXT) || [])[0] || '';
