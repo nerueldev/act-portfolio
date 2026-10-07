@@ -35,10 +35,11 @@ npm start
 
 타임아웃 관련 변수:
 
-- `API_TIMEOUT_MS` (기본 45000, 상한 50000): FactChat 응답 대기 시간 (웹 검색에는 이 중 60%를 쓰고, 실패 시 남은 시간으로 일반 응답)
+- `API_TIMEOUT_MS` (기본 45000, 상한 50000): FactChat 응답 대기 시간 (웹 검색 실패 시 대체 응답에도 적용)
+- `SEARCH_TIMEOUT_MS` (기본 60000, 상한 60000): 웹 검색 응답 대기 시간
 - `CAREER_API_TIMEOUT_MS` (기본 7000, 범위 2000~20000): 직무 API 4종 조회 전체 예산 (측정값 약 2.0초)
 
-두 값의 합은 `vercel.json`의 `functions["server.js"].maxDuration`(60초)보다 작아야 합니다. 값을 올릴 때는 `maxDuration`도 함께 확인하세요.
+세 값의 합은 `vercel.json`의 `functions["server.js"].maxDuration`(120초)보다 작아야 합니다. 값을 올릴 때는 `maxDuration`도 함께 확인하세요.
 
 ## API 상태
 

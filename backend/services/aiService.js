@@ -4,9 +4,15 @@ function failure(code, message, status = 502) {
   return Object.assign(new Error(message), { code, status });
 }
 
-// vercel.json의 maxDuration(60초) 안에서 직무 데이터 조회 시간까지 감당해야 하므로 상한을 둡니다.
+// vercel.json의 maxDuration(120초) 안에서 직무 데이터 조회·웹 검색 시간까지 감당해야 하므로 상한을 둡니다.
 function timeoutMs() {
   return Math.min(50000, Math.max(1000, Number(process.env.API_TIMEOUT_MS) || 45000));
+}
+
+// 웹 검색은 검색 시간이 더해져 일반 응답보다 오래 걸립니다.
+// 직무 데이터(≤7초) + 검색(≤60초) + 대체 응답(≤50초)이 vercel.json의 maxDuration(120초) 안에 들어오도록 상한을 둡니다.
+function searchTimeoutMs() {
+  return Math.min(60000, Math.max(5000, Number(process.env.SEARCH_TIMEOUT_MS) || 60000));
 }
 
 function gatewayBase() {
@@ -139,10 +145,9 @@ function extractResponses(data) {
 }
 
 // 웹 검색을 쓰는 상담 응답입니다. 모델이 검색을 지원하지 않거나 검색이 늦으면 일반 응답으로 대체합니다.
-// 함수 실행 시간 상한(60초) 안에 대체 응답까지 끝나도록 검색에는 전체 대기 시간의 60%만 씁니다.
 async function generateWithSearch(userText, systemText, context = {}) {
   if (!webSearchEnabled()) return { ...(await generate(userText, systemText, true, context)), sources: [] };
-  const total = timeoutMs(), started = Date.now();
+  const started = Date.now();
   try {
     const data = await post(responsesEndpoint(), {
       model: model(),
@@ -150,14 +155,14 @@ async function generateWithSearch(userText, systemText, context = {}) {
       input: userContentOf(userText, context),
       tools: [{ type: 'web_search' }],
       max_output_tokens: 8192
-    }, Math.round(total * 0.6));
+    }, searchTimeoutMs());
     const { text, sources } = extractResponses(data);
+    console.log('[ACT] 웹 검색 응답', Date.now() - started, 'ms, 출처', sources.length, '건');
     return { ...finish(text, true, context), sources };
   } catch (err) {
     if (['AUTH', 'QUOTA', 'NETWORK'].includes(err.code)) throw err;
-    console.warn('[ACT] 웹 검색 응답 실패 → 일반 응답으로 대체:', err.code || err.name);
-    const rest = Math.max(15000, total - (Date.now() - started));
-    return { ...(await generate(userText, systemText, true, context, rest)), sources: [] };
+    console.warn('[ACT] 웹 검색 응답 실패 → 일반 응답으로 대체:', err.code || err.name, Date.now() - started, 'ms');
+    return { ...(await generate(userText, systemText, true, context)), sources: [] };
   }
 }
 
