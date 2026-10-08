@@ -79,7 +79,7 @@
       <article class="loop-card"><div class="loop-km">01</div><div class="loop-b"><span class="loop-tag">START</span><h3>나를 살펴보기</h3><p>전공·경험·역량을 바탕으로<br />지금 나의 위치를 확인합니다.</p></div></article>
       <article class="loop-card"><div class="loop-km">02</div><div class="loop-b"><span class="loop-tag">PACE CHECK</span><h3>AI와 방향 탐색</h3><p>ACT만의 커리어 전문 AI가<br />나의 이야기를 정리하고<br />목표 직무에 필요한 다음 행동을 찾아갑니다.</p></div></article>
       <article class="loop-card"><div class="loop-km">03</div><div class="loop-b"><span class="loop-tag">PACEMAKER</span><h3>멘토 매칭</h3><p>직무 이해도를 갖춘 페이스메이커와<br />대화를 나눠볼 수 있어요.</p></div></article>
-      <article class="loop-card"><div class="loop-km">04</div><div class="loop-b"><span class="loop-tag">ACT</span><h3>실행하기</h3><p>남긴 멘토링 후기를 통해<br />또 다른 러너에게 도움으로 이어집니다.</p></div></article>
+      <article class="loop-card"><div class="loop-km">04</div><div class="loop-b"><span class="loop-tag">ACT</span><h3>실행하기</h3><p>멘토와의 대화를<br />실제 변화와 성장으로 이어갑니다.</p></div></article>
     </div>
   </div>
 
@@ -323,13 +323,14 @@
         <div class="rmeta" id="recMeta"></div>
       </div>
 
-      <div class="rmapwrap">
+      <div class="loading" id="recLoading"><div class="spin"></div><p>정리한 기록을 바탕으로 러닝 기록 보고서를 만들고 있어요…<br />조금만 기다려주세요.</p></div>
+      <div class="rmapwrap" id="rmapWrap">
         <div class="rmap" id="rmap"></div>
         <p class="rmap-hint">각 지점을 누르면 자세한 내용을 볼 수 있어요</p>
       </div>
 
       <div id="rBody"></div>
-      <div class="source"><span aria-hidden="true">ⓘ</span><span id="srcNote"></span></div>
+      <div class="source" id="srcBox"><span aria-hidden="true">ⓘ</span><span id="srcNote"></span></div>
     </div>
     <div class="flow-nav">
       <button class="btn" data-go="ai-chat"><span>AI 튜터와 실행 계획 짜기</span><span class="arw">→</span></button>

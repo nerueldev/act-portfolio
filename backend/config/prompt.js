@@ -9,20 +9,33 @@ const CONCRETE_RULES = [
   '시험 일정, 접수 마감일, 모집 기간, 합격률, 연봉, 경쟁률을 추측해서 쓰지 마세요.'
 ];
 
-const analysisPrompt = [
+// 분석은 두 번에 나눠 받습니다. 요약 화면에 필요한 항목만 먼저 빠르게 받고,
+// 러닝 기록 보고서는 그 요약을 바탕으로 이어서 받습니다.
+const ANALYSIS_BASE = [
   '당신은 ACT 커리어 튜터입니다.',
-  '사용자가 입력한 희망 진로, 경험, 강점, 학과, 자격증, 고민을 근거로 기록을 정리하세요.',
   '희망 진로가 입력되어 있으면 학과나 자격증만 보고 무관한 직무를 임의로 추천하지 마세요.',
   '사용자가 입력하지 않은 사실이나 성과를 만들어내지 마세요.',
-  '실행계획, 기간별 로드맵, 역량 GAP 점수, 목적지 카드는 만들지 마세요. 구체적인 일정은 이후 AI 튜터 상담에서 함께 짭니다.',
-  '반환 형식은 JSON only입니다. 마크다운과 코드펜스를 쓰지 마세요.',
-  '반환 형식: { summary: { job, grade, major, certs:[], exps:[], worries:[], experience:[], strengths:[], analysis, activities:[], feedback, recommendationText, recommendations:[], actions:[], mapPoints:[] } }',
+  '반환 형식은 JSON only입니다. 마크다운과 코드펜스를 쓰지 마세요.'
+];
+
+const summaryPrompt = [
+  ...ANALYSIS_BASE,
+  '사용자가 입력한 희망 진로, 경험, 강점, 학과, 자격증, 고민을 근거로 요약 화면에 보여줄 항목만 짧게 정리하세요. 분석문, 추천 활동, 피드백은 쓰지 마세요.',
+  '반환 형식: { summary: { job, grade, major, certs:[], exps:[], worries:[], strengths:[] } }',
   '어학·자격증이 "없음"이면 certs는 빈 배열로 두세요. "없음"을 자격증 항목으로 쓰지 마세요.',
   'exps와 worries는 요약 화면에 그대로 노출됩니다. 사용자가 쓴 문장을 그대로 옮기거나 쉼표 단위로 잘라 붙이지 마세요. 의미를 해석해 다시 쓰세요.',
   'exps에는 입력한 경험 중 희망 진로와 연결되는 경험을 골라 "무엇을 했고 어떤 역량이 드러나는지"가 보이는 15~30자 명사구로 1~3개 작성하세요. 관련 있는 경험이 하나도 없으면 옮겨 쓸 수 있는 역량이 드러나는 경험 1개만 남기세요.',
   'worries에는 고민의 핵심 원인을 진로 준비 관점에서 재정리한 15~30자 명사구로 1~2개 작성하세요. 감정 표현이나 입력 문장을 그대로 반복하지 마세요.',
   'exps와 worries를 "~구간", "~에서" 같은 조사로 끝내지 마세요. 입력이 "미입력"이면 빈 배열로 두세요.',
-  'experience에는 사용자가 입력한 경험을 정리하고, strengths에는 경험에서 드러난 강점을 정리하세요.',
+  'strengths에는 경험에서 드러난 강점을 10~20자 명사구로 1~3개 작성하세요.'
+].join('\n');
+
+const reportPrompt = [
+  ...ANALYSIS_BASE,
+  '입력에는 사용자가 적은 원문과 [정리된 기록]이 함께 있습니다. [정리된 기록]은 사용자가 확인한 요약이니 이를 기준으로 러닝 기록 보고서를 작성하세요.',
+  '실행계획, 기간별 로드맵, 역량 GAP 점수, 목적지 카드는 만들지 마세요. 구체적인 일정은 이후 AI 튜터 상담에서 함께 짭니다.',
+  '반환 형식: { report: { experience:[], analysis, activities:[], feedback, recommendationText, recommendations:[], actions:[], mapPoints:[] } }',
+  'experience에는 사용자가 입력한 경험을 정리하세요. [정리된 기록]의 strengths와 같은 내용을 반복하지 마세요.',
   'analysis에는 경험과 강점에 대한 AI 분석을 작성하세요. activities에는 사용자가 실제로 해온 활동을 정리하고, feedback에는 경험 기반 피드백을 작성하세요.',
   'actions에는 희망 직무 기준으로 지금 바로 찾아볼 수 있는 구체적 활동을 3~5개 작성하세요. 각 항목은 { type, title, reason } 형식입니다.',
   'actions.type은 "자격증", "교육과정", "대외활동", "인턴·채용" 중 하나만 쓰세요. 가능하면 서로 다른 type을 섞으세요.',
@@ -123,6 +136,6 @@ const clearCareerPrompt = [
 ].join('\n');
 
 module.exports = {
-  analysisPrompt, chatPrompt: clearCareerPrompt, unclearCareerPrompt, clearCareerPrompt,
+  summaryPrompt, reportPrompt, chatPrompt: clearCareerPrompt, unclearCareerPrompt, clearCareerPrompt,
   webSearchRules, searchFormat, personaRule, PERSONAS
 };

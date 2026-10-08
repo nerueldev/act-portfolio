@@ -48,8 +48,9 @@ function invalidChat(body) {
   return body.history.some(m => !m || !['user', 'act'].includes(m.role) || typeof m.text !== 'string' || m.text.length > MAX_HISTORY_TEXT);
 }
 
-function validateAnalysis(parsed) {
-  return Boolean(parsed.summary) && typeof parsed.summary === 'object' && !Array.isArray(parsed.summary);
+// 분석은 요약(summary)과 보고서(report) 두 단계로 나눠 받습니다. 단계마다 돌려받는 키가 다릅니다.
+function validateStage(key) {
+  return parsed => Boolean(parsed[key]) && typeof parsed[key] === 'object' && !Array.isArray(parsed[key]);
 }
 
 function validateChat(parsed) {
@@ -65,7 +66,8 @@ for (const kind of ['analysis', 'chat']) {
     if (String(process.env.DEMO_MODE).trim().toLowerCase() === 'true') return res.status(503).json({ error: '데모 모드: 실제 AI 대신 프로토타입 예시 응답을 사용합니다.' });
     if (!process.env.FACTCHAT_API_KEY?.trim()) return res.status(503).json({ error: 'FACTCHAT_API_KEY를 등록하고 재배포/재시작하세요.' });
     if (kind === 'chat' && invalidChat(body)) return res.status(400).json({ error: '상담 요약 또는 대화 형식이 올바르지 않습니다.' });
-    let prompt = prompts.analysisPrompt;
+    const stage = body.stage === 'report' ? 'report' : 'summary';
+    let prompt = stage === 'report' ? prompts.reportPrompt : prompts.summaryPrompt;
     let text = body.userText;
     let careerData = null;
     let search = false;
@@ -83,7 +85,7 @@ for (const kind of ['analysis', 'chat']) {
     }
     try {
       if (kind === 'analysis') {
-        const result = await generate(text, prompt, true, { validate: validateAnalysis });
+        const result = await generate(text, prompt, true, { validate: validateStage(stage) });
         return res.json({ text: result.text });
       }
       // 상담은 필요할 때만 웹 검색을 쓰고, 형식이 어긋나도 원문을 살립니다.

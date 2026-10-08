@@ -26,13 +26,18 @@
     });
   }
 
-  async function analyze(){
-    var raw = (await ACTApi.request('analysis', { userText: userPayload() })).text;
+  function parseJson(raw, key){
     var c = raw.replace(/```json|```/g,"").trim();
     var s = c.indexOf("{"), e = c.lastIndexOf("}");
     if(s>-1 && e>s) c = c.slice(s, e+1);
     var json = JSON.parse(c);
-    if(!json || !json.summary) throw new Error("응답 형식이 올바르지 않습니다.");
+    if(!json || !json[key]) throw new Error("응답 형식이 올바르지 않습니다.");
+    return json;
+  }
+
+  /* 1단계: 요약 화면에 필요한 항목만 받아 빠르게 보여줍니다. */
+  async function analyze(){
+    var json = parseJson((await ACTApi.request('analysis', { stage:'summary', userText: userPayload() })).text, 'summary');
     var local = localAnalyze(), fb = local.summary;
     var m = json.summary;
     m.job = clean(m.job || fb.job); m.grade = clean(m.grade || fb.grade); m.major = clean(m.major || fb.major);
@@ -49,19 +54,38 @@
       if(!state[pair[0]].trim()) m[pair[1]] = [];
     });
     if(isNone(state.cert)) m.certs = [];
-    m.experience = list(m.experience).length ? list(m.experience) : m.exps.slice();
-    // 강점·분석·피드백은 AI가 준 값만 씁니다. 로컬 예시 문장을 채우면 근거 없는 서술이 되고,
+    // 강점은 AI가 준 값만 씁니다. 로컬 예시 문장을 채우면 근거 없는 서술이 되고,
     // summary가 상담 요청에 그대로 실려 AI 분석 결과처럼 재사용됩니다.
     m.strengths = list(m.strengths);
-    m.analysis = clean(m.analysis || '');
-    m.activities = list(m.activities).length ? list(m.activities) : m.experience.slice();
-    m.feedback = clean(m.feedback || '');
-    m.recommendations = list(m.recommendations).length ? list(m.recommendations) : fb.recommendations;
-    m.recommendationText = clean(m.recommendationText || '') || fb.recommendationText;
-    m.actions = actionList(m.actions);
-    m.mapPoints = Array.isArray(m.mapPoints) && m.mapPoints.length ? m.mapPoints.slice(0,4) : fb.mapPoints;
     // 분석 프롬프트는 적격 판정을 내리지 않으므로 입력 내용으로 로컬에서 판단합니다.
-    return { summary:m, isPacemakerEligible: local.isPacemakerEligible };
+    return { summary:{ job:m.job, grade:m.grade, major:m.major, certs:m.certs, exps:m.exps, worries:m.worries, strengths:m.strengths },
+      isPacemakerEligible: local.isPacemakerEligible };
+  }
+
+  /* 2단계: 사용자가 확인한 요약을 바탕으로 러닝 기록 보고서를 받습니다. */
+  var REPORT_KEYS = ['experience','analysis','activities','feedback','recommendations','recommendationText','actions','mapPoints'];
+  async function analyzeReport(base){
+    var userText = userPayload() + "\n[정리된 기록] " + JSON.stringify({ job:base.job, grade:base.grade, major:base.major,
+      certs:base.certs, exps:base.exps, worries:base.worries, strengths:base.strengths });
+    var r = parseJson((await ACTApi.request('analysis', { stage:'report', userText: userText })).text, 'report').report;
+    var fb = localAnalyze().summary;
+    var experience = list(r.experience).length ? list(r.experience) : base.exps.slice();
+    // 분석·피드백은 AI가 준 값만 씁니다. (로컬 예시 문장은 근거 없는 서술이 됩니다)
+    return {
+      experience: experience,
+      analysis: clean(r.analysis || ''),
+      activities: list(r.activities).length ? list(r.activities) : experience.slice(),
+      feedback: clean(r.feedback || ''),
+      recommendations: list(r.recommendations).length ? list(r.recommendations) : fb.recommendations,
+      recommendationText: clean(r.recommendationText || '') || fb.recommendationText,
+      actions: actionList(r.actions),
+      mapPoints: Array.isArray(r.mapPoints) && r.mapPoints.length ? r.mapPoints.slice(0,4) : fb.mapPoints
+    };
+  }
+  function localReport(){
+    var fb = localAnalyze().summary, out = {};
+    REPORT_KEYS.forEach(function(k){ out[k] = fb[k]; });
+    return out;
   }
 
   /* 로컬 폴백 — 특정 직무를 가정한 예시 데이터는 두지 않습니다. */
@@ -109,6 +133,8 @@
   var current='start';
   var state = { agree:false, nick:'', grade:'', major:'', job:'', cert:'', strength:'', worry:'' };
   var sum=null, eligible=false, analyzed=false, analyzing=null, chatStarted=false, usedFallback=false;
+  // 보고서(러닝 기록)는 요약과 따로 받습니다. reported: 보고서 항목이 sum에 채워졌는지
+  var reported=false, reporting=null, reportFallback=false;
   // 입력이 바뀔 때마다 올려서, 늦게 도착한 이전 분석 결과를 버리는 데 씁니다.
   var ver = 0;
 
@@ -118,6 +144,7 @@
     try {
       sessionStorage.setItem(STORE_KEY, JSON.stringify({
         state: state, sum: analyzed ? sum : null, eligible: eligible, usedFallback: usedFallback,
+        reported: analyzed && reported, reportFallback: reportFallback,
         chatLog: chatLog, lastSuggest: lastSuggest, mentor: mentorState, persona: persona
       }));
     } catch(e){ /* 저장 공간이 없거나 비공개 모드면 저장 없이 진행합니다. */ }
@@ -137,7 +164,7 @@
   }
   /* 입력이 바뀌면 이전 분석과 그 분석을 바탕으로 한 상담을 모두 비웁니다. */
   function invalidate(){
-    analyzed = false; sum = null; ver++;
+    analyzed = false; sum = null; reported = false; reporting = null; reportFallback = false; ver++;
     resetChat(); save();
   }
 
@@ -201,9 +228,10 @@
     document.body.setAttribute('data-mood', MOOD[name] || 'base');
     if(push!==false && location.hash !== '#'+name) history.pushState({view:name},'','#'+name);
     window.scrollTo({ top:0, behavior:'auto' });
+    if(name==='start')     armReveal();
     if(name==='summary')   ensureAnalyzed(renderSummary);
-    if(name==='result')    ensureAnalyzed(renderResult);
-    if(name==='ai-chat')   ensureAnalyzed(startChat);
+    if(name==='result'){   setReportLoading(!reported); ensureAnalyzed(function(){ ensureReport(renderResult); }); }
+    if(name==='ai-chat')   ensureAnalyzed(function(){ ensureReport(startChat); });
     if(name==='pacemaker') ensureAnalyzed(renderPacemaker);
   }
 
@@ -243,8 +271,38 @@
       if(v !== ver) return;
       sum = r.res.summary; eligible = !!r.res.isPacemakerEligible; usedFallback = !!r.err;
       analyzed = true; fbNote.classList.toggle('on', usedFallback);
+      // 요약부터 자체 정리로 넘어갔다면 보고서 항목도 이미 들어 있습니다.
+      reported = usedFallback; reportFallback = usedFallback;
       save(); done();
+      // 사용자가 요약을 읽는 동안 보고서를 미리 받아둡니다.
+      ensureReport();
     });
+  }
+  var recLoading = document.getElementById('recLoading'), recParts = ['rmapWrap','rBody','srcBox'].map(function(id){ return document.getElementById(id); });
+  function setReportLoading(on){
+    recLoading.classList.toggle('on', !!on);
+    recParts.forEach(function(el){ el.hidden = !!on; });
+  }
+  function ensureReport(after){
+    var view = current;
+    function done(){ if(after && current===view) after(); }
+    if(!analyzed || !sum) return;
+    if(reported){ if(view==='result') setReportLoading(false); done(); return; }
+    if(view==='result') setReportLoading(true);
+    if(reporting){ reporting.then(done); return; }
+    var v = ver, base = sum;
+    reporting = analyzeReport(base).then(function(rep){ return { rep:rep }; }, function(err){
+      console.error('[ACT] 러닝 기록 생성 오류 → 입력 내용만 정리해 진행:', err);
+      return { rep:localReport(), err:err };
+    }).then(function(r){
+      if(v !== ver) return;
+      reporting = null;
+      REPORT_KEYS.forEach(function(k){ sum[k] = r.rep[k]; });
+      reported = true; reportFallback = !!r.err;
+      if(current==='result') setReportLoading(false);
+      save();
+    });
+    reporting.then(done);
   }
   // 일시적인 오류일 수 있으니 예시 결과에 머물지 않고 다시 분석할 수 있게 합니다.
   document.getElementById('reAnalyze').addEventListener('click', function(){
@@ -542,8 +600,16 @@
 
     document.getElementById('srcNote').innerHTML =
       '이 기록은 <b>회원님이 직접 적어주신 내용</b>을 근거로 작성했어요. 경험과 강점, 해온 활동, AI 분석과 추천 활동을 구분해 보여드립니다.'
-      + (usedFallback ? ' (이번 결과는 통신 오류로 자체 정리 로직을 사용했어요.)' : '');
+      + (reportFallback ? ' (이번 결과는 통신 오류로 자체 정리 로직을 사용했어요.)'
+        + (usedFallback ? '' : ' <button class="re-analyze" id="reReport" type="button">러닝 기록 다시 받기</button>') : '');
   }
+  // 보고서만 실패했다면 요약은 그대로 두고 보고서만 다시 받습니다.
+  document.getElementById('srcNote').addEventListener('click', function(e){
+    if(!e.target.closest('#reReport')) return;
+    reported = false; reportFallback = false;
+    ensureReport(renderResult);
+  });
+
   /* ── AI 상담 ── */
   var chat = document.getElementById('chat'), chatTa = document.getElementById('chatTa'),
       chatSend = document.getElementById('chatSend'), chatSuggest = document.getElementById('chatSuggest');
@@ -912,11 +978,35 @@
     heroStage.classList.add('replay'); void heroStage.offsetWidth; heroStage.classList.remove('replay');
   });
 
-  /* REVEAL */
+  /* REVEAL — 랜딩은 ACT 애니메이션·제목 → COURSE PREVIEW → 1~4단계 → ACT 시작하기 순서로 올라옵니다.
+     화면에 들어온 요소를 줄 세워, 히어로가 끝난 뒤부터 앞 요소보다 먼저 나오지 않게 차례로 보여줍니다. */
+  var REVEAL_GAP = 160, HERO_MS = 2300;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var revealEls = Array.prototype.slice.call(document.querySelectorAll('#view-start .sec-eyebrow, #view-start .sec h2, #view-start .loop-card, #view-start .cta-wrap'));
+  var revealQueue = [], revealAt = 0, revealTimer = null;
+  function pumpReveal(){
+    revealTimer = null;
+    if(!revealQueue.length) return;
+    var wait = revealAt - performance.now();
+    if(wait > 0){ revealTimer = setTimeout(pumpReveal, wait); return; }
+    revealQueue.shift().classList.add('in');
+    revealAt = performance.now() + REVEAL_GAP;
+    pumpReveal();
+  }
   var io = new IntersectionObserver(function(en){
-    en.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); } });
+    en.forEach(function(x){ if(x.isIntersecting){ revealQueue.push(x.target); io.unobserve(x.target); } });
+    revealQueue.sort(function(a,b){ return revealEls.indexOf(a) - revealEls.indexOf(b); });
+    if(!revealTimer) pumpReveal();
   }, { threshold:.2, rootMargin:'0px 0px -8% 0px' });
-  document.querySelectorAll('.loop-card').forEach(function(el,i){ el.style.transitionDelay = (i*90)+'ms'; io.observe(el); });
+  revealEls.forEach(function(el){ el.classList.add('rv'); });
+  // 랜딩이 처음 열릴 때 시작 시각을 잡습니다. (다른 화면으로 새로고침했다면 랜딩에 올 때까지 기다립니다)
+  var revealArmed = false;
+  function armReveal(){
+    if(revealArmed) return; revealArmed = true;
+    if(reduceMotion){ revealEls.forEach(function(el){ el.classList.add('in'); }); return; }
+    revealAt = performance.now() + HERO_MS;
+    revealEls.forEach(function(el){ io.observe(el); });
+  }
 
   /* iOS Safari는 키보드가 올라와도 100dvh가 줄지 않아, 실제로 보이는 높이를 직접 내려줍니다. */
   if(window.visualViewport){
@@ -929,7 +1019,9 @@
   (function restore(){
     var saved = load(); if(!saved || !saved.state) return;
     Object.keys(state).forEach(function(k){ if(typeof saved.state[k]===typeof state[k]) state[k] = saved.state[k]; });
-    if(saved.sum && typeof saved.sum==='object'){ sum = saved.sum; analyzed = true; eligible = !!saved.eligible; usedFallback = !!saved.usedFallback; fbNote.classList.toggle('on', usedFallback); }
+    if(saved.sum && typeof saved.sum==='object'){ sum = saved.sum; analyzed = true; eligible = !!saved.eligible; usedFallback = !!saved.usedFallback;
+      // 분리 이전에 저장된 기록은 보고서 항목이 이미 함께 들어 있습니다.
+      reported = saved.reported === undefined ? Array.isArray(sum.mapPoints) : !!saved.reported; reportFallback = !!saved.reportFallback; fbNote.classList.toggle('on', usedFallback); }
     if(analyzed && Array.isArray(saved.chatLog)) chatLog = saved.chatLog;
     if(Array.isArray(saved.lastSuggest)) lastSuggest = saved.lastSuggest;
     if(analyzed && saved.mentor) mentorState = Object.assign(freshMentor(), saved.mentor);
