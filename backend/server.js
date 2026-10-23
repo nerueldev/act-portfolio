@@ -5,6 +5,7 @@ const prompts = require('./config/prompt');
 const { generate, generateWithSearch, webSearchEnabled } = require('./services/aiService');
 const { searchCareerData, careerApiEnabled } = require('./services/careerDataService');
 const { collectSources } = require('./services/sources');
+const { todayKst, dropExpired, keepSource } = require('./services/deadlines');
 const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '64kb' }));
@@ -74,6 +75,8 @@ for (const kind of ['analysis', 'chat']) {
     let text = body.userText;
     let careerData = null;
     let search = false;
+    // 모델은 오늘 날짜를 모르므로 요청마다 한국 날짜를 알려줍니다. 지난 공고 판단과 검색어의 연·월에 씁니다.
+    const today = todayKst();
     if (kind === 'chat') {
       const job = String(body.summary.job || '').trim();
       const unclear = isCareerUnclear(job);
@@ -81,7 +84,8 @@ for (const kind of ['analysis', 'chat']) {
       search = webSearchEnabled() && needsSearch(body.userText);
       prompt = [unclear ? prompts.unclearCareerPrompt : prompts.clearCareerPrompt,
         ...(search ? [prompts.webSearchRules, prompts.searchFormat] : []),
-        prompts.personaRule(body.persona)].join('\n');
+        prompts.personaRule(body.persona),
+        `[오늘 날짜] ${today} (한국 시간). 모집·접수 기간이 이 날짜 이전에 끝난 공고·활동·시험은 추천하지 마세요.`].join('\n');
       // 공공 직무 API는 CAREER_API=true일 때만 조회합니다. (키가 만료되면 조회 시간만 쓰고 자료가 없습니다)
       if (!unclear && careerApiEnabled()) {
         careerData = await searchCareerData({ job, question: body.userText });
@@ -101,8 +105,15 @@ for (const kind of ['analysis', 'chat']) {
       const result = search ? await generateWithSearch(text, prompt, context) : await generate(text, prompt, true, context);
       console.log('[ACT] 상담 응답', search ? '(웹 검색)' : '(일반)', Date.now() - started, 'ms');
       const parsed = result.parsed;
+      // 마감이 지난 추천 항목은 모델이 규칙을 어겨도 화면에 나가지 않게 서버에서 지우고, 그 항목의 출처도 뺍니다.
+      const dated = dropExpired(parsed ? parsed.reply : result.text, today);
+      if (dated.removed.length) console.log('[ACT] 마감 지난 항목 제외', dated.removed.length, '건');
+      const keep = keepSource(dated);
       // 출처는 본문에 섞지 않고 sources 하나로 모아 화면 아래에만 보여줍니다.
-      const { reply, sources } = collectSources(parsed ? parsed.reply : result.text, { model: parsed?.sources, cited: result.sources });
+      const { reply, sources } = collectSources(dated.text, {
+        model: Array.isArray(parsed?.sources) ? parsed.sources.filter(keep) : [],
+        cited: (result.sources || []).filter(keep)
+      });
       res.json({
         text: reply,
         suggestions: Array.isArray(parsed?.suggestions) ? parsed.suggestions.filter(s => typeof s === 'string' && s.trim()).slice(0, 3) : [],

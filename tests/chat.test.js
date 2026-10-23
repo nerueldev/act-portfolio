@@ -13,6 +13,9 @@ delete process.env.CAREER_API;
 
 const realFetch = global.fetch;
 let calls = [];
+// 검색 응답 본문과 인용을 테스트마다 바꿀 수 있게 둡니다.
+const DEFAULT_SEARCH = { text: '링커리어에서 마케팅 서포터즈 모집 공고를 확인할 수 있어요.\n추천질문: 지원서는 어떻게 쓰나요? | 마감은 언제인가요?\n멘토추천: 아니오', citations: [] };
+let searchReply = DEFAULT_SEARCH;
 global.fetch = async (url, init = {}) => {
   const href = String(url);
   if (href.startsWith('http://127.0.0.1')) return realFetch(url, init);
@@ -20,7 +23,8 @@ global.fetch = async (url, init = {}) => {
   calls.push({ url: href, body });
   const json = data => new Response(JSON.stringify(data), { status: 200, headers: { 'Content-Type': 'application/json' } });
   if (href.includes('/responses/')) {
-    return json({ output_text: '링커리어에서 마케팅 서포터즈 모집 공고를 확인할 수 있어요.\n추천질문: 지원서는 어떻게 쓰나요? | 마감은 언제인가요?\n멘토추천: 아니오' });
+    return json({ output_text: searchReply.text, output: [{ type: 'message', content: [{ type: 'output_text', text: searchReply.text,
+      annotations: searchReply.citations.map(c => ({ type: 'url_citation', ...c })) }] }] });
   }
   if (href.includes('/chat/completions')) {
     return json({ choices: [{ message: { content: JSON.stringify({ reply: '첫 문장은 결론부터 쓰세요.', suggestions: [], mentor: false, sources: [] }) } }] });
@@ -37,7 +41,7 @@ test.before(async () => {
   base = `http://127.0.0.1:${server.address().port}`;
 });
 test.after(() => { server.close(); global.fetch = realFetch; });
-test.beforeEach(() => { calls = []; delete process.env.CAREER_API; });
+test.beforeEach(() => { calls = []; searchReply = DEFAULT_SEARCH; delete process.env.CAREER_API; });
 
 const summary = { job: '마케팅 기획', grade: '3학년', major: '경영학', certs: [], exps: [], worries: [], strengths: [] };
 async function chat(question, job = summary.job) {
@@ -109,4 +113,29 @@ test('페이스메이커 활동 권유(opt-in)가 화면에서 제거되고 멘�
   assert.ok(!js.includes('isPacemakerEligible'));
   assert.ok(js.includes('var PACERS'), '멘토 카드 데이터는 유지');
   assert.ok(html.includes('id="prow"'), '멘토 카드 영역은 유지');
+});
+
+test('프롬프트에 한국 기준 오늘 날짜를 넣고, 마감이 지난 항목과 그 출처를 응답에서 뺀다', async () => {
+  const { todayKst } = require('../backend/services/deadlines');
+  searchReply = {
+    text: [
+      '지금 지원할 수 있는 활동이에요.',
+      '■ 지난 서포터즈 | A사 | 모집기간 2020-05-01 ~ 2020-06-10 | 대학생 | 콘텐츠 기획',
+      '■ 다음 해 서포터즈 | B사 | 모집기간 2099-01-01 ~ 2099-02-01 | 대학생 | 브랜드 기획',
+      '추천질문: 지원서는 어떻게 쓰나요? | 면접은 어떤가요?',
+      '멘토추천: 아니오'
+    ].join('\n'),
+    citations: [
+      { title: '지난 서포터즈 모집', url: 'https://linkareer.com/activity/1' },
+      { title: '다음 해 서포터즈 모집', url: 'https://linkareer.com/activity/2' }
+    ]
+  };
+  const { status, data } = await chat('마케팅 대외활동 추천해줘');
+  assert.equal(status, 200);
+  assert.ok(promptOf(aiCall()).includes(`[오늘 날짜] ${todayKst()}`));
+  assert.ok(promptOf(aiCall()).includes('■ 유형 | 이름 | 주최·시행기관 | 모집기간'));
+  assert.ok(!data.text.includes('지난 서포터즈'));
+  assert.ok(data.text.includes('- 다음 해 서포터즈 (B사) · 모집기간 2099-01-01 ~ 2099-02-01'));
+  assert.deepEqual(data.sources.map(s => s.url), ['https://linkareer.com/activity/2']);
+  assert.equal(data.suggestions.length, 2);
 });
