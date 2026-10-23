@@ -130,6 +130,8 @@
   var reported=false, reporting=null, reportFallback=false;
   // 입력이 바뀔 때마다 올려서, 늦게 도착한 이전 분석 결과를 버리는 데 씁니다.
   var ver = 0;
+  // 요약을 고칠 때마다 올려서, 고치기 전 요약으로 받던 보고서를 버리는 데 씁니다.
+  var repVer = 0;
 
   /* 새로고침해도 입력·분석 결과·상담 기록이 남도록 탭 단위(sessionStorage)로 저장합니다. */
   var STORE_KEY = 'act-session-v1';
@@ -158,6 +160,8 @@
   /* 입력이 바뀌면 이전 분석과 그 분석을 바탕으로 한 상담을 모두 비웁니다. */
   function invalidate(){
     analyzed = false; sum = null; reported = false; reporting = null; reportFallback = false; ver++;
+    // 진행 중이던 분석은 버립니다. 남겨두면 요약 화면이 새 분석 대신 버려질 결과를 기다리다 빈 채로 멈춥니다.
+    analyzing = null; setLoading(false);
     resetChat(); save();
   }
 
@@ -260,8 +264,9 @@
       console.error('[ACT] AI 분석 오류 → 입력 내용만 정리해 진행:', err);
       return { res:localAnalyze(), err:err };
     }).then(function(r){
-      analyzing = null; setLoading(false);
+      // 입력이 바뀐 뒤 도착한 결과는 버립니다. 새로 시작한 분석의 로딩 표시도 건드리지 않습니다.
       if(v !== ver) return;
+      analyzing = null; setLoading(false);
       sum = r.res.summary; usedFallback = !!r.err;
       analyzed = true; fbNote.classList.toggle('on', usedFallback);
       // 요약부터 자체 정리로 넘어갔다면 보고서 항목도 이미 들어 있습니다.
@@ -283,12 +288,12 @@
     if(reported){ if(view==='result') setReportLoading(false); done(); return; }
     if(view==='result') setReportLoading(true);
     if(reporting){ reporting.then(done); return; }
-    var v = ver, base = sum;
+    var v = ver, rv = repVer, base = sum;
     reporting = analyzeReport(base).then(function(rep){ return { rep:rep }; }, function(err){
       console.error('[ACT] 러닝 기록 생성 오류 → 입력 내용만 정리해 진행:', err);
       return { rep:localReport(), err:err };
     }).then(function(r){
-      if(v !== ver) return;
+      if(v !== ver || rv !== repVer) return;
       reporting = null;
       REPORT_KEYS.forEach(function(k){ sum[k] = r.rep[k]; });
       reported = true; reportFallback = !!r.err;
@@ -387,7 +392,14 @@
     if(sum.worries.length) html += card('PACE · 페이스가 흔들리는 구간', sum.worries.map(function(w,i){ return mark('worries',i,w,true); }).join(', ')+' 에서 페이스가 흔들리고 있네요. 이 구간부터 함께 코스를 잡아볼게요.');
     sumBody.innerHTML = html;
   }
-  function setVal(f,i,v){ if(i===null||i===undefined||i==='') sum[f]=v; else sum[f][parseInt(i,10)]=v; save(); }
+  function setVal(f,i,v){ if(i===null||i===undefined||i==='') sum[f]=v; else sum[f][parseInt(i,10)]=v; save(); refreshReport(); }
+  /* 보고서는 요약을 바탕으로 만들어서, 요약을 고치면 고친 요약으로 다시 받습니다.
+     자체 정리(통신 오류) 결과는 입력 원문으로 만든 것이라 다시 받지 않습니다. */
+  function refreshReport(){
+    if(usedFallback) return;
+    repVer++; reported = false; reporting = null; reportFallback = false;
+    save(); ensureReport();
+  }
   function closeEditors(){
     if(inlineTarget){ inlineTarget.textContent = inlineOld; inlineTarget.classList.remove('editing'); inlineTarget=null; }
     pop.classList.remove('open'); popTarget=null;
