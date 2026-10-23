@@ -38,7 +38,7 @@
   /* 1단계: 요약 화면에 필요한 항목만 받아 빠르게 보여줍니다. */
   async function analyze(){
     var json = parseJson((await ACTApi.request('analysis', { stage:'summary', userText: userPayload() })).text, 'summary');
-    var local = localAnalyze(), fb = local.summary;
+    var fb = localAnalyze().summary;
     var m = json.summary;
     m.job = clean(m.job || fb.job); m.grade = clean(m.grade || fb.grade); m.major = clean(m.major || fb.major);
     m.certs   = list(m.certs).length ? list(m.certs) : fb.certs;
@@ -57,9 +57,7 @@
     // 강점은 AI가 준 값만 씁니다. 로컬 예시 문장을 채우면 근거 없는 서술이 되고,
     // summary가 상담 요청에 그대로 실려 AI 분석 결과처럼 재사용됩니다.
     m.strengths = list(m.strengths);
-    // 분석 프롬프트는 적격 판정을 내리지 않으므로 입력 내용으로 로컬에서 판단합니다.
-    return { summary:{ job:m.job, grade:m.grade, major:m.major, certs:m.certs, exps:m.exps, worries:m.worries, strengths:m.strengths },
-      isPacemakerEligible: local.isPacemakerEligible };
+    return { summary:{ job:m.job, grade:m.grade, major:m.major, certs:m.certs, exps:m.exps, worries:m.worries, strengths:m.strengths } };
   }
 
   /* 2단계: 사용자가 확인한 요약을 바탕으로 러닝 기록 보고서를 받습니다. */
@@ -100,10 +98,6 @@
     return out.length ? out : fb.slice();
   }
   function localAnalyze(){
-    var s = state.strength||'', w = state.worry||'';
-    var c1 = !!state.job.trim() && s.replace(/\s/g,'').length>=40;
-    var c2 = /(맡|주도|팀장|리드|기획|설계|분석|해결|운영|정리|조율|개선|제안)/.test(s);
-    var c3 = w.replace(/\s/g,'').length>=15 && s.replace(/\s/g,'').length>=70;
     return {
       summary:{
         job: state.job.trim() || '미입력',
@@ -122,8 +116,7 @@
         recommendationText: FALLBACK_RECOMMENDATION_TEXT,
         actions: [],
         mapPoints:[{label:'출발',type:'start'},{label:'경험',type:'experience'},{label:'활동',type:'activity'},{label:'추천',type:'recommendation'}]
-      },
-      isPacemakerEligible: c1 && c2 && c3
+      }
     };
   }
 
@@ -132,7 +125,7 @@
   var MOOD = { strength:'strength', worry:'worry' };
   var current='start';
   var state = { agree:false, nick:'', grade:'', major:'', job:'', cert:'', strength:'', worry:'' };
-  var sum=null, eligible=false, analyzed=false, analyzing=null, chatStarted=false, usedFallback=false;
+  var sum=null, analyzed=false, analyzing=null, chatStarted=false, usedFallback=false;
   // 보고서(러닝 기록)는 요약과 따로 받습니다. reported: 보고서 항목이 sum에 채워졌는지
   var reported=false, reporting=null, reportFallback=false;
   // 입력이 바뀔 때마다 올려서, 늦게 도착한 이전 분석 결과를 버리는 데 씁니다.
@@ -143,7 +136,7 @@
   function save(){
     try {
       sessionStorage.setItem(STORE_KEY, JSON.stringify({
-        state: state, sum: analyzed ? sum : null, eligible: eligible, usedFallback: usedFallback,
+        state: state, sum: analyzed ? sum : null, usedFallback: usedFallback,
         reported: analyzed && reported, reportFallback: reportFallback,
         chatLog: chatLog, lastSuggest: lastSuggest, mentor: mentorState, persona: persona
       }));
@@ -269,7 +262,7 @@
     }).then(function(r){
       analyzing = null; setLoading(false);
       if(v !== ver) return;
-      sum = r.res.summary; eligible = !!r.res.isPacemakerEligible; usedFallback = !!r.err;
+      sum = r.res.summary; usedFallback = !!r.err;
       analyzed = true; fbNote.classList.toggle('on', usedFallback);
       // 요약부터 자체 정리로 넘어갔다면 보고서 항목도 이미 들어 있습니다.
       reported = usedFallback; reportFallback = usedFallback;
@@ -851,12 +844,6 @@
         +   '<button class="pl-btn" type="button" data-book="'+i+'" aria-label="'+esc(pacerLabel(p))+'와 1:1 예약하기">1:1 예약하기</button>'
         + '</div></div>';
     }).join('');
-    var optin = document.getElementById('optin');
-    if(eligible){
-      optin.classList.add('show');
-      document.getElementById('optinWhy').textContent =
-        '지금까지의 기록이라면, '+(state.nick.trim()||'러너')+' 님의 이야기가 다음 러너의 코스를 훨씬 짧게 만들어줄 수 있어요.';
-    } else optin.classList.remove('show');
   }
   prow.addEventListener('click', function(e){
     var bk = e.target.closest('[data-book]');
@@ -967,11 +954,6 @@
   });
   bkConfirm.addEventListener('click', function(e){ if(e.target===bkConfirm) closeConfirm(); });
 
-  document.getElementById('optinBtn').addEventListener('click', function(){
-    this.textContent = '활동 신청이 접수됐어요'; this.disabled = true; this.style.opacity = '.75';
-    toast('페이스메이커 활동 신청이 접수됐어요');
-  });
-
   /* 랜딩 러너 애니메이션 — 무대를 누르면 처음부터 다시 달립니다. */
   var heroStage = document.getElementById('heroStage');
   heroStage.addEventListener('click', function(){
@@ -1019,7 +1001,7 @@
   (function restore(){
     var saved = load(); if(!saved || !saved.state) return;
     Object.keys(state).forEach(function(k){ if(typeof saved.state[k]===typeof state[k]) state[k] = saved.state[k]; });
-    if(saved.sum && typeof saved.sum==='object'){ sum = saved.sum; analyzed = true; eligible = !!saved.eligible; usedFallback = !!saved.usedFallback;
+    if(saved.sum && typeof saved.sum==='object'){ sum = saved.sum; analyzed = true; usedFallback = !!saved.usedFallback;
       // 분리 이전에 저장된 기록은 보고서 항목이 이미 함께 들어 있습니다.
       reported = saved.reported === undefined ? Array.isArray(sum.mapPoints) : !!saved.reported; reportFallback = !!saved.reportFallback; fbNote.classList.toggle('on', usedFallback); }
     if(analyzed && Array.isArray(saved.chatLog)) chatLog = saved.chatLog;

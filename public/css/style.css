@@ -48,7 +48,7 @@ textarea:focus-visible,input:focus-visible{ outline:none; }
 .shell{ width:100%; max-width:680px; margin:0 auto; padding:0 var(--gut); position:relative; }
 
 /* 데이터 라벨: 트랙 기록판처럼 좁고 넓게 벌린 대문자 */
-.pace-step,.sec-eyebrow,.loop-km,.loop-tag,.cl-k,.count,.sum-date,.sum-k,.pop-k,.rk,.jk,.optin-k,.mc-k,.mc-badge,
+.pace-step,.sec-eyebrow,.loop-km,.loop-tag,.cl-k,.count,.sum-date,.sum-k,.pop-k,.rk,.jk,.mc-k,.mc-badge,
 .bk-k,.bkc-k,.ft small,.menu-panel .mi,.pind,.stage-track{
   font-family:var(--font-data); font-stretch:92%; font-variant-numeric:tabular-nums; text-transform:uppercase;
 }
@@ -479,20 +479,6 @@ textarea:focus-visible,input:focus-visible{ outline:none; }
 .pl-btn{ width:100%; margin-top:10px; min-height:44px; border-radius:var(--r-sm); background:var(--ember); color:#fff;
   font-size:12.5px; font-weight:800; letter-spacing:-.02em; }
 .pm-hint{ margin-top:18px; font-size:12.5px; color:var(--ink-45); text-align:center; }
-
-.optin{ display:none; margin-top:28px; position:relative; overflow:hidden; border-radius:var(--r-lg); padding:28px 24px; background:var(--ink); }
-.optin::after{ content:''; position:absolute; right:-30px; top:-30px; width:130px; height:130px; opacity:.1;
-  background:conic-gradient(var(--paper) 25%,transparent 0 50%,var(--paper) 0 75%,transparent 0) 0 0/26px 26px; transform:rotate(12deg); }
-.optin.show{ display:block; }
-.optin-k{ font-size:11px; font-weight:700; letter-spacing:.18em; color:var(--ember); }
-.optin h3{ position:relative; margin-top:12px; color:var(--paper); font-size:19px; font-weight:800; letter-spacing:-.04em; line-height:1.55; }
-.optin p{ margin-top:12px; font-size:13.5px; color:rgba(255,255,255,.7); line-height:1.8; }
-.optin-r{ margin:18px 0 0; padding:0; display:flex; flex-direction:column; gap:10px; }
-.optin-r li{ display:flex; gap:12px; font-size:13px; color:rgba(255,255,255,.85); list-style:none; }
-.optin-r li b{ color:var(--ember); font-family:var(--font-data); font-size:12px; }
-.optin-btn{ margin-top:22px; width:100%; min-height:54px; border-radius:var(--r-md); background:var(--ember); color:#fff;
-  font-size:15.5px; font-weight:800; letter-spacing:-.03em; transition:background .2s var(--ease); }
-.optin-btn:hover{ background:var(--ember-deep); }
 
 /* 모달 공통 */
 .modal{ position:fixed; inset:0; z-index:140; display:flex; align-items:flex-end; justify-content:center;

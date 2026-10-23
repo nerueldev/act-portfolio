@@ -3,7 +3,7 @@ require('dotenv').config({ path: path.join(__dirname, '../.env') });
 const express = require('express');
 const prompts = require('./config/prompt');
 const { generate, generateWithSearch, webSearchEnabled } = require('./services/aiService');
-const { searchCareerData } = require('./services/careerDataService');
+const { searchCareerData, careerApiEnabled } = require('./services/careerDataService');
 const { collectSources } = require('./services/sources');
 const app = express();
 app.disable('x-powered-by');
@@ -12,6 +12,8 @@ app.get('/api/health', (req, res) => res.json({
   ok: true,
   demoMode: String(process.env.DEMO_MODE).trim().toLowerCase() === 'true',
   aiGateway: Boolean(process.env.FACTCHAT_API_KEY?.trim()),
+  careerApi: careerApiEnabled(),
+  webSearch: webSearchEnabled(),
   careerDataIntegrated: ['ONTONG_CAREER_API_KEY', 'CAREERNET_API_KEY', 'NCS_LEARNING_API_KEY', 'HRDKOREA_NCS_API_KEY'].every(key => Boolean(process.env[key]?.trim()))
 }));
 
@@ -28,8 +30,9 @@ function isCareerUnclear(job) {
 }
 
 // 웹 검색은 답변을 20~30초 늦추므로 최신·확인이 필요한 질문에만 씁니다.
-// 공고·일정·자격증·교육과정처럼 지어내면 안 되는 정보가 대상이고, 계획·자기소개서 조언 같은 질문은 바로 답합니다.
-const NEEDS_SEARCH = /공고|모집|채용|인턴|일정|마감|접수|시험|최신|요즘|올해|이번\s*(달|학기|년)|20\d\d|링크|사이트|어디서|신청|교육\s*과정|강의|국비|내일배움|지원\s*사업|박람회|공모전|대외\s*활동|자격증|연봉|경쟁률|합격/;
+// 공고·활동·자격증·교육과정처럼 지어내면 안 되는 정보와 '추천해줘'·'찾아줘'처럼 구체적 항목을 원하는 질문이 대상입니다.
+// 계획·자기소개서 조언 같은 질문은 검색 없이 바로 답합니다.
+const NEEDS_SEARCH = /공고|모집|채용|인턴|일정|마감|접수|시험|최신|요즘|올해|이번\s*(달|학기|년)|20\d\d|링크|사이트|어디서|신청|교육|강의|국비|내일배움|부트\s*캠프|지원\s*사업|박람회|공모전|대외\s*활동|서포터즈|기자단|봉사|동아리|프로그램|자격|연봉|경쟁률|합격|추천|찾아|알려|경험\s*(을\s*)?(쌓|할)|스펙/;
 
 function needsSearch(question) {
   return NEEDS_SEARCH.test(String(question || ''));
@@ -79,7 +82,11 @@ for (const kind of ['analysis', 'chat']) {
       prompt = [unclear ? prompts.unclearCareerPrompt : prompts.clearCareerPrompt,
         ...(search ? [prompts.webSearchRules, prompts.searchFormat] : []),
         prompts.personaRule(body.persona)].join('\n');
-      if (!unclear) careerData = await searchCareerData({ job, question: body.userText });
+      // 공공 직무 API는 CAREER_API=true일 때만 조회합니다. (키가 만료되면 조회 시간만 쓰고 자료가 없습니다)
+      if (!unclear && careerApiEnabled()) {
+        careerData = await searchCareerData({ job, question: body.userText });
+        prompt += '\n' + prompts.careerDataRules;
+      }
       // 사용자 데이터는 시스템 지시문과 분리하여 전달합니다.
       text = JSON.stringify({ report: body.summary, history: body.history, question: body.userText });
     }

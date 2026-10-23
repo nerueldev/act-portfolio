@@ -223,6 +223,12 @@ const FETCHERS = {
   hrdkoreaNcs
 };
 
+// 공공 API 키가 만료되면 매 상담마다 조회 예산(7초)만 쓰고 자료는 없어 기본값은 끔입니다.
+// 끈 동안 직무·활동 정보는 웹 검색(링커리어·사람인·잡코리아 등)으로 찾습니다. 키를 갱신하면 CAREER_API=true로 켜세요.
+function careerApiEnabled() {
+  return String(process.env.CAREER_API || 'false').trim().toLowerCase() === 'true';
+}
+
 async function searchCareerData({ job = '', question = '' } = {}) {
   const ctx = { deadline: Date.now() + budgetMs() };
   const sources = await Promise.all(Object.keys(FETCHERS).map(async source => {
@@ -245,4 +251,4 @@ async function searchCareerData({ job = '', question = '' } = {}) {
   };
 }
 
-module.exports = { searchCareerData, searchTerms, ncsLclasCd };
+module.exports = { searchCareerData, careerApiEnabled, searchTerms, ncsLclasCd };

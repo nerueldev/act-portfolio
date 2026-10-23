@@ -203,8 +203,9 @@ async function generateWithSearch(userText, systemText, context = {}) {
       model: model(),
       instructions: systemText,
       input: userContentOf(userText, context),
-      // 검색 자료량과 추론 단계를 줄여 응답 시간을 단축합니다. (게이트웨이가 거절하면 일반 응답으로 대체됩니다)
-      tools: [{ type: 'web_search', search_context_size: 'low' }],
+      // 공고·활동 목록을 찾아야 해 검색 자료량은 medium으로 두고, 추론 단계만 줄여 응답 시간을 맞춥니다.
+      // (low는 결과가 적어 '찾지 못했다'는 답이 잦았습니다. 게이트웨이가 거절하면 일반 응답으로 대체됩니다)
+      tools: [{ type: 'web_search', search_context_size: 'medium' }],
       reasoning: { effort: 'low' },
       // text.format(json_object)은 게이트웨이가 web_search와 함께 쓰면 400으로 거절합니다.
       // 형식이 어긋난 응답은 finish()의 looseParse가 복구합니다.
