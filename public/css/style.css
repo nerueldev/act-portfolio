@@ -461,10 +461,10 @@ textarea:focus-visible,input:focus-visible{ outline:none; }
 .pcard{ position:relative; overflow:hidden; border-radius:var(--r-lg); padding:18px 10px 14px; text-align:center; cursor:pointer;
   background:var(--card); border:1px solid var(--line);
   transition:border-color .25s var(--ease), transform .25s var(--ease); }
-.pcard::before{ content:''; position:absolute; left:14%; right:14%; bottom:44px; height:10px; border-radius:50%; background:rgba(27,23,18,.1); }
 .pcard:hover{ border-color:var(--ink); transform:translateY(-3px); }
-.pfig{ position:relative; display:block; width:100%; height:clamp(120px,26vw,168px); object-fit:contain; object-position:center bottom;
-  transition:transform .3s var(--ease); }
+/* 증명사진은 얼굴이 위쪽에 있어 위 기준으로 잘라 채웁니다. */
+.pfig{ position:relative; display:block; width:100%; height:clamp(120px,26vw,168px); object-fit:cover; object-position:center top;
+  border-radius:var(--r-md); background:var(--paper-2); transition:transform .3s var(--ease); }
 .pcard:hover .pfig{ transform:translateY(-3px); }
 .pind{ position:relative; display:inline-flex; align-items:center; gap:5px; margin-top:12px; font-size:10px; font-weight:700;
   letter-spacing:.04em; color:var(--ink-70); }
@@ -495,7 +495,7 @@ textarea:focus-visible,input:focus-visible{ outline:none; }
 .modal-grab{ width:40px; height:4px; border-radius:3px; background:var(--ink-15); margin:0 auto 22px; }
 .mc-top{ display:flex; gap:15px; align-items:center; }
 .mc-av{ flex:none; width:62px; height:62px; border-radius:50%; overflow:hidden; background:var(--paper); border:1px solid var(--line); }
-.mc-fig{ width:100%; height:100%; object-fit:contain; object-position:center bottom; padding:6px 0 0; }
+.mc-fig{ width:100%; height:100%; object-fit:cover; object-position:center 12%; transform:scale(1.35); transform-origin:center 22%; }
 .mc-n{ font-size:20px; font-weight:800; letter-spacing:-.04em; }
 .mc-j{ font-size:13px; color:var(--ink-70); margin-top:3px; }
 .mc-badge{ display:inline-flex; margin-top:8px; font-size:10.5px; font-weight:700; letter-spacing:.06em;
@@ -611,6 +611,13 @@ body:has(#view-ai-chat.active) .toast.on{ transform:translate(-50%,0); }
   .chat-flow .persona{ order:2; flex-wrap:nowrap; overflow-x:auto; margin:0 -14px 6px; padding:0 14px;
     -webkit-mask-image:linear-gradient(to right,#000 85%,transparent); mask-image:linear-gradient(to right,#000 85%,transparent); }
   .chat-flow .pchip{ padding:5px 11px; font-size:12px; }
+  /* 대화를 아래로 읽어 내려가면 상단바를 위로 접어 대화창을 넓힙니다. (app.js가 body에 hd-hide를 붙입니다)
+     상단바가 접히는 만큼 대화창 높이(--chrome-h)가 같은 속도로 늘어나 입력창이 흔들리지 않습니다.
+     애니메이션은 접고 펴는 순간(hd-anim)에만 켭니다. 늘 켜두면 키보드가 올라올 때도 높이가 천천히 줄어 입력창이 가려집니다. */
+  body:has(#view-ai-chat.active) .hd{ position:relative; }
+  body.hd-anim .hd{ transition:margin-top .28s var(--ease); }
+  body.hd-anim .chat-flow{ transition:height .28s var(--ease); }
+  body.hd-hide .hd{ margin-top:calc(-1px - var(--hd-h)); }
   /* 첫 질문을 보낸 뒤에는 인사 제목을 숨겨 대화가 더 보이게 합니다. */
   .chat-flow.started .step-head{ display:none; }
   /* 키보드가 올라오면 입력창과 대화만 남깁니다. */

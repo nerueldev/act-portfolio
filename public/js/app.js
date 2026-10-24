@@ -94,7 +94,9 @@
   function phrases(text, max, fb){
     if(!text) return fb.slice();
     var out = text.split(/[\n,·]|\.\s|그리고/).map(function(s){ return s.replace(/^[\s\-—•]+|[\s.]+$/g,'').trim(); })
-      .filter(function(s){ return s.length>=2; }).slice(0,max);
+      .filter(function(s){ return s.length>=2; }).slice(0,max)
+      // 줄바꿈 없이 길게 쓴 글이 통째로 한 항목이 되면 요약이 상담 요청 한도(12000자)를 넘으므로 항목마다 자릅니다.
+      .map(function(s){ return s.length > 120 ? s.slice(0,120).trim() + '…' : s; });
     return out.length ? out : fb.slice();
   }
   function localAnalyze(){
@@ -167,19 +169,19 @@
 
   /* pacemaker.nickname : 온보딩에서 사용자가 지정한 호칭을 우선 사용 */
   var PACERS = [
-    { nickname:'지원 선배', name:'김지원', role:'PACEMAKER 01', img:'assets/pacer1.png', badge:'김지원 멘토 / 기업 HRD 담당자',
+    { nickname:'지원 선배', name:'김지원', role:'PACEMAKER 01', img:'assets/mentor-kim-jiwon.jpg', badge:'김지원 멘토 / 기업 HRD 담당자',
       job:'기업 HRD 담당자', headline:'교육기획 공모전 3회 · 대기업 HRD 3년 차',
       tags:['교육과정 설계','요구 분석','자기소개서'],
       course:'같은 전공으로 출발해 교육기획 자리로 옮겨간 선배 러너예요. 경험 하나를 어떻게 한 편의 이야기로 풀어냈는지 구간별로 알려드릴 수 있어요.',
       story:'요구 분석을 맡았던 경험이 저와 겹쳐요. 그 경험을 역량 언어로 바꾸는 방법부터 이야기해볼게요.',
       times:['11:00','13:30','15:00','18:30'] },
-    { nickname:'현우 코치', name:'박현우', role:'PACEMAKER 02', img:'assets/pacer2.png', badge:'박현우 멘토 / 조직문화 · 교육 운영',
+    { nickname:'현우 코치', name:'박현우', role:'PACEMAKER 02', img:'assets/mentor-park-hyunwoo.jpg', badge:'박현우 멘토 / 조직문화 · 교육 운영',
       job:'조직문화 · 교육 운영', headline:'설문 데이터 분석 리포트 40건 작성',
       tags:['데이터 분석','SPSS','조직 진단'],
       course:'데이터로 사람을 설명하는 일을 오래 해온 선배 러너예요. 설문 분석 과제를 직무 역량으로 연결하는 구간을 함께 볼 수 있어요.',
       story:'설문 데이터를 다뤄본 기록이 눈에 띄었어요. 그 도구 경험이 어디까지 쓰이는지 알려드릴게요.',
       times:['12:30','14:00','17:00','20:00'] },
-    { nickname:'수아 러너', name:'이수아', role:'PACEMAKER 03', img:'assets/pacer3.png', badge:'이수아 멘토 / 교육 콘텐츠 기획',
+    { nickname:'수아 러너', name:'이수아', role:'PACEMAKER 03', img:'assets/mentor-lee-sua.jpg', badge:'이수아 멘토 / 교육 콘텐츠 기획',
       job:'교육 콘텐츠 기획', headline:'비전공 출발 · 이러닝 콘텐츠 2년 차',
       tags:['어학','포트폴리오','커리어 전환'],
       course:'전공과 다른 길로 출발해 지금 자리에 온 선배 러너예요. 방향이 흐릿할 때 무엇부터 잡았는지 그대로 나눠드려요.',
@@ -195,13 +197,19 @@
 
   /* 상단 고정 헤더와 안내 배너가 차지하는 높이를 CSS 변수로 내려줍니다.
      이 값이 없으면 100dvh 화면이 헤더 높이만큼 아래로 밀려 항상 여분 스크롤이 생기고,
-     AI 상담 화면에서는 입력창이 화면 밖으로 내려갑니다. 배너 줄바꿈·글꼴 로딩으로 높이가 바뀌므로 관찰합니다. */
+     AI 상담 화면에서는 입력창이 화면 밖으로 내려갑니다. 배너 줄바꿈·글꼴 로딩으로 높이가 바뀌므로 관찰합니다.
+     모바일 상담 화면에서 상단바를 접은 동안(hd-hide)에는 상단바 높이를 빼지 않습니다. */
+  var syncChromeHeight;
   (function trackChromeHeight(){
     var parts = [document.querySelector('.hd'), document.getElementById('protoNote')].filter(Boolean);
     function apply(){
-      var h = parts.reduce(function(sum, el){ return sum + el.getBoundingClientRect().height; }, 0);
+      var hdHidden = document.body.classList.contains('hd-hide');
+      var h = parts.reduce(function(sum, el){
+        return (hdHidden && el.classList.contains('hd')) ? sum : sum + el.getBoundingClientRect().height;
+      }, 0);
       document.documentElement.style.setProperty('--chrome-h', Math.round(h) + 'px');
     }
+    syncChromeHeight = apply;
     apply();
     if(window.ResizeObserver){
       var ro = new ResizeObserver(apply);
@@ -220,6 +228,7 @@
     if(allowed !== name){ name = allowed; push = false; history.replaceState({view:name},'','#'+name); }
     var next = document.getElementById('view-'+name); if(!next) return;
     closeEditors(); closeModal(); closeMs(); closeConfirm(); closeMenu();
+    if(name!=='ai-chat') setHeaderHidden(false);
     document.querySelectorAll('.view.active').forEach(function(v){ v.classList.remove('active'); });
     next.classList.add('active'); current = name;
     document.body.setAttribute('data-mood', MOOD[name] || 'base');
@@ -742,7 +751,13 @@
      대화가 길어지면 한 번만 가볍게 안내합니다. */
   function shouldNudgeMentor(userText, aiMentor){
     // 잠긴 상태의 직접 요청은 거절 대신 멘토에게 가져갈 질문을 정리하도록 안내합니다.
-    if(MENTOR_REQUEST_RE.test(userText)) return mentorState.unlocked ? 'request' : 'prep';
+    // 긴 글은 본문의 '선배'·'멘토' 같은 단어가 아니라 첫 줄·마지막 줄의 짧은 요청 문장만 봅니다. (server.js intentPart와 같은 기준)
+    var ask = userText;
+    if(userText.length > 300){
+      var lines = userText.split('\n').map(function(s){ return s.trim(); }).filter(Boolean);
+      ask = [lines[0], lines[lines.length-1]].filter(function(s){ return s.length <= 150; }).join(' ');
+    }
+    if(MENTOR_REQUEST_RE.test(ask)) return mentorState.unlocked ? 'request' : 'prep';
     if(mentorState.turn < mentorState.cooldownUntil) return '';
     if(aiMentor) return 'ai';
     if(!mentorState.shownOnce && mentorState.turn >= MENTOR_NUDGE_TURN) return 'long';
@@ -792,6 +807,32 @@
     personaEl.querySelectorAll('.pchip').forEach(function(x){ var on = x.getAttribute('data-p')===persona; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
   }
   chatSuggest.addEventListener('click', function(e){ var c = e.target.closest('.chip'); if(!c) return; send(c.textContent.trim()); });
+  /* 모바일 상담 화면에서는 대화를 아래로 읽어 내려가면 상단바를 접고, 위로 되돌리면 다시 펼칩니다.
+     상단바가 접히면 대화창 높이가 바뀌어 scrollTop이 저절로 움직이므로, 전환 직후 잠깐은 스크롤을 무시합니다. */
+  var mobileQuery = window.matchMedia('(max-width:599px)');
+  var lastChatTop = 0, hdLockUntil = 0, hdAnimTimer = 0;
+  function setHeaderHidden(hide){
+    if(document.body.classList.contains('hd-hide') === hide) return;
+    document.body.classList.add('hd-anim');
+    clearTimeout(hdAnimTimer);
+    hdAnimTimer = setTimeout(function(){ document.body.classList.remove('hd-anim'); }, 400);
+    document.body.classList.toggle('hd-hide', hide);
+    if(hide) closeMenu();
+    syncChromeHeight();
+    hdLockUntil = Date.now() + 400;
+  }
+  chat.addEventListener('scroll', function(){
+    var top = chat.scrollTop;
+    if(Date.now() < hdLockUntil){ lastChatTop = top; return; }
+    if(!mobileQuery.matches || current !== 'ai-chat') return;
+    if(top <= 0){ lastChatTop = top; setHeaderHidden(false); return; }
+    var dy = top - lastChatTop;
+    if(Math.abs(dy) < 10) return;
+    lastChatTop = top;
+    setHeaderHidden(dy > 0);
+  }, { passive:true });
+  mobileQuery.addEventListener('change', function(e){ if(!e.matches) setHeaderHidden(false); });
+
   chatTa.addEventListener('focus', function(){ setTimeout(scrollChatToEnd, 300); });
   chatTa.addEventListener('input', function(){ chatTa.style.height='auto'; chatTa.style.height = Math.min(120, chatTa.scrollHeight)+'px'; });
   chatTa.addEventListener('keydown', function(e){ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); send(chatTa.value); } });

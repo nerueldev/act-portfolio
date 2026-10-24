@@ -8,7 +8,8 @@ const { collectSources } = require('./services/sources');
 const { todayKst, dropExpired, keepSource } = require('./services/deadlines');
 const app = express();
 app.disable('x-powered-by');
-app.use(express.json({ limit: '64kb' }));
+// 한글은 글자당 3바이트라 요약 12000자·대화 기록 6개·질문 2500자를 모두 채우면 64kb를 넘습니다.
+app.use(express.json({ limit: '128kb' }));
 app.get('/api/health', (req, res) => res.json({
   ok: true,
   demoMode: String(process.env.DEMO_MODE).trim().toLowerCase() === 'true',
@@ -35,14 +36,22 @@ function isCareerUnclear(job) {
 // 계획·자기소개서 조언 같은 질문은 검색 없이 바로 답합니다.
 const NEEDS_SEARCH = /공고|모집|채용|인턴|일정|마감|접수|시험|최신|요즘|올해|이번\s*(달|학기|년)|20\d\d|링크|사이트|어디서|신청|교육|강의|국비|내일배움|부트\s*캠프|지원\s*사업|박람회|공모전|대외\s*활동|서포터즈|기자단|봉사|동아리|프로그램|자격|연봉|경쟁률|합격|추천|찾아|알려|경험\s*(을\s*)?(쌓|할)|스펙/;
 
+// 자기소개서처럼 긴 글을 붙여넣으면 본문의 '교육'·'합격' 같은 단어만으로 검색이 켜지므로,
+// 긴 질문은 요청이 담기는 첫 줄·마지막 줄 중 짧은 줄(150자 이하)만 봅니다. 긴 줄은 붙여넣은 본문으로 봅니다.
+function intentPart(text) {
+  if (text.length <= 300) return text;
+  const lines = text.split('\n').map(s => s.trim()).filter(Boolean);
+  return [lines[0], lines[lines.length - 1]].filter(s => s.length <= 150).join(' ');
+}
+
 function needsSearch(question) {
-  return NEEDS_SEARCH.test(String(question || ''));
+  return NEEDS_SEARCH.test(intentPart(String(question || '')));
 }
 
 // 대화 기록과 요약이 길어지면 토큰 비용만 늘어 항목별 길이를 제한합니다.
 const MAX_HISTORY_TEXT = 4000;
 const MAX_SUMMARY_JSON = 12000;
-const MAX_QUESTION = 1000;
+const MAX_QUESTION = 2500;
 
 function invalidChat(body) {
   if (!body.summary || typeof body.summary !== 'object' || Array.isArray(body.summary)) return true;
