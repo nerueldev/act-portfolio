@@ -807,7 +807,8 @@
     personaEl.querySelectorAll('.pchip').forEach(function(x){ var on = x.getAttribute('data-p')===persona; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
   }
   chatSuggest.addEventListener('click', function(e){ var c = e.target.closest('.chip'); if(!c) return; send(c.textContent.trim()); });
-  /* 모바일 상담 화면에서는 대화를 아래로 읽어 내려가면 상단바를 접고, 위로 되돌리면 다시 펼칩니다.
+  /* 모바일 상담 화면에서는 대화를 아래로 읽어 내려가면 상단바를 접고, 대화 맨 위에 닿아야 다시 펼칩니다.
+     (위로 조금 올릴 때마다 펼치면 상단바가 들락날락해 산만합니다)
      상단바가 접히면 대화창 높이가 바뀌어 scrollTop이 저절로 움직이므로, 전환 직후 잠깐은 스크롤을 무시합니다. */
   var mobileQuery = window.matchMedia('(max-width:599px)');
   var lastChatTop = 0, hdLockUntil = 0, hdAnimTimer = 0;
@@ -829,7 +830,10 @@
     var dy = top - lastChatTop;
     if(Math.abs(dy) < 10) return;
     lastChatTop = top;
-    setHeaderHidden(dy > 0);
+    // 접은 뒤에도 스크롤할 내용이 남을 때만 접습니다. 넘치는 양이 상단바보다 적으면 접는 순간 스크롤이 사라져
+    // 맨 위로 올릴 방법이 없어 상단바가 다시 나오지 못합니다.
+    var hdH = document.querySelector('.hd').offsetHeight;
+    if(dy > 0 && chat.scrollHeight - chat.clientHeight > hdH + 40) setHeaderHidden(true);
   }, { passive:true });
   mobileQuery.addEventListener('change', function(e){ if(!e.matches) setHeaderHidden(false); });
 
