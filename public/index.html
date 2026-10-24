@@ -33,9 +33,10 @@
         <span class="logo-sub">AI Career Tutor</span>
       </span>
     </a>
-    <button class="hd-menu" id="menuBtn" aria-expanded="false" aria-controls="menuPanel" aria-label="메뉴 열기"><i></i><i></i><i></i></button>
+    <!-- 메뉴 화면이 준비될 때까지 숨겨둡니다. 다시 쓰려면 아래 두 요소의 hidden을 지우세요. -->
+    <button class="hd-menu" id="menuBtn" hidden aria-expanded="false" aria-controls="menuPanel" aria-label="메뉴 열기"><i></i><i></i><i></i></button>
   </div>
-  <div class="menu-panel" id="menuPanel" role="menu">
+  <div class="menu-panel" id="menuPanel" role="menu" hidden>
     <button role="menuitem" data-go="start">홈<span class="mi">HOME</span></button>
     <button role="menuitem" data-menu="record">내 러닝 기록<span class="mi">SOON</span></button>
     <button role="menuitem" data-menu="pacer">페이스메이커<span class="mi">SOON</span></button>

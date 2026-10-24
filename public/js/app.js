@@ -169,19 +169,19 @@
 
   /* pacemaker.nickname : 온보딩에서 사용자가 지정한 호칭을 우선 사용 */
   var PACERS = [
-    { nickname:'지원 선배', name:'김지원', role:'PACEMAKER 01', img:'assets/mentor-kim-jiwon.jpg', badge:'김지원 멘토 / 기업 HRD 담당자',
+    { nickname:'김지원 멘토', name:'김지원', role:'PACEMAKER 01', img:'assets/mentor-kim-jiwon.jpg', badge:'김지원 멘토 / 기업 HRD 담당자',
       job:'기업 HRD 담당자', headline:'교육기획 공모전 3회 · 대기업 HRD 3년 차',
       tags:['교육과정 설계','요구 분석','자기소개서'],
       course:'같은 전공으로 출발해 교육기획 자리로 옮겨간 선배 러너예요. 경험 하나를 어떻게 한 편의 이야기로 풀어냈는지 구간별로 알려드릴 수 있어요.',
       story:'요구 분석을 맡았던 경험이 저와 겹쳐요. 그 경험을 역량 언어로 바꾸는 방법부터 이야기해볼게요.',
       times:['11:00','13:30','15:00','18:30'] },
-    { nickname:'현우 코치', name:'박현우', role:'PACEMAKER 02', img:'assets/mentor-park-hyunwoo.jpg', badge:'박현우 멘토 / 조직문화 · 교육 운영',
+    { nickname:'박현우 멘토', name:'박현우', role:'PACEMAKER 02', img:'assets/mentor-park-hyunwoo.jpg', badge:'박현우 멘토 / 조직문화 · 교육 운영',
       job:'조직문화 · 교육 운영', headline:'설문 데이터 분석 리포트 40건 작성',
       tags:['데이터 분석','SPSS','조직 진단'],
       course:'데이터로 사람을 설명하는 일을 오래 해온 선배 러너예요. 설문 분석 과제를 직무 역량으로 연결하는 구간을 함께 볼 수 있어요.',
       story:'설문 데이터를 다뤄본 기록이 눈에 띄었어요. 그 도구 경험이 어디까지 쓰이는지 알려드릴게요.',
       times:['12:30','14:00','17:00','20:00'] },
-    { nickname:'수아 러너', name:'이수아', role:'PACEMAKER 03', img:'assets/mentor-lee-sua.jpg', badge:'이수아 멘토 / 교육 콘텐츠 기획',
+    { nickname:'이수아 멘토', name:'이수아', role:'PACEMAKER 03', img:'assets/mentor-lee-sua.jpg', badge:'이수아 멘토 / 교육 콘텐츠 기획',
       job:'교육 콘텐츠 기획', headline:'비전공 출발 · 이러닝 콘텐츠 2년 차',
       tags:['어학','포트폴리오','커리어 전환'],
       course:'전공과 다른 길로 출발해 지금 자리에 온 선배 러너예요. 방향이 흐릿할 때 무엇부터 잡았는지 그대로 나눠드려요.',
@@ -996,7 +996,7 @@
   document.getElementById('bookBtn').addEventListener('click', function(){
     if(!pickedDate){ toast('예약할 날짜를 먼저 선택해주세요'); return; }
     if(!pickedTime){ toast('예약할 시간을 선택해주세요'); return; }
-    document.getElementById('bkcName').textContent = pacerLabel(curPacer) + ' 페이스메이커 · 1:1 화상 상담';
+    document.getElementById('bkcName').textContent = pacerLabel(curPacer) + ' · 1:1 화상 상담';
     document.getElementById('bkcTime').textContent = fmtFull(pickedDate)+' '+pickedTime+' ~ '+plusHour(pickedTime)+' (60분 진행)';
     bkConfirm.classList.add('open');
     document.getElementById('bkcOk').focus({ preventScroll:true });

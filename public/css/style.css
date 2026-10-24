@@ -72,6 +72,7 @@ textarea:focus-visible,input:focus-visible{ outline:none; }
 .hd-menu[aria-expanded="true"] i:nth-child(1){ transform:translateY(5.8px) rotate(45deg); }
 .hd-menu[aria-expanded="true"] i:nth-child(2){ opacity:0; }
 .hd-menu[aria-expanded="true"] i:nth-child(3){ transform:translateY(-5.8px) rotate(-45deg); }
+.hd-menu[hidden],.menu-panel[hidden]{ display:none; }
 .menu-panel{ position:absolute; top:58px; right:var(--gut); z-index:95; width:220px; background:var(--card); border:1px solid var(--line);
   border-radius:var(--r-md); box-shadow:var(--shadow-lg); padding:6px; opacity:0; transform:translateY(-6px); pointer-events:none;
   transition:opacity .22s var(--ease),transform .22s var(--ease); }
