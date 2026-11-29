@@ -160,3 +160,7 @@ tests/                            회귀 테스트 (chat, deadlines)
 - [docs/PROJECT.md](docs/PROJECT.md): 프로젝트 목적과 기능 구조
 - [docs/CHANGELOG.md](docs/CHANGELOG.md): 변경 기록
 - [docs/TODO.md](docs/TODO.md): 남은 작업
+
+## 라이선스
+
+이 저장소는 포트폴리오 열람용으로 공개합니다. 별도의 오픈소스 라이선스를 부여하지 않으므로 모든 권리는 제작자에게 있습니다. 코드·디자인·문서를 복제·수정·재배포하거나 다른 곳에 쓰려면 먼저 제작자에게 문의해 주세요. 문의: [GitHub @neruel](https://github.com/neruel)
