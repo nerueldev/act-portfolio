@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { demoResponse } = require('../backend/services/demo');
-const { build } = require('../public/js/plan');
+const { build } = require('../public/js/lib/plan.js');
 
 for(const [job, exp, topic] of [
   ['백엔드 개발', '도서 예약 모듈 제작', /코드/],

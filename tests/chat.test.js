@@ -159,13 +159,16 @@ test('CAREER_API=true면 공공 API를 조회하고, 실패해도 상담은 이�
 
 test('페이스메이커 활동 권유(opt-in)가 화면에서 제거되고 멘토 카드는 남아 있다', () => {
   const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
-  const html = read('public/index.html'), js = read('public/js/app.js'), css = read('public/css/style.css');
-  for (const [name, text] of [['index.html', html], ['app.js', js], ['style.css', css]]) {
+  const all = (dir, ext) => fs.readdirSync(path.join(__dirname, '..', dir), { recursive: true })
+    .filter(file => file.endsWith(ext)).map(file => [`${dir}/${file}`, read(`${dir}/${file}`)]);
+  const html = read('public/index.html');
+  const scripts = all('public/js', '.js');
+  for (const [name, text] of [['index.html', html], ...scripts, ...all('public/css', '.css')]) {
     assert.ok(!/optin/i.test(text), `${name}에 optin이 남아 있음`);
   }
   assert.ok(!html.includes('페이스메이커로 활동'));
-  assert.ok(!js.includes('isPacemakerEligible'));
-  assert.ok(js.includes('var PACERS'), '멘토 카드 데이터는 유지');
+  assert.ok(scripts.every(([, text]) => !text.includes('isPacemakerEligible')));
+  assert.ok(read('public/js/lib/store.js').includes('export const PACERS'), '멘토 카드 데이터는 유지');
   assert.ok(html.includes('id="prow"'), '멘토 카드 영역은 유지');
 });
 

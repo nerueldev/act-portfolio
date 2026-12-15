@@ -2,11 +2,11 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { clean, isNone, parseJson, fmtChat, stripLinks } = require('../public/js/format.js');
+const { clean, isNone, parseJson, fmtChat, stripLinks } = require('../public/js/lib/format.js');
 const {
   createInitialState, userPayload, localAnalyze, localReport, ready, guard, pacerLabel,
   saveSession, loadSession, clearSession
-} = require('../public/js/store.js');
+} = require('../public/js/lib/store.js');
 
 const profile = {
   ...createInitialState(), agree: true, nick: ' 러너 ', grade: '3학년',
@@ -31,7 +31,7 @@ test('parseJson accepts fenced responses and requires the requested stage', () =
 
 test('fmtChat escapes text, formats bullets and omits source lines', () => {
   assert.equal(fmtChat('**<안내>**\n- A & B\n• 다음\n출처: 참고자료'),
-    '&lt;안내&gt;<ul class="bub-ul"><li>A &amp; B</li><li>다음</li></ul>');
+    '<p>&lt;안내&gt;</p><ul><li>A &amp; B</li><li>다음</li></ul>');
 });
 
 test('stripLinks keeps descriptive labels and collects one reference per host', () => {

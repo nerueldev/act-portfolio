@@ -40,7 +40,7 @@ test('Chrome: isolated demo profiles, growth, reload, chat and reset', async t =
       await page.locator(selector).click();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), selector);
     };
-    await click('.btn[data-go=consent]');
+    await click('#startBtn');
     await click('label:has(#agreeChk)');
     await click('#consentNext');
     if (sample !== null) await click('[data-sample="' + sample + '"]');
@@ -53,11 +53,11 @@ test('Chrome: isolated demo profiles, growth, reload, chat and reset', async t =
     }
     await click('#inputNext');
     if (sample === null) await page.fill('#taStrength','사용자 인터뷰를 진행했어요.');
-    await click('.btn[data-go=worry]');
+    await click('#strengthNext');
     if (sample === null) await page.fill('#taWorry','포트폴리오에 어떤 경험을 담을까요?');
-    await click('.btn[data-go=summary]');
-    await click('.btn[data-go=result]');
-    const notes = page.locator('.growth-card ul');
+    await click('#worryNext');
+    await click('#summaryNext');
+    const notes = page.locator('.growth-card ul.growth-log');
     await notes.waitFor({state:'attached'});
     assert.ok(!(await notes.textContent()).includes(marker));
     const tasks = page.locator('[data-task-toggle]');
@@ -84,7 +84,7 @@ test('Chrome: isolated demo profiles, growth, reload, chat and reset', async t =
       assert.ok((await notes.textContent()).includes(marker));
       assert.ok(await page.locator('[data-task-toggle]').first().isChecked());
     }
-    await click('.btn[data-go=ai-chat]');
+    await click('#toChat');
     await page.fill('#chatTa','무엇부터 준비할까요?');
     const response = page.waitForResponse(origin + '/api/chat');
     await click('#chatSend');
@@ -93,6 +93,10 @@ test('Chrome: isolated demo profiles, growth, reload, chat and reset', async t =
     assert.equal(log.some(item => item.title === marker), write);
     assert.equal(log.some(item => item.kind === 'task'), write);
     assert.ok((await reply.json()).text);
+    // 데모 응답은 실제 AI 답변으로 오인되지 않게 배지와 말풍선 표시를 함께 단다.
+    assert.equal((await reply.json()).mode, 'demo');
+    await page.locator('#chat .bub-demo').last().waitFor();
+    assert.equal(await page.getAttribute('body', 'data-mode'), 'demo');
     if (sample === 1) {
       await click('.flow-back[data-go=result]');
       for (const task of await tasks.all()) await task.check();
@@ -106,7 +110,7 @@ test('Chrome: isolated demo profiles, growth, reload, chat and reset', async t =
       await page.goto(origin + '/#input');
       page.once('dialog', d => d.accept());
       await click('[data-sample="2"]');
-      for (const next of ['strength','worry','summary','result']) await click('.btn[data-go=' + next + ']');
+      for (const next of ['#inputNext','#strengthNext','#worryNext','#summaryNext']) await click(next);
       await firstTask.waitFor({state:'attached'});
       assert.equal(await page.locator('[data-task-toggle]:checked').count(), 0);
       assert.ok(!(await notes.textContent()).includes(marker));
@@ -128,7 +132,7 @@ test('Chrome: isolated demo profiles, growth, reload, chat and reset', async t =
   await first.locator('[data-task-toggle]').first().uncheck();
   await first.click('[data-remove-note]');
   await first.reload();
-  await first.click('.btn[data-go=ai-chat]');
+  await first.click('#toChat');
   await first.fill('#chatTa', '다시 시작해요');
   const nextResponse = first.waitForResponse(origin + '/api/chat');
   await first.click('#chatSend');

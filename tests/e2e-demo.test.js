@@ -55,11 +55,25 @@ test('offline demo serves the page, assets and complete API journey', async t =>
     if (type === 'script') scripts.push(url.pathname);
     await (await request(url)).arrayBuffer();
   }
-  let previous = -1;
-  for (const name of ['api', 'format', 'store', 'growth', 'chat', 'pacemaker', 'app']) {
-    const index = scripts.indexOf(`/js/${name}.js`);
-    assert.ok(index > previous, `${name}.js missing or out of order`);
-    previous = index;
+  // 3.0은 ES 모듈 하나(main.js)로 진입하고, 정적 import를 따라 모든 모듈이 서빙되는지 확인합니다.
+  assert.deepEqual(scripts, ['/js/main.js']);
+  assert.match(html, /<script type="module" src="js\/main\.js">/);
+  const seen = new Set();
+  const queue = ['/js/main.js'];
+  while (queue.length) {
+    const path = queue.shift();
+    if (seen.has(path)) continue;
+    seen.add(path);
+    const res = await request(path);
+    assert.match(res.headers.get('content-type') || '', /javascript/, path);
+    const source = await res.text();
+    for (const [, spec] of source.matchAll(/\bfrom\s+['"](\.\.?\/[^'"]+)['"]/g)) {
+      queue.push(new URL(spec, origin + path).pathname);
+    }
+  }
+  for (const name of ['main', 'state', 'ui/dom', 'lib/api', 'lib/format', 'lib/store', 'lib/growth', 'lib/plan',
+    'features/analysis', 'features/intake', 'features/summary', 'features/result', 'features/chat', 'features/mentor', 'features/landing']) {
+    assert.ok(seen.has(`/js/${name}.js`), `${name}.js not reachable from main.js`);
   }
   await request('/.env', [403, 404]);
   const health = await (await request('/api/health')).json();

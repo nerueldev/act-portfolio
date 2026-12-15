@@ -1,7 +1,7 @@
 'use strict';
 const { test, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
-const growth = require('../public/js/growth.js');
+const growth = require('../public/js/lib/growth.js');
 const profile = { nick:'러너', job: '기획', major: '경영', grade: '3학년' };
 const key = growth.profileKeyOf(profile);
 const task = { title: '공고 비교', type: '인턴', reason: '필요 역량 확인' };

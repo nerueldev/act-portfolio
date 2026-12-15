@@ -1,55 +1,116 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <link rel="icon" href="/assets/logo.jpg">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
-<title>ACT · Ai Career Tutor</title>
-
-<!-- 글꼴 CSS가 첫 화면 표시를 막지 않도록 비동기로 불러옵니다. (불러오기 전에는 시스템 글꼴로 보입니다) -->
+<meta name="description" content="경험과 고민을 기록으로 정리하고, 희망 직무에 맞는 주간 실행 과제와 AI 상담을 제공하는 대학생 커리어 튜터" />
+<meta name="theme-color" content="#F7F6F2" />
+<title>ACT · AI Career Tutor</title>
+<link rel="icon" href="/assets/logo.jpg" />
+<!-- 글꼴은 표시를 막지 않도록 비동기로 불러옵니다. (불러오기 전·오프라인에서는 시스템 글꼴) -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" media="print" onload="this.media='all'" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-
-<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800..900&display=swap" media="print" onload="this.media='all'" />
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/shell.css" />
+<link rel="stylesheet" href="css/landing.css" />
+<link rel="stylesheet" href="css/intake.css" />
+<link rel="stylesheet" href="css/result.css" />
+<link rel="stylesheet" href="css/chat.css" />
+<link rel="stylesheet" href="css/mentor.css" />
+<script type="module" src="js/main.js"></script>
 </head>
-<body data-mood="base">
+<body data-view="start" data-mode="demo">
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <g id="runnerGlyph" fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="4.6" cy="-11.4" r="3.2" stroke="none"/>
-    <path d="M3.6 -8.2 -1.6 -2.2"/><path d="M1.8 -6.6 7.6 -4.2"/><path d="M0.6 -5.4 -6.4 -7.8"/>
-    <path d="M-1.6 -2.2 3.8 2.6 2.2 9.8"/><path d="M-1.6 -2.2 -7.4 1.8 -6.6 8.6"/>
-  </g>
-</defs></svg>
+<!-- 아이콘: <svg class="i"><use href="#i-이름"/></svg> 로 씁니다. 24px 격자, 선 아이콘 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.6c0 4.6-3.2 8.2-7.5 9.4-4.3-1.2-7.5-4.8-7.5-9.4V6z"/><path d="M8.8 12.2l2.3 2.3 4.2-4.3"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M9 14.5l2 2 4-4"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 4.5h11.5l-2.5 4 2.5 4H6"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4.5 5.5h15v10.2H10.6L5.6 19.6v-3.9H4.5z"/><path d="M8.6 10.6h6.8"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8.5h5M9 13h6M9 16.5h4"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 13h4l2.4-5.4 3.6 9 2.6-5.6H21"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#main">본문으로 건너뛰기</a>
 
 <header class="hd">
-  <div class="shell hd-in">
-    <a class="logo" href="#start" data-go="start" aria-label="ACT 홈으로 이동">
-      <span class="logo-box"><img class="logo-img" src="assets/logo.jpg" alt="ACT 러너 로고" /></span>
-      <span class="logo-txt">
-        <span class="logo-mark">ACT<span class="dot">.</span></span>
-        <span class="logo-sub">AI Career Tutor</span>
-      </span>
+  <div class="hd-in">
+    <a class="brand" href="#start" data-go="start" aria-label="ACT 홈">
+      <img class="brand-logo" src="assets/logo.jpg" alt="" width="34" height="34" />
+      <span class="brand-name">ACT<span class="dot">.</span></span>
+      <span class="brand-sub">AI Career Tutor</span>
     </a>
-    <!-- 메뉴 화면이 준비될 때까지 숨겨둡니다. 다시 쓰려면 아래 두 요소의 hidden을 지우세요. -->
-    <button class="hd-menu" id="menuBtn" hidden aria-expanded="false" aria-controls="menuPanel" aria-label="메뉴 열기"><i></i><i></i><i></i></button>
+
+    <!-- 진행 단계. 갈 수 없는 단계는 router의 guard가 가능한 단계로 돌려보냅니다. -->
+    <nav class="journey" aria-label="진행 단계">
+      <ol>
+        <li><a href="#input" data-go="input" data-phase="profile"><b>1</b>나를 기록하기</a></li>
+        <li><a href="#result" data-go="result" data-phase="record"><b>2</b>러닝 기록</a></li>
+        <li><a href="#ai-chat" data-go="ai-chat" data-phase="chat"><b>3</b>AI 상담</a></li>
+        <li><a href="#pacemaker" data-go="pacemaker" data-phase="mentor" id="journeyMentor"><b>4</b>멘토</a></li>
+      </ol>
+    </nav>
+
+    <div class="hd-actions">
+      <button class="mode-badge" id="modeBadge" type="button" aria-expanded="false" aria-controls="modePanel">
+        <span class="mode-dot" aria-hidden="true"></span><span id="modeLabel">데모 모드</span>
+      </button>
+      <button class="icon-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menuPanel" aria-label="메뉴">
+        <svg class="i"><use href="#i-menu"/></svg>
+      </button>
+    </div>
   </div>
-  <div class="menu-panel" id="menuPanel" role="menu" hidden>
-    <button role="menuitem" data-go="start">홈<span class="mi">HOME</span></button>
-    <button role="menuitem" data-menu="record">내 러닝 기록<span class="mi">SOON</span></button>
-    <button role="menuitem" data-menu="pacer">페이스메이커<span class="mi">SOON</span></button>
-    <button class="menu-item" type="button" id="resetSessionBtn">기록 초기화</button>
+
+  <div class="popover" id="modePanel" hidden>
+    <p class="popover-title" id="modeTitle">데모 모드로 실행 중입니다</p>
+    <p class="popover-body" id="modeBody">외부 AI·웹 검색·공공 API를 호출하지 않고, 입력 내용에 맞춘 예시 응답을 보여줍니다. 화면 흐름과 기록 기능은 실제와 같고, 답변 문장은 실제 AI 답변이 아닙니다.</p>
+  </div>
+  <div class="popover menu" id="menuPanel" role="menu" hidden>
+    <a role="menuitem" class="eval-link-menu" href="/evaluation.html"><svg class="i"><use href="#i-pulse"/></svg>오프라인 평가 기록</a>
+    <button role="menuitem" type="button" id="resetSessionBtn"><svg class="i"><use href="#i-trash"/></svg>기록 초기화</button>
   </div>
 </header>
-<main>
 
-<!-- LANDING -->
-<section class="view active" id="view-start" data-view="start">
-  <div class="shell hero">
-    <!-- 러너가 달려 지나간 자리에 ACT가 드러납니다. 누르면 다시 재생합니다. -->
+<main id="main" tabindex="-1">
+
+<!-- ═══ 시작 ═══ -->
+<section class="view" id="view-start" data-view="start" aria-labelledby="heroTitle">
+  <div class="hero wrap-wide">
+    <div class="hero-copy">
+      <p class="eyebrow">대학생을 위한 AI 커리어 튜터</p>
+      <h1 id="heroTitle">흩어진 경험을<br /><em>다음 한 걸음</em>으로.</h1>
+      <p class="lead">경험과 고민을 적으면 ACT가 기록으로 정리하고, 희망 직무에 맞는 주간 실행 과제를 제안합니다. 실행한 기록은 다음 AI 상담의 맥락이 됩니다.</p>
+      <div class="hero-cta">
+        <button class="btn btn-primary btn-lg" id="startBtn" type="button" data-go="consent">시작하기<svg class="i"><use href="#i-arrow-right"/></svg></button>
+        <a class="btn btn-quiet btn-lg eval-link" href="/evaluation.html">평가 기록 보기</a>
+      </div>
+      <ul class="hero-meta">
+        <li>약 4분</li><li>회원가입 없음</li><li>입력은 이 탭에만 저장</li>
+      </ul>
+    </div>
+
+    <!-- 러너가 지나간 자리에 ACT가 드러납니다. 누르면 다시 재생합니다. -->
     <div class="stage" id="heroStage" role="img" aria-label="러너가 달려가며 ACT 로고가 나타나는 애니메이션">
       <div class="stage-word" aria-hidden="true">ACT<span class="dot">.</span></div>
       <div class="stage-runner" aria-hidden="true">
@@ -65,435 +126,367 @@
           </g>
         </svg>
       </div>
-      <div class="stage-track" aria-hidden="true"><span>START</span></div>
-    </div>
-
-    <div class="hero-copy">
-      <span class="kicker"><i></i>Ready, Set, ACT!</span>
-      <h1>혼자 고민하는 커리어 준비,<br /><em>내 페이스에 맞춰 찾는 나만의 트랙</em></h1>
-      <p class="lead">내 경험과 역량을 살펴보고,<br />나에게 맞는 다음 걸음과 페이스메이커를 만나보세요.</p>
+      <div class="stage-track" aria-hidden="true"><span>START</span><span>FINISH</span></div>
     </div>
   </div>
 
-  <div class="shell sec">
-    <div class="sec-eyebrow">COURSE PREVIEW</div>
-    <h2>나의 경험을 방향으로,<br />방향을 다음 걸음으로</h2>
-    <div class="loop">
-      <article class="loop-card"><div class="loop-km">01</div><div class="loop-b"><span class="loop-tag">START</span><h3>나를 살펴보기</h3><p>전공·경험·역량을 바탕으로<br />지금 나의 위치를 확인합니다.</p></div></article>
-      <article class="loop-card"><div class="loop-km">02</div><div class="loop-b"><span class="loop-tag">PACE CHECK</span><h3>AI와 방향 탐색</h3><p>ACT만의 커리어 전문 AI가<br />나의 이야기를 정리하고<br />목표 직무에 필요한 다음 행동을 찾아갑니다.</p></div></article>
-      <article class="loop-card"><div class="loop-km">03</div><div class="loop-b"><span class="loop-tag">PACEMAKER</span><h3>멘토 매칭</h3><p>직무 이해도를 갖춘 페이스메이커와<br />대화를 나눠볼 수 있어요.</p></div></article>
-      <article class="loop-card"><div class="loop-km">04</div><div class="loop-b"><span class="loop-tag">ACT</span><h3>실행하기</h3><p>멘토와의 대화를<br />실제 변화와 성장으로 이어갑니다.</p></div></article>
+  <section class="band wrap-wide" aria-labelledby="howTitle">
+    <div class="band-head">
+      <p class="eyebrow">진행 방식</p>
+      <h2 id="howTitle">기록에서 실행까지, 네 구간</h2>
     </div>
-  </div>
+    <ol class="how">
+      <li><span class="how-n">01</span><h3>나를 기록하기</h3><p>전공·경험·고민을 편하게 적으면 AI가 요약합니다. 사실과 다른 부분은 그 자리에서 고칩니다.</p></li>
+      <li><span class="how-n">02</span><h3>러닝 기록 받기</h3><p>경험과 강점을 분석하고, 희망 직무에 맞는 활동을 한 주에 한 단계씩 실행 과제로 정리합니다.</p></li>
+      <li><span class="how-n">03</span><h3>AI 튜터와 상담</h3><p>실행 계획·공고·교육과정을 묻습니다. 최신 정보가 필요한 질문은 출처와 함께 답합니다.</p></li>
+      <li><span class="how-n">04</span><h3>실행하고 이어가기</h3><p>완료한 과제와 메모가 다음 상담의 맥락이 됩니다. 필요하면 멘토 연결 화면으로 이어집니다.</p></li>
+    </ol>
+  </section>
 
-  <div class="shell cta-wrap">
-    <div class="flag-mark" aria-hidden="true"></div>
-    <h2 class="cta-h">나만의 코스를 달릴 준비가 되었다면,<br />이제 첫 걸음을 시작해보세요.</h2>
-        <button class="btn" data-go="consent"><span>ACT 시작하기</span><span class="arw">→</span></button>
-    <p class="cta-note">약 4분 소요 · 언제든 잠시 멈춰도 괜찮아요</p>
-  </div>
+  <section class="band wrap-wide" aria-labelledby="trustTitle">
+    <div class="band-head">
+      <p class="eyebrow">신뢰를 다루는 방식</p>
+      <h2 id="trustTitle">그럴듯한 답보다, 확인할 수 있는 답</h2>
+    </div>
+    <div class="trust">
+      <article>
+        <svg class="i trust-i"><use href="#i-calendar"/></svg>
+        <h3>마감 지난 공고는 서버가 한 번 더 거릅니다</h3>
+        <p>답변의 모집 기간을 오늘 날짜(한국 시간)와 다시 비교해, 지난 대외활동·인턴은 지우고 자격증·교육과정은 다음 회차 확인으로 바꿉니다.</p>
+      </article>
+      <article>
+        <svg class="i trust-i"><use href="#i-link"/></svg>
+        <h3>출처 없는 검색 답변은 내보내지 않습니다</h3>
+        <p>공고·활동처럼 최신 정보가 필요한 질문에만 웹 검색을 쓰고, 실제 인용이 남지 않으면 공식 공고를 확인하도록 안내합니다.</p>
+      </article>
+      <article>
+        <svg class="i trust-i"><use href="#i-shield"/></svg>
+        <h3>기록은 이 브라우저 탭에만 남습니다</h3>
+        <p>입력과 실행 기록은 서버에 저장하지 않습니다. 탭을 닫으면 사라지고, 상담에는 최근 기록 일부만 함께 보냅니다.</p>
+      </article>
+    </div>
+  </section>
 
-  <div class="shell ft"><div class="ft-row">
-    <span class="logo-txt"><span class="logo-mark" style="font-size:17px">ACT<span class="dot">.</span></span><span class="logo-sub" style="font-size:8.5px">AI Career Tutor</span></span>
-    <a class="eval-link" href="/evaluation.html">데모 평가 결과 ↗</a>
-  </div></div>
+  <section class="closing wrap-wide">
+    <h2>나만의 코스를 그릴 준비가 됐다면.</h2>
+    <button class="btn btn-primary btn-lg" type="button" data-go="consent">출발선에 서기<svg class="i"><use href="#i-arrow-right"/></svg></button>
+  </section>
+
+  <footer class="ft wrap-wide">
+    <span class="brand-name small">ACT<span class="dot">.</span></span>
+    <span>포트폴리오 데모 · 입력 내용은 서버에 저장되지 않습니다</span>
+    <a href="/evaluation.html">오프라인 평가 기록</a>
+  </footer>
 </section>
 
-<!-- 01 동의 -->
-<section class="view" id="view-consent" data-view="consent">
-  <div class="shell flow">
-    <div class="pace-bar">
-      <div class="pace-top">
-        <span class="pace-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2.8 20 6v5.6c0 4.7-3.3 8.3-8 9.6-4.7-1.3-8-4.9-8-9.6V6z"/><path d="M8.8 12.2 11.2 14.6 15.6 10"/></svg></span>
-        <span class="pace-step">STEP 01 / 05</span><span class="pace-name">출발선 서기</span>
-      </div>
-      <div class="pace-track"><div class="pace-run" style="width:20%"></div></div>
+<!-- ═══ 1/5 동의 ═══ -->
+<section class="view" id="view-consent" data-view="consent" aria-labelledby="consentTitle">
+  <div class="flow wrap">
+    <div class="step-head">
+      <p class="step-count"><span>1 / 5</span>시작 전 확인</p>
+      <div class="step-bar" aria-hidden="true"><i style="--w:20%"></i></div>
+      <h1 id="consentTitle">출발 전에, 딱 하나만 확인할게요.</h1>
+      <p class="step-lead">코스를 그리려면 최소한의 정보가 필요해요. 무엇을 어디에 쓰는지 먼저 알려드릴게요.</p>
     </div>
-    <div class="flow-body">
-      <div class="step-head">
-        <span class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2.8 20 6v5.6c0 4.7-3.3 8.3-8 9.6-4.7-1.3-8-4.9-8-9.6V6z"/><path d="M8.8 12.2 11.2 14.6 15.6 10"/></svg></span>
-        <div><h2>출발 전에,<br />딱 하나만 확인할게요.</h2>
-          <p>코스를 정확히 그리려면 최소한의 정보가 필요해요. 무엇을 어디에 쓰는지 먼저 알려드릴게요.</p></div>
-      </div>
-      <div class="card" style="margin-top:24px">
-        <ul class="consent-list">
-          <li><span class="cl-k">수집 항목</span><span class="cl-v"><strong>호칭, 학년, 전공, 희망 직무, 어학·자격 사항, 경험과 강점, 고민</strong><br />— 모두 직접 적어주신 내용에 한합니다.</span></li>
-          <li><span class="cl-k">이용 목적</span><span class="cl-v">커리어 역량 진단, AI 상담, 멘토(페이스메이커) 상담 매칭</span></li>
-          <li><span class="cl-k">보유 기간</span><span class="cl-v">이 탭의 세션에 입력·실행·상담 기록을 저장합니다.</span></li>
-        </ul>
-        <details class="detail"><summary>동의서 전문 보기</summary>
-          <div class="detail-body">
-            ACT는 「개인정보 보호법」 제15조 및 제22조에 따라 아래와 같이 개인정보 수집·이용에 대한 동의를 받습니다.<br /><br />
-            1. 수집·이용 목적 : AI 기반 커리어 역량 진단 결과 산출, 진단 결과에 기반한 AI 상담 및 멘토(페이스메이커) 상담 매칭·예약 지원.<br />
-            2. 수집 항목 : 이용자가 직접 입력한 호칭, 학년, 전공, 희망 직무, 어학·자격 사항, 경험과 강점, 고민, 완료 과제 및 실행 메모.<br />
-            3. 보유·이용 기간 : 브라우저 탭의 세션에 저장합니다. 실명이나 연락처를 입력하지 마세요.<br />
-            4. 동의 거부 권리 : 이용자는 동의를 거부할 수 있으며, 이 경우 진단 서비스 이용이 제한됩니다.<br />
-            5. 제3자 제공 : 멘토에게 정보를 보내지 않습니다. 데모는 서버에서 예시 답변을 생성하며 실시간 모드에서만 외부 AI에 입력과 상담 내용을 전송합니다.
-          </div>
-        </details>
-        <label class="agree" id="agreeBox">
-          <input type="checkbox" id="agreeChk" />
-          <span class="box"><svg viewBox="0 0 14 14" fill="none"><path d="M2 7.4 5.4 11 12 3.4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <span class="lb">개인정보 수집 및 이용에 동의합니다<small>필수 · 동의해야 다음 걸음으로 갈 수 있어요</small></span>
-        </label>
-      </div>
+    <div class="panel">
+      <dl class="facts">
+        <div><dt>수집 항목</dt><dd>닉네임, 학년, 전공, 희망 직무, 어학·자격, 경험과 강점, 고민 <span class="muted">— 직접 적은 내용만</span></dd></div>
+        <div><dt>이용 목적</dt><dd>기록 요약, 러닝 기록 보고서, AI 상담</dd></div>
+        <div><dt>저장 위치</dt><dd>이 브라우저 탭(sessionStorage). 탭을 닫으면 삭제됩니다.</dd></div>
+      </dl>
+      <details class="disclosure">
+        <summary>동의서 전문 보기</summary>
+        <div class="disclosure-body">
+          <p>ACT는 「개인정보 보호법」 제15조 및 제22조에 따라 아래와 같이 개인정보 수집·이용에 대한 동의를 받습니다.</p>
+          <ol>
+            <li>수집·이용 목적: AI 기반 기록 요약과 러닝 기록 보고서 작성, 결과에 기반한 AI 상담.</li>
+            <li>수집 항목: 이용자가 직접 입력한 닉네임, 학년, 전공, 희망 직무, 어학·자격 사항, 경험과 강점, 고민, 완료 과제 및 실행 메모.</li>
+            <li>보유·이용 기간: 브라우저 탭의 세션에만 저장하며 탭을 닫으면 삭제됩니다. 실명이나 연락처를 입력하지 마세요.</li>
+            <li>동의 거부 권리: 동의를 거부할 수 있으며, 이 경우 서비스 이용이 제한됩니다.</li>
+            <li>제3자 제공: 멘토에게 정보를 보내지 않습니다. 데모 모드는 서버에서 예시 응답을 만들고, 실시간 모드에서만 외부 AI에 입력과 상담 내용을 전송합니다.</li>
+          </ol>
+        </div>
+      </details>
+      <label class="agree" id="agreeBox">
+        <input type="checkbox" id="agreeChk" />
+        <span class="agree-box" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>
+        <span class="agree-text">개인정보 수집 및 이용에 동의합니다<small>필수 · 동의해야 다음 단계로 갈 수 있어요</small></span>
+      </label>
     </div>
     <div class="flow-nav">
-      <button class="btn" id="consentNext" data-go="input" disabled><span>동의하고 다음 걸음</span><span class="arw">→</span></button>
-      <button class="flow-back" data-go="start">← 이전 걸음으로 돌아가기</button>
+      <button class="btn btn-quiet flow-back" type="button" data-go="start"><svg class="i"><use href="#i-arrow-left"/></svg>처음으로</button>
+      <button class="btn btn-primary" id="consentNext" type="button" data-go="input" disabled>동의하고 시작<svg class="i"><use href="#i-arrow-right"/></svg></button>
     </div>
   </div>
 </section>
 
-<!-- 02 워밍업 -->
-<section class="view" id="view-input" data-view="input">
-  <div class="shell flow">
-    <div class="pace-bar">
-      <div class="pace-top">
-        <span class="pace-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M5 21V4.2c3.6-1.8 6.4 1.4 10 .2v9c-3.6 1.2-6.4-2-10-.2"/></svg></span>
-        <span class="pace-step">STEP 02 / 05</span><span class="pace-name">현위치</span>
-      </div>
-      <div class="pace-track"><div class="pace-run" style="width:40%"></div></div>
+<!-- ═══ 2/5 기본 정보 ═══ -->
+<section class="view" id="view-input" data-view="input" aria-labelledby="inputTitle">
+  <div class="flow wrap">
+    <div class="step-head">
+      <p class="step-count"><span>2 / 5</span>기본 정보</p>
+      <div class="step-bar" aria-hidden="true"><i style="--w:40%"></i></div>
+      <h1 id="inputTitle">어디를 향하고 있나요?</h1>
+      <p class="step-lead">정해진 형식은 없어요. 떠오르는 대로 적어주시면 나머지는 ACT가 정리할게요.</p>
     </div>
-    <div class="flow-body">
-      <div class="step-head">
-        <span class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M5 21V4.2c3.6-1.8 6.4 1.4 10 .2v9c-3.6 1.2-6.4-2-10-.2"/></svg></span>
-        <div><h2>어디를 향하고 있나요?</h2>
-          <p>정해진 형식은 없어요. 떠오르는 대로 말하듯 적어주시면, 나머지는 제가 정리할게요.</p></div>
+    <div class="panel">
+      <div class="samples" role="group" aria-label="예시 프로필로 채우기">
+        <span class="samples-label">예시로 채워보기</span>
+        <button type="button" class="chip" data-sample="0">개발</button>
+        <button type="button" class="chip" data-sample="1">마케팅</button>
+        <button type="button" class="chip" data-sample="2">진로 탐색</button>
       </div>
-      <div class="card" style="margin-top:24px">
-        <div class="chips" role="group" aria-label="예시 프로필">
-          <span>예시로 채우기</span>
-          <button type="button" class="chip" data-sample="0">개발</button>
-          <button type="button" class="chip" data-sample="1">마케팅</button>
-          <button type="button" class="chip" data-sample="2">진로 탐색</button>
-        </div>
-        <p class="req-note"><span class="req">*</span> 표시는 필수 항목입니다</p>
-        <div class="field first">
-          <label class="flabel" for="fNick">닉네임<span class="req">*</span></label>
-          <input class="inp" id="fNick" type="text" maxlength="20" enterkeyhint="next" autocomplete="nickname" placeholder="실명 대신 별명을 입력하세요" />
-        </div>
-        <div class="field">
-          <div class="flabel">학년<span class="req">*</span></div>
-          <div class="gradegrid" id="gradeGrid" role="group" aria-label="학년 선택">
-            <button type="button" class="gchip">1학년</button><button type="button" class="gchip">2학년</button>
-            <button type="button" class="gchip">3학년</button><button type="button" class="gchip">4학년</button>
-            <button type="button" class="gchip">취업준비생</button>
-          </div>
-        </div>
-        <div class="field">
-          <label class="flabel" for="fMajor">전공<span class="req">*</span></label>
-          <input class="inp" id="fMajor" type="text" maxlength="40" enterkeyhint="next" placeholder="예) 창의인재개발학과" />
-        </div>
-        <div class="field">
-          <label class="flabel" for="fJob">희망 직무<span class="req">*</span></label>
-          <textarea class="ta" id="fJob" rows="3" maxlength="200" placeholder="예) '마케터', '공무원'처럼 적어도 좋고, 아직 명확하지 않다면 '사람을 돕는 일'처럼 적어도 좋아요."></textarea>
-        </div>
-        <div class="field">
-          <label class="flabel" for="fCert">어학 · 자격증<span class="req">*</span></label>
-          <textarea class="ta" id="fCert" rows="3" maxlength="300" placeholder="예) 토익 800점, 컴퓨터활용능력 1급. 아직 없다면 '없음'이라고 적어주세요."></textarea>
+      <div class="field">
+        <label class="label" for="fNick">닉네임 <span class="req" aria-hidden="true">*</span></label>
+        <input class="input" id="fNick" type="text" maxlength="20" enterkeyhint="next" autocomplete="nickname" placeholder="실명 대신 별명을 적어주세요" required />
+      </div>
+      <div class="field">
+        <span class="label" id="gradeLabel">학년 <span class="req" aria-hidden="true">*</span></span>
+        <div class="segmented" id="gradeGrid" role="group" aria-labelledby="gradeLabel">
+          <button type="button" class="gchip" aria-pressed="false">1학년</button>
+          <button type="button" class="gchip" aria-pressed="false">2학년</button>
+          <button type="button" class="gchip" aria-pressed="false">3학년</button>
+          <button type="button" class="gchip" aria-pressed="false">4학년</button>
+          <button type="button" class="gchip" aria-pressed="false">취업준비생</button>
         </div>
       </div>
+      <div class="field">
+        <label class="label" for="fMajor">전공 <span class="req" aria-hidden="true">*</span></label>
+        <input class="input" id="fMajor" type="text" maxlength="40" enterkeyhint="next" placeholder="예) 창의인재개발학과" required />
+      </div>
+      <div class="field">
+        <label class="label" for="fJob">희망 직무 <span class="req" aria-hidden="true">*</span></label>
+        <textarea class="input textarea" id="fJob" rows="2" maxlength="200" required placeholder="'마케터', '공무원'처럼 적어도 좋고, 아직 흐릿하다면 '사람을 돕는 일'처럼 적어도 좋아요."></textarea>
+      </div>
+      <div class="field">
+        <label class="label" for="fCert">어학 · 자격증 <span class="req" aria-hidden="true">*</span></label>
+        <textarea class="input textarea" id="fCert" rows="2" maxlength="300" required placeholder="예) 토익 800점, 컴퓨터활용능력 1급. 아직 없다면 '없음'이라고 적어주세요."></textarea>
+      </div>
+      <p class="hint"><span class="req" aria-hidden="true">*</span> 표시는 필수 항목입니다.</p>
     </div>
     <div class="flow-nav">
-      <button class="btn" id="inputNext" data-go="strength"><span>다음 걸음 시작하기</span><span class="arw">→</span></button>
+      <button class="btn btn-quiet flow-back" type="button" data-go="consent"><svg class="i"><use href="#i-arrow-left"/></svg>이전</button>
+      <button class="btn btn-primary" id="inputNext" type="button" data-go="strength">다음<svg class="i"><use href="#i-arrow-right"/></svg></button>
     </div>
   </div>
 </section>
 
-<!-- 03 잘 뛰는 구간 -->
-<section class="view" id="view-strength" data-view="strength">
-  <div class="shell flow">
-    <div class="pace-bar">
-      <div class="pace-top">
-        <span class="pace-ico warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 18 9 9.4l4.2 4.6L21 4.6"/><path d="M15.4 4.6H21V10"/></svg></span>
-        <span class="pace-step">STEP 03 / 05</span><span class="pace-name warm">달려온 기록</span>
-      </div>
-      <div class="pace-track"><div class="pace-run" style="width:60%"></div></div>
+<!-- ═══ 3/5 경험 ═══ -->
+<section class="view" id="view-strength" data-view="strength" aria-labelledby="strengthTitle">
+  <div class="flow wrap">
+    <div class="step-head">
+      <p class="step-count"><span>3 / 5</span>달려온 기록</p>
+      <div class="step-bar" aria-hidden="true"><i style="--w:60%"></i></div>
+      <h1 id="strengthTitle">지금까지 어떤 경험을 쌓아왔나요?</h1>
+      <p class="step-lead">수업 과제, 프로젝트, 동아리, 봉사, 아르바이트 — 어떤 경험이든 좋아요. 직접 해본 일과 그때 발휘한 강점을 적어주세요.</p>
     </div>
-    <div class="flow-body">
-      <div class="step-head">
-        <span class="step-ico warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 18 9 9.4l4.2 4.6L21 4.6"/><path d="M15.4 4.6H21V10"/></svg></span>
-        <div><h2>지금까지 어떤 경험을 쌓아왔나요?</h2>
-          <p>대외활동, 전공 수업 과제, 프로젝트, 봉사, 아르바이트 — 어떤 경험이든 좋아요. 직접 부딪혀본 일과 거기서 발휘한 나의 강점을 편하게 적어주세요.</p></div>
+    <div class="panel">
+      <div class="composer-field">
+        <textarea class="input textarea tall" id="taStrength" maxlength="2500" aria-label="경험과 강점" placeholder="예) 기업 교육기획 공모전에서 팀장으로 요구 분석을 맡았어요. 사회조사분석 수업에서 SPSS로 설문 데이터를 분석했고, 카페 아르바이트에서는 손님 응대를 했어요."></textarea>
+        <div class="field-foot"><span>선택 항목 · 비워 두면 기본 정보만으로 정리해요</span><span class="count"><b id="cStrength">0</b> / 2,500</span></div>
       </div>
-      <div class="canvas">
-        <textarea class="canvas-ta" id="taStrength" maxlength="2500" aria-label="경험과 강점" placeholder="예) '기업 교육기획 공모전에서 팀장으로서 요구 분석을 맡았던 일'이나 '사회조사분석 수업에서 SPSS로 설문 데이터를 분석했던 과제', 혹은 '카페 아르바이트에서 손님 응대'처럼 어떤 경험이든 좋아요."></textarea>
-        <div class="canvas-foot"><span class="count"><b id="cStrength">0</b> / 2500자</span><span class="count">AUTO SAVED</span></div>
-      </div>
-      <p class="chips-lb">떠오르지 않는다면, 눌러서 시작해보세요</p>
+      <p class="samples-label">떠오르지 않는다면 눌러서 시작해보세요</p>
       <div class="chips" data-target="taStrength">
-        <button class="chip">전공 수업 팀 과제</button><button class="chip">동아리 · 학회 활동</button>
-        <button class="chip">공모전 · 대외활동</button><button class="chip">아르바이트 경험</button><button class="chip">봉사활동</button>
+        <button type="button" class="chip">전공 수업 팀 과제</button><button type="button" class="chip">동아리 · 학회 활동</button>
+        <button type="button" class="chip">공모전 · 대외활동</button><button type="button" class="chip">아르바이트 경험</button><button type="button" class="chip">봉사활동</button>
       </div>
     </div>
     <div class="flow-nav">
-      <button class="btn" data-go="worry"><span>다음 걸음 시작하기</span><span class="arw">→</span></button>
-      <button class="flow-back" data-go="input">← 이전 걸음으로 돌아가기</button>
+      <button class="btn btn-quiet flow-back" type="button" data-go="input"><svg class="i"><use href="#i-arrow-left"/></svg>이전</button>
+      <button class="btn btn-primary" id="strengthNext" type="button" data-go="worry">다음<svg class="i"><use href="#i-arrow-right"/></svg></button>
     </div>
   </div>
 </section>
 
-<!-- 04 페이스 -->
-<section class="view" id="view-worry" data-view="worry">
-  <div class="shell flow">
-    <div class="pace-bar">
-      <div class="pace-top">
-        <span class="pace-ico cool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2.6 13.4h4L9 8.2l3.4 8.6 2.6-5.4h6.4"/></svg></span>
-        <span class="pace-step">STEP 04 / 05</span><span class="pace-name cool">나의 페이스</span>
-      </div>
-      <div class="pace-track"><div class="pace-run" style="width:80%"></div></div>
+<!-- ═══ 4/5 고민 ═══ -->
+<section class="view" id="view-worry" data-view="worry" aria-labelledby="worryTitle">
+  <div class="flow wrap">
+    <div class="step-head">
+      <p class="step-count"><span>4 / 5</span>나의 페이스</p>
+      <div class="step-bar" aria-hidden="true"><i style="--w:80%"></i></div>
+      <h1 id="worryTitle">어떤 구간에서 숨이 차나요?</h1>
+      <p class="step-lead">진로를 준비하면서 막막했던 점, 궁금한 점을 편하게 이야기해주세요.</p>
     </div>
-    <div class="flow-body">
-      <div class="step-head">
-        <span class="step-ico cool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2.6 13.4h4L9 8.2l3.4 8.6 2.6-5.4h6.4"/></svg></span>
-        <div><h2>어떤 구간에서 숨이 차나요?</h2>
-          <p>진로를 준비하면서 궁금하거나 막막했던 점을 편하게 이야기해주세요.</p></div>
+    <div class="panel">
+      <div class="composer-field">
+        <textarea class="input textarea tall" id="taWorry" maxlength="2500" aria-label="지금의 고민" placeholder="예) 하고 싶은 일은 있는데 지금 뭘 준비해야 하는지 모르겠어요. 남들은 방향을 정한 것 같은데 저만 제자리인 것 같아요."></textarea>
+        <div class="field-foot"><span>선택 항목</span><span class="count"><b id="cWorry">0</b> / 2,500</span></div>
       </div>
-      <div class="canvas cool">
-        <textarea class="canvas-ta" id="taWorry" maxlength="2500" aria-label="지금의 고민" placeholder="예) 하고 싶은 일은 있는데 지금 뭘 준비해야 하는지 모르겠어요. 남들은 방향을 정한 것 같은데 저만 제자리인 것 같아요."></textarea>
-        <div class="canvas-foot"><span class="count"><b id="cWorry">0</b> / 2500자</span><span class="count">AUTO SAVED</span></div>
-      </div>
-      <p class="chips-lb">이런 이야기도 많이 적어주세요</p>
+      <p class="samples-label">이런 이야기도 많이 적어주세요</p>
       <div class="chips" data-target="taWorry">
-        <button class="chip">뭘 준비해야 할지 모르겠어요</button><button class="chip">이 길이 맞는지 확신이 없어요</button>
-        <button class="chip">시작이 늦은 것 같아요</button><button class="chip">경험을 어떻게 풀어야 할지 몰라요</button>
+        <button type="button" class="chip">뭘 준비해야 할지 모르겠어요</button><button type="button" class="chip">이 길이 맞는지 확신이 없어요</button>
+        <button type="button" class="chip">시작이 늦은 것 같아요</button><button type="button" class="chip">경험을 어떻게 풀어야 할지 몰라요</button>
       </div>
     </div>
     <div class="flow-nav">
-      <button class="btn" data-go="summary"><span>기록 정리하러 가기</span><span class="arw">→</span></button>
-      <button class="flow-back" data-go="strength">← 이전 걸음으로 돌아가기</button>
+      <button class="btn btn-quiet flow-back" type="button" data-go="strength"><svg class="i"><use href="#i-arrow-left"/></svg>이전</button>
+      <button class="btn btn-primary" id="worryNext" type="button" data-go="summary">기록 정리하기<svg class="i"><use href="#i-arrow-right"/></svg></button>
     </div>
   </div>
 </section>
 
-<!-- 05 요약 -->
-<section class="view" id="view-summary" data-view="summary">
-  <div class="shell flow">
-    <div class="pace-bar">
-      <div class="pace-top">
-        <span class="pace-ico gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M5 4.6h9.4L19 9.2V20H5z"/><path d="M8.4 12.6h7.2"/><path d="M8.4 16.2h4.6"/></svg></span>
-        <span class="pace-step">STEP 05 / 05</span><span class="pace-name gold">기록 맞춰보기</span>
-      </div>
-      <div class="pace-track"><div class="pace-run" style="width:100%"></div></div>
+<!-- ═══ 5/5 요약 확인 ═══ -->
+<section class="view" id="view-summary" data-view="summary" aria-labelledby="sumTitle">
+  <div class="flow wrap">
+    <div class="step-head">
+      <p class="step-count"><span>5 / 5</span>기록 확인 <span class="tag tag-demo demo-only">데모 예시 분석</span></p>
+      <div class="step-bar" aria-hidden="true"><i style="--w:100%"></i></div>
+      <h1 id="sumTitle">이렇게 정리해봤어요.</h1>
+      <p class="step-lead">AI가 적어주신 내용을 요약했어요. 사실과 다른 부분은 눌러서 바로 고칠 수 있고, 고친 내용으로 러닝 기록이 다시 만들어집니다.</p>
     </div>
-    <div class="flow-body">
-      <div class="sum-wrap" id="sumWrap">
-        <div class="step-head">
-          <span class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 4.6h9.4L19 9.2V20H5z"/><path d="M8.4 12.6h7.2"/><path d="M8.4 16.2h4.6"/></svg></span>
-          <div><span class="sum-date" id="sumDate">RECORD</span>
-            <h2 id="sumTitle" style="margin-top:8px">러닝 기록을<br />이렇게 정리해봤어요.</h2></div>
+    <div class="loading" id="sumLoading" role="status">
+      <span class="spinner" aria-hidden="true"></span><span>기록을 정리하고 있어요…</span>
+    </div>
+    <div class="notice notice-warn" id="fallbackNote" hidden>
+      <svg class="i"><use href="#i-info"/></svg>
+      <div><b>AI 요약을 받지 못했어요.</b> 지금은 적어주신 문장을 그대로 나눠 정리한 결과예요.</div>
+      <button class="btn btn-sm btn-quiet" id="reAnalyze" type="button"><svg class="i"><use href="#i-refresh"/></svg>다시 요청</button>
+    </div>
+    <div class="panel sum-panel" id="sumPanel">
+      <dl class="sum-sheet" id="sumBody"></dl>
+      <p class="sum-foot"><svg class="i"><use href="#i-pencil"/></svg>밑줄 친 항목을 누르면 그 자리에서 고칠 수 있어요. Enter 저장 · Esc 취소</p>
+    </div>
+    <div class="flow-nav">
+      <button class="btn btn-quiet flow-back" type="button" data-go="worry"><svg class="i"><use href="#i-arrow-left"/></svg>이전</button>
+      <button class="btn btn-primary" id="summaryNext" type="button" data-go="result">맞아요, 기록 만들기<svg class="i"><use href="#i-arrow-right"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 러닝 기록 ═══ -->
+<section class="view" id="view-result" data-view="result" aria-labelledby="recTitle">
+  <div class="result wrap-wide">
+    <header class="result-head">
+      <p class="eyebrow"><span id="recDate">러닝 기록</span> <span class="tag tag-demo demo-only">데모 예시 분석</span></p>
+      <h1 id="recTitle">러닝 기록이 완성됐어요.</h1>
+      <p class="lead" id="recLead">적어주신 경험과 강점을 바탕으로 지금까지의 기록과 다음 구간에 해볼 활동을 정리했어요.</p>
+      <ol class="course" id="course" aria-label="러닝 코스"></ol>
+    </header>
+
+    <div class="loading" id="recLoading" role="status">
+      <span class="spinner" aria-hidden="true"></span><span>정리한 기록을 바탕으로 러닝 기록을 만들고 있어요…</span>
+    </div>
+
+    <div class="result-grid" id="resultGrid">
+      <div class="result-main" id="rBody"></div>
+      <aside class="result-side" aria-label="요약과 다음 단계">
+        <div class="side-card" id="profileCard"></div>
+        <div class="side-card side-cta">
+          <h2>다음 단계</h2>
+          <p>이 기록을 바탕으로 AI 튜터와 주간 계획을 구체화하거나, 공고·교육과정을 물어보세요.</p>
+          <button class="btn btn-primary btn-block" id="toChat" type="button" data-go="ai-chat">AI 튜터와 계획 짜기<svg class="i"><use href="#i-arrow-right"/></svg></button>
+          <button class="btn btn-quiet btn-block flow-back" type="button" data-go="summary"><svg class="i"><use href="#i-pencil"/></svg>요약 고치기</button>
         </div>
-        <p class="sum-guide">AI가 요약하고 핵심 포인트를 하이라이트 했어요. <mark class="guide-hl"><b>수정하고 싶은 부분만 눌러서 고칠 수 있어요.</b></mark> 이렇게 정리해본 내용은 페이스메이커에게 미리 전달되어 딱 하고 싶은 이야기부터 나눌 수 있어요.</p>
-        <div class="loading" id="sumLoading"><div class="spin"></div><p>기록을 정리하고 있어요…</p></div>
-        <div class="fallback-note" id="fallbackNote"><b>AI 분석을 받지 못했어요</b> — 지금은 적어주신 내용만 정리한 결과예요. <button class="re-analyze" id="reAnalyze" type="button">AI 분석 다시 받기</button></div>
-        <div id="sumBody"></div>
-        <div class="sum-tip"><span aria-hidden="true">✎</span><span>하이라이트된 부분을 누르면 그 자리에서 바로 고칠 수 있어요. <b>고친 내용이 그대로 코스에 반영</b>됩니다.</span></div>
-        <div class="pop" id="pop" role="dialog" aria-label="내용 수정">
-          <div class="pop-k" id="popKey">EDIT</div>
-          <textarea id="popTa" aria-label="고칠 내용" maxlength="300"></textarea>
-          <div class="pop-row"><button class="pop-cancel" id="popCancel">취소</button><button class="pop-save" id="popSave">저장</button></div>
+        <p class="source-note" id="srcBox"><svg class="i"><use href="#i-info"/></svg><span id="srcNote"></span></p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ AI 상담 ═══ -->
+<section class="view" id="view-ai-chat" data-view="ai-chat" aria-labelledby="chatTitle">
+  <div class="chat-layout wrap-wide">
+    <div class="chat-main">
+      <div class="chat-head">
+        <div>
+          <h1 id="chatTitle">AI 튜터 상담</h1>
+          <p class="muted" id="chatSub">러닝 기록과 최근 실행 기록을 바탕으로 답해요.</p>
         </div>
+        <button class="btn btn-sm btn-quiet flow-back chat-back" type="button" data-go="result"><svg class="i"><use href="#i-arrow-left"/></svg>러닝 기록</button>
       </div>
-    </div>
-    <div class="flow-nav">
-      <button class="btn" data-go="result"><span>맞아요, 코스 그려주세요</span><span class="arw">→</span></button>
-      <button class="flow-back" data-go="worry">← 이전 걸음으로 돌아가기</button>
-    </div>
-  </div>
-</section>
-
-<!-- 결과 -->
-<section class="view" id="view-result" data-view="result">
-  <div class="shell flow">
-    <div class="pace-bar">
-      <div class="pace-top">
-        <span class="pace-ico gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M6 3.4v17.2"/><path d="M6 4.4h12l-2.6 4 2.6 4H6"/></svg></span>
-        <span class="pace-step">RECORD</span><span class="pace-name gold">러닝 기록</span>
+      <!-- 대화 목록만 안쪽에서 스크롤합니다. 추천 질문은 마지막 답변 바로 아래로 옮겨 붙습니다. -->
+      <div class="chat" id="chat" aria-label="상담 대화">
+        <div class="suggest" id="chatSuggest" hidden></div>
       </div>
-      <div class="pace-track"><div class="pace-run" style="width:100%"></div></div>
-    </div>
-    <div class="flow-body">
-      <div class="rhead">
-        <div class="rk">ACT RUNNING RECORD</div>
-        <h2 id="recTitle">러닝 기록이 완성됐어요.</h2>
-        <p id="recLead">적어주신 경험과 강점, 해온 활동을 바탕으로 현재까지의 기록과 참고할 만한 활동을 정리했어요.</p>
-        <div class="rmeta" id="recMeta"></div>
-      </div>
-
-      <div class="loading" id="recLoading"><div class="spin"></div><p>정리한 기록을 바탕으로 러닝 기록 보고서를 만들고 있어요…<br />조금만 기다려주세요.</p></div>
-      <div class="rmapwrap" id="rmapWrap">
-        <div class="rmap" id="rmap"></div>
-        <p class="rmap-hint">각 지점을 누르면 자세한 내용을 볼 수 있어요</p>
-      </div>
-
-      <div id="rBody"></div>
-      <div class="source" id="srcBox"><span aria-hidden="true">ⓘ</span><span id="srcNote"></span></div>
-    </div>
-    <div class="flow-nav">
-      <button class="btn" data-go="ai-chat"><span>AI 튜터와 실행 계획 짜기</span><span class="arw">→</span></button>
-      <button class="flow-back" data-go="summary">← 이전 걸음으로 돌아가기</button>
-    </div>
-  </div>
-</section>
-
-<!-- AI 상담 -->
-<section class="view" id="view-ai-chat" data-view="ai-chat">
-  <!-- chat-flow: 헤더·제목·입력창을 고정하고 대화 내용만 안쪽에서 스크롤합니다. -->
-  <div class="shell flow chat-flow">
-    <div class="pace-bar">
-      <div class="pace-top">
-        <span class="pace-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4.4 5.6h15.2v10.2H10.6L5.6 19.4v-3.6H4.4z"/><path d="M8.6 10.6h6.8"/></svg></span>
-        <span class="pace-step">AI TUTOR</span><span class="pace-name">AI 상담</span>
-      </div>
-      <div class="pace-track"><div class="pace-run" style="width:100%"></div></div>
-    </div>
-    <div class="flow-body">
-      <div class="step-head">
-        <span class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4.4 5.6h15.2v10.2H10.6L5.6 19.4v-3.6H4.4z"/><path d="M8.6 10.6h6.8"/></svg></span>
-        <div><h2>코스를 함께 <br />점검해볼까요?</h2></div>
-      </div>
-      <!-- 말투만 바뀝니다. 답변의 사실 확인 기준은 페르소나와 관계없이 같습니다. -->
-      <div class="persona" id="persona" role="radiogroup" aria-label="AI 튜터 말투">
-        <span class="persona-lb">말투</span>
-        <button type="button" class="pchip on" data-p="coach" role="radio" aria-checked="true">든든한 코치</button>
-        <button type="button" class="pchip" data-p="senior" role="radio" aria-checked="false">친근한 선배</button>
-        <button type="button" class="pchip" data-p="expert" role="radio" aria-checked="false">냉철한 전문가</button>
-      </div>
-      <!-- 추천 질문은 AI 답변 바로 아래에 붙도록 채팅 흐름 안에 둡니다. -->
-      <div class="chat" id="chat">
-        <div class="chips chat-chips" id="chatSuggest" hidden></div>
-      </div>
-      <!-- 입력창이 항상 화면 맨 아래에 오도록 이전 걸음 버튼을 그 위에 둡니다.
-           멘토 연결은 항상 보이되, AI 상담을 일정 횟수 거치거나 AI가 추천하면 열립니다. -->
-      <div class="flow-nav chat-nav">
-        <button class="flow-back" data-go="result">← 이전 걸음으로 돌아가기</button>
-        <button class="mentor-link locked" id="mentorLink" type="button" aria-disabled="true">🔒 멘토 연결</button>
-      </div>
-      <!-- 새 답변만 스크린리더로 읽어줍니다. (대화 전체에 live를 걸면 추천 질문이 바뀔 때마다 모두 다시 읽습니다) -->
+      <!-- 새 답변만 스크린리더로 읽어줍니다. -->
       <div class="sr-only" id="chatLive" aria-live="polite"></div>
-      <div class="chat-bar">
-        <div class="chat-in">
-          <textarea class="chat-ta" id="chatTa" rows="1" maxlength="2500" aria-label="질문 입력" placeholder="궁금한 점을 편하게 적어주세요"></textarea>
-          <button class="send" id="chatSend" type="button" aria-label="보내기">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4.4 12h14"/><path d="M12.6 6 18.8 12l-6.2 6"/></svg></button>
-        </div>
-      </div>
+      <form class="composer" id="chatForm">
+        <textarea class="composer-input" id="chatTa" rows="1" maxlength="2500" aria-label="질문 입력" placeholder="궁금한 점을 편하게 적어주세요"></textarea>
+        <button class="send" id="chatSend" type="submit" aria-label="보내기"><svg class="i"><use href="#i-arrow-up"/></svg></button>
+      </form>
+      <p class="composer-hint">Enter 보내기 · Shift+Enter 줄바꿈</p>
     </div>
+
+    <aside class="chat-side" aria-label="상담 설정">
+      <section class="side-sec">
+        <h2>말투</h2>
+        <!-- 말투만 바뀝니다. 답변의 사실 확인 기준은 페르소나와 관계없이 같습니다. -->
+        <div class="persona" id="persona" role="radiogroup" aria-label="AI 튜터 말투">
+          <button type="button" class="pchip on" data-p="coach" role="radio" aria-checked="true">든든한 코치</button>
+          <button type="button" class="pchip" data-p="senior" role="radio" aria-checked="false">친근한 선배</button>
+          <button type="button" class="pchip" data-p="expert" role="radio" aria-checked="false">냉철한 전문가</button>
+        </div>
+      </section>
+      <section class="side-sec context-sec">
+        <h2>함께 전달되는 정보</h2>
+        <dl class="context" id="chatContext"></dl>
+        <p class="muted small">최근 대화 6개와 실행 기록 일부만 보냅니다.</p>
+      </section>
+      <section class="side-sec">
+        <h2>멘토 연결</h2>
+        <p class="muted small" id="mentorHint">AI와 몇 번 이야기하거나 AI가 추천하면 열려요.</p>
+        <button class="btn btn-sm btn-quiet mentor-link locked" id="mentorLink" type="button" aria-disabled="true">멘토 연결</button>
+      </section>
+    </aside>
   </div>
 </section>
 
-<!-- 매칭 -->
-<section class="view" id="view-pacemaker" data-view="pacemaker">
-  <div class="shell flow">
-    <div class="pace-bar">
-      <div class="pace-top">
-        <span class="pace-ico warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 21.4c4.2-4.6 6.4-8 6.4-10.8a6.4 6.4 0 0 0-12.8 0c0 2.8 2.2 6.2 6.4 10.8z"/><circle cx="12" cy="10.4" r="2.4"/></svg></span>
-        <span class="pace-step">MENTOR</span><span class="pace-name warm">멘토 상담</span>
-      </div>
-      <div class="pace-track"><div class="pace-run" style="width:100%"></div></div>
-    </div>
-    <div class="flow-body">
-      <div class="step-head">
-        <span class="step-ico warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 21.4c4.2-4.6 6.4-8 6.4-10.8a6.4 6.4 0 0 0-12.8 0c0 2.8 2.2 6.2 6.4 10.8z"/><circle cx="12" cy="10.4" r="2.4"/></svg></span>
-        <div><h2>이 길을 먼저 뛰어본<br />페이스메이커예요.</h2>
-          <p>멘토들을 클릭하면 각자 어떤 구간을 지나왔는지 볼 수 있어요.</p></div>
-      </div>
-      <div class="prow" id="prow"></div>
-      <p class="pm-hint">카드를 누르면 멘토의 상세 정보를 확인하실 수 있어요</p>
-    </div>
+<!-- ═══ 멘토 ═══ -->
+<section class="view" id="view-pacemaker" data-view="pacemaker" aria-labelledby="pmTitle">
+  <div class="mentor wrap-wide">
+    <header class="mentor-head">
+      <p class="eyebrow">페이스메이커</p>
+      <h1 id="pmTitle">이 길을 먼저 달려본 멘토</h1>
+      <p class="lead">관심 구간이 겹치는 멘토의 이야기를 확인하고 1:1 상담 일정을 골라보세요.</p>
+      <div class="notice notice-info"><svg class="i"><use href="#i-info"/></svg><div><b>프로토타입 화면입니다.</b> 멘토 프로필은 예시이고, 예약은 접수되지 않으며 멘토에게 정보가 전달되지 않습니다.</div></div>
+    </header>
+    <div class="mentor-grid" id="prow"></div>
     <div class="flow-nav">
-      <button class="flow-back" data-go="ai-chat">← 이전 걸음으로 돌아가기</button>
+      <button class="btn btn-quiet flow-back" type="button" data-go="ai-chat"><svg class="i"><use href="#i-arrow-left"/></svg>AI 상담으로</button>
     </div>
   </div>
 </section>
 
 </main>
 
-<!-- 러닝맵 기록 구간 모달 -->
-<div class="modal" id="msModal" role="dialog" aria-modal="true" aria-label="기록 구간 상세">
-  <div class="modal-card" id="msCard">
-    <div class="modal-grab" aria-hidden="true"></div>
-    <div class="mc-k" id="msK">RECORD</div>
-    <div class="mc-n" id="msName" style="margin-top:10px">—</div>
-    <div class="mc-sec"><div class="mc-k">RECORD · 구간 설명</div><div class="ms-goal" id="msGoal">—</div></div>
-    <div class="mc-sec"><div class="mc-k" id="msActK">DETAIL · 정리된 내용</div><ul class="jlist" id="msActions"></ul></div>
-    <div class="modal-nav"><button class="modal-close" id="msClose">닫기</button></div>
-  </div>
-</div>
-
-<!-- 페이스메이커 모달 -->
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="페이스메이커 상세">
-  <!-- split: 프로필과 예약 버튼은 고정하고 상세·예약 슬롯만 안쪽에서 스크롤합니다. -->
-  <div class="modal-card split" id="modalCard">
-    <div class="modal-grab" aria-hidden="true"></div>
-    <div class="mc-top">
-      <span class="mc-av"><img class="mc-fig" id="mcFig" src="assets/pace1.svg" alt="" /></span>
+<!-- 멘토 예약 -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mcName">
+  <div class="modal-card" id="modalCard">
+    <div class="modal-top">
+      <img class="mc-fig" id="mcFig" src="assets/pace1.svg" alt="" width="56" height="56" />
       <div>
-        <div class="mc-n" id="mcName">—</div>
-        <div class="mc-j" id="mcJob">—</div>
-        <span class="mc-badge" id="mcBadge">—</span>
+        <h2 class="mc-name" id="mcName">—</h2>
+        <p class="mc-job" id="mcJob">—</p>
       </div>
+      <button class="icon-btn" id="modalClose" type="button" aria-label="닫기"><svg class="i"><use href="#i-close"/></svg></button>
     </div>
-    <div class="mc-body">
-      <div class="mc-sec"><div class="mc-k">COURSE · 먼저 지나온 구간</div><div class="mc-v" id="mcCourse">—</div></div>
-      <div class="mc-sec"><div class="mc-k">CONNECTION · 나와 이어지는 이야기</div><div class="mc-v" id="mcStory">—</div></div>
-
-      <div class="bk-k">STEP 1 · 날짜 선택</div>
-      <div class="bk-scroll" id="bkDates"></div>
-      <div class="bk-k">STEP 2 · 시간 선택 (24시간제)</div>
-      <div class="bk-times" id="bkTimes"></div>
-      <div class="bk-sel empty" id="bkSel">날짜와 시간을 선택해주세요</div>
+    <div class="modal-body">
+      <div class="mc-sec"><h3>먼저 지나온 구간</h3><p id="mcCourse">—</p></div>
+      <div class="mc-sec"><h3>나와 이어지는 이야기</h3><p id="mcStory">—</p></div>
+      <div class="mc-sec"><h3>날짜</h3><div class="bk-dates" id="bkDates"></div></div>
+      <div class="mc-sec"><h3>시간</h3><div class="bk-times" id="bkTimes"></div></div>
+      <p class="bk-sel empty" id="bkSel">날짜와 시간을 선택해주세요</p>
     </div>
-
-    <div class="modal-nav">
-      <button class="btn" id="bookBtn"><span>1:1 화상 상담 예약하기</span><span class="arw">→</span></button>
-      <button class="modal-close" id="modalClose">닫기</button>
+    <div class="modal-foot">
+      <span class="tag">프로토타입 · 실제 예약 없음</span>
+      <button class="btn btn-primary" id="bookBtn" type="button">예약 화면 확인</button>
     </div>
   </div>
 </div>
 
-<!-- 예약 확정 모달 -->
-<div class="bk-confirm" id="bkConfirm" role="dialog" aria-modal="true" aria-label="예약 확정">
-  <div class="bkc-card">
-    <div class="bkc-k">BOOKING CONFIRM</div>
-    <div class="bkc-n" id="bkcName">—</div>
-    <div class="bkc-t" id="bkcTime">—</div>
-    <p class="bkc-note">프로토타입 화면입니다. 실제 예약이 접수되거나 상담 링크가 전달되지는 않습니다.</p>
-    <div class="bkc-row">
-      <button class="bkc-no" id="bkcNo">취소</button>
-      <button class="bkc-ok" id="bkcOk">예약 확정</button>
+<div class="modal confirm" id="bkConfirm" role="dialog" aria-modal="true" aria-labelledby="bkcName">
+  <div class="modal-card small">
+    <p class="eyebrow">예약 확인 (프로토타입)</p>
+    <h2 id="bkcName">—</h2>
+    <p class="bkc-time" id="bkcTime">—</p>
+    <p class="muted small">실제 예약이 접수되거나 상담 링크가 전달되지는 않습니다.</p>
+    <div class="modal-foot">
+      <button class="btn btn-quiet" id="bkcNo" type="button">취소</button>
+      <button class="btn btn-primary" id="bkcOk" type="button">확인</button>
     </div>
   </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<div class="proto-note" id="protoNote" role="note">프로토타입: 페이스메이커 프로필과 예약은 실제로 연결되지 않습니다. AI 응답에 실패하면 적어주신 내용만 정리한 결과가 표시됩니다.</div>
-
-<script src="js/api.js"></script>
-<script src="js/format.js"></script>
-<script src="js/store.js"></script>
-<script src="js/growth.js"></script>
-<script src="js/plan.js"></script>
-<script src="js/chat.js"></script>
-<script src="js/pacemaker.js"></script>
-<script src="js/app.js"></script>
 </body>
 </html>

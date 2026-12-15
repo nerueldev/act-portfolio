@@ -1,0 +1,83 @@
+/* 앱 골격: 상단바, 진행 단계, 팝오버, 화면 전환, 단계형 화면(flow) 공통 */
+.hd{ position:sticky; top:0; z-index:50; background:rgba(247,246,242,.92); backdrop-filter:saturate(1.4) blur(8px); border-bottom:1px solid var(--c-line); }
+.hd-in{ display:flex; align-items:center; gap:var(--sp-4); height:var(--hd-h); max-width:calc(var(--w-wide) + var(--gutter)*2); margin:0 auto; padding:0 var(--gutter); }
+.brand{ display:flex; align-items:center; gap:10px; text-decoration:none; flex:none; }
+.brand-logo{ width:34px; height:34px; border-radius:8px; object-fit:cover; }
+.brand-name{ font-family:var(--font-display); font-weight:900; font-stretch:125%; font-size:21px; letter-spacing:-.04em; line-height:1; }
+.brand-name .dot,.stage-word .dot{ color:var(--c-accent); }
+.brand-name.small{ font-size:16px; }
+.brand-sub{ font-size:var(--fs-xs); color:var(--c-muted); font-weight:600; }
+
+.journey{ flex:1; display:flex; justify-content:center; min-width:0; }
+.journey ol{ display:flex; gap:2px; padding:3px; border-radius:var(--r-md); background:var(--c-surface-2); }
+.journey a{
+  display:flex; align-items:center; gap:7px; height:34px; padding:0 12px; border-radius:8px;
+  font-size:var(--fs-sm); font-weight:600; color:var(--c-muted); text-decoration:none; white-space:nowrap;
+}
+.journey a b{ display:grid; place-items:center; width:18px; height:18px; border-radius:50%; font-size:11px; background:var(--c-line); color:var(--c-ink-2); }
+.journey a:hover{ color:var(--c-ink); }
+.journey a[aria-current="step"]{ background:var(--c-surface); color:var(--c-ink); box-shadow:var(--sh-1); }
+.journey a[aria-current="step"] b{ background:var(--c-accent); color:#fff; }
+.journey a.done b{ background:var(--c-ink); color:#fff; }
+.journey a[aria-disabled="true"]{ color:var(--c-subtle); }
+body[data-view="start"] .journey{ visibility:hidden; }
+
+.hd-actions{ display:flex; align-items:center; gap:var(--sp-1); flex:none; }
+.mode-badge{
+  display:inline-flex; align-items:center; gap:7px; height:30px; padding:0 11px; border-radius:var(--r-pill);
+  font-size:var(--fs-xs); font-weight:700; background:var(--c-warn-soft); color:var(--c-warn);
+}
+.mode-dot{ width:7px; height:7px; border-radius:50%; background:currentColor; }
+body[data-mode="live"] .mode-badge{ background:var(--c-ok-soft); color:var(--c-ok); }
+
+.popover{
+  position:absolute; right:var(--gutter); top:calc(var(--hd-h) - 6px); z-index:60; width:min(340px,calc(100% - 32px));
+  padding:var(--sp-4); background:var(--c-surface); border:1px solid var(--c-line); border-radius:var(--r-lg); box-shadow:var(--sh-2);
+}
+@media (min-width:1244px){ .popover{ right:calc((100% - var(--w-wide)) / 2); } }
+.popover-title{ font-weight:700; margin-bottom:var(--sp-1); }
+.popover-body{ font-size:var(--fs-sm); color:var(--c-ink-2); }
+.popover.menu{ width:220px; padding:var(--sp-2); }
+.popover.menu a,.popover.menu button{
+  display:flex; align-items:center; gap:10px; width:100%; min-height:40px; padding:0 10px; border-radius:8px;
+  font-size:var(--fs-sm); font-weight:600; text-decoration:none; color:var(--c-ink-2); text-align:left;
+}
+.popover.menu a:hover,.popover.menu button:hover{ background:var(--c-surface-2); color:var(--c-ink); }
+
+/* 화면 전환 */
+.view{ display:none; }
+.view.active{ display:block; animation:viewIn .28s var(--ease-out); }
+@keyframes viewIn{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
+main{ outline:none; }
+
+/* 단계형 화면 */
+.flow{ padding-top:var(--sp-10); padding-bottom:var(--sp-16); }
+.step-head{ margin-bottom:var(--sp-6); }
+.step-count{ display:flex; align-items:center; gap:var(--sp-2); font-size:var(--fs-sm); font-weight:600; color:var(--c-muted); }
+.step-count > span:first-child{ font-variant-numeric:tabular-nums; color:var(--c-accent-ink); font-weight:700; }
+.step-bar{ height:3px; margin:var(--sp-3) 0 var(--sp-6); border-radius:2px; background:var(--c-line); overflow:hidden; }
+.step-bar i{ display:block; height:100%; width:var(--w); background:var(--c-accent); border-radius:2px; }
+.step-head h1{ font-size:var(--fs-3xl); font-weight:800; }
+.step-lead{ margin-top:var(--sp-3); color:var(--c-ink-2); font-size:var(--fs-lg); line-height:1.65; }
+
+.panel{ background:var(--c-surface); border:1px solid var(--c-line); border-radius:var(--r-lg); padding:clamp(20px,3vw,32px); }
+
+.flow-nav{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); margin-top:var(--sp-6); }
+.flow-nav .btn-primary{ min-width:168px; }
+
+@media (max-width:899px){
+  .journey{ display:none; }
+  .brand-sub{ display:none; }
+  .hd-actions{ margin-left:auto; }
+}
+@media (max-width:599px){
+  :root{ --hd-h:56px; }
+  .flow{ padding-top:var(--sp-6); padding-bottom:calc(96px + env(safe-area-inset-bottom)); }
+  .step-bar{ margin-bottom:var(--sp-5); }
+  /* 단계형 화면의 다음 버튼은 엄지가 닿는 화면 아래에 고정합니다. */
+  .flow > .flow-nav{
+    position:fixed; left:0; right:0; bottom:0; z-index:40; margin:0; padding:12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
+    background:rgba(247,246,242,.96); border-top:1px solid var(--c-line); backdrop-filter:blur(8px);
+  }
+  .flow > .flow-nav .btn-primary{ flex:1; }
+}

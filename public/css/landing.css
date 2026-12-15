@@ -1,0 +1,90 @@
+/* 시작 화면: 히어로(러너 애니메이션), 진행 방식, 신뢰 원칙 */
+@property --p{ syntax:'<percentage>'; inherits:true; initial-value:150%; }
+
+.hero{ display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); align-items:center; gap:clamp(24px,5vw,72px); padding-top:clamp(40px,8vw,96px); padding-bottom:clamp(40px,7vw,88px); }
+.hero h1{ margin-top:var(--sp-4); font-size:var(--fs-hero); font-weight:800; letter-spacing:-.045em; line-height:1.14; }
+.hero h1 em{ font-style:normal; color:var(--c-accent); }
+.hero .lead{ margin-top:var(--sp-5); max-width:34em; }
+.hero-cta{ display:flex; flex-wrap:wrap; gap:var(--sp-3); margin-top:var(--sp-8); }
+.hero-meta{ display:flex; flex-wrap:wrap; gap:var(--sp-2) var(--sp-5); margin-top:var(--sp-5); font-size:var(--fs-sm); color:var(--c-muted); }
+.hero-meta li{ display:flex; align-items:center; gap:var(--sp-2); }
+.hero-meta li::before{ content:''; width:4px; height:4px; border-radius:50%; background:var(--c-line-strong); }
+.hero-copy > *{ animation:rise .6s var(--ease-out) backwards; }
+.hero-copy > :nth-child(2){ animation-delay:.06s; } .hero-copy > :nth-child(3){ animation-delay:.12s; }
+.hero-copy > :nth-child(4){ animation-delay:.18s; } .hero-copy > :nth-child(5){ animation-delay:.24s; }
+
+/* 러너가 지나간 자리에 ACT가 드러납니다. (--p: 러너 위치) */
+.stage{ position:relative; overflow:hidden; padding-top:18px; cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent;
+  --p:150%; animation:run 2.3s cubic-bezier(.35,.05,.55,1) .3s both; }
+@keyframes run{ from{ --p:-22%; } to{ --p:150%; } }
+.stage-word{ position:relative; font-family:var(--font-display); font-weight:900; font-stretch:125%; line-height:.8;
+  font-size:clamp(88px,13vw,184px); letter-spacing:-.055em; color:var(--c-ink); padding-bottom:4px; white-space:nowrap;
+  clip-path:inset(-10% calc(100% - var(--p) + 4%) -10% -2%); }
+.stage-word .dot{ display:inline-block; font-size:.62em; margin-left:.04em; animation:dotDrop .55s var(--ease-out) 2.3s both; }
+@keyframes dotDrop{ from{ transform:translateY(-60%) scale(.4); opacity:0; } to{ transform:none; opacity:1; } }
+.stage-runner{ position:absolute; bottom:24px; left:var(--p); width:clamp(72px,10vw,130px); transform:translateX(-58%); pointer-events:none; color:var(--c-accent); }
+.runner{ width:100%; overflow:visible; transform:rotate(7deg); transform-origin:50% 90%; }
+.runner line,.runner .rn-head{ stroke:currentColor; stroke-width:10; stroke-linecap:round; fill:currentColor; }
+.runner .rn-head{ stroke:none; }
+.runner .b line{ stroke:var(--c-accent-ink); }
+.rn-body{ animation:bob .29s ease-in-out infinite alternate; }
+@keyframes bob{ from{ transform:translateY(0); } to{ transform:translateY(-4px); } }
+.rn-limb,.rn-shin,.rn-fore{ transform-box:view-box; }
+.rn-leg{ transform-origin:50px 64px; animation:thigh .58s linear infinite; }
+.rn-shin{ transform-origin:50px 90px; animation:shin .58s linear infinite; }
+.rn-arm{ transform-origin:57px 36px; animation:arm .58s ease-in-out infinite; }
+.rn-fore{ transform-origin:57px 55px; animation:fore .58s ease-in-out infinite; }
+.rn-leg.b,.rn-leg.b .rn-shin,.rn-arm.b,.rn-arm.b .rn-fore{ animation-delay:-.29s; }
+/* 양수 회전 = 발이 뒤로. 다리가 앞으로 뻗을 때 같은 쪽 팔은 뒤로 갑니다. */
+@keyframes thigh{ 0%{ transform:rotate(-52deg); } 28%{ transform:rotate(-8deg); } 52%{ transform:rotate(34deg); } 76%{ transform:rotate(4deg); } 100%{ transform:rotate(-52deg); } }
+@keyframes shin{ 0%{ transform:rotate(22deg); } 28%{ transform:rotate(8deg); } 52%{ transform:rotate(38deg); } 76%{ transform:rotate(118deg); } 100%{ transform:rotate(22deg); } }
+@keyframes arm{ 0%{ transform:rotate(46deg); } 50%{ transform:rotate(-50deg); } 100%{ transform:rotate(46deg); } }
+@keyframes fore{ 0%{ transform:rotate(-64deg); } 50%{ transform:rotate(-108deg); } 100%{ transform:rotate(-64deg); } }
+.trail{ position:absolute; right:62%; top:22%; width:150%; height:64%; display:flex; flex-direction:column; justify-content:space-between; align-items:flex-end; }
+.trail i{ display:block; height:clamp(4px,.6vw,7px); border-radius:4px; background:linear-gradient(90deg,rgba(229,67,31,0),var(--c-accent)); animation:streak .42s linear infinite; }
+.trail i:nth-child(1){ width:62%; } .trail i:nth-child(2){ width:100%; animation-delay:-.12s; }
+.trail i:nth-child(3){ width:78%; animation-delay:-.26s; } .trail i:nth-child(4){ width:48%; animation-delay:-.33s; }
+@keyframes streak{ 0%{ transform:translateX(0) scaleX(1); opacity:.95; } 100%{ transform:translateX(-18%) scaleX(.72); opacity:.35; } }
+.stage-track{ position:relative; display:flex; justify-content:space-between; margin-top:10px; padding-top:10px; border-top:2px solid var(--c-ink);
+  font-size:10.5px; font-weight:700; letter-spacing:.16em; color:var(--c-muted); }
+.stage-track::before{ content:''; position:absolute; left:0; top:-2px; height:2px; width:clamp(0%,var(--p),100%); background:var(--c-accent); }
+.stage.replay,.stage.replay *{ animation:none !important; }
+
+/* 설명 구간 */
+.band{ padding-top:clamp(48px,7vw,88px); padding-bottom:clamp(8px,2vw,16px); border-top:1px solid var(--c-line); }
+.band-head h2{ margin-top:var(--sp-2); font-size:var(--fs-3xl); font-weight:800; }
+.how{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--sp-6); margin-top:var(--sp-10); counter-reset:how; }
+.how li{ padding-top:var(--sp-4); border-top:2px solid var(--c-ink); }
+.how-n{ font-family:var(--font-display); font-weight:800; font-stretch:125%; font-size:var(--fs-sm); color:var(--c-accent); }
+.how h3{ margin-top:var(--sp-3); font-size:var(--fs-xl); font-weight:750; }
+.how p{ margin-top:var(--sp-2); font-size:var(--fs-sm); color:var(--c-ink-2); line-height:1.7; }
+
+.trust{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--sp-4); margin-top:var(--sp-10); }
+.trust article{ padding:var(--sp-6); background:var(--c-surface); border:1px solid var(--c-line); border-radius:var(--r-lg); }
+.trust-i{ width:26px; height:26px; color:var(--c-accent); stroke-width:1.6; }
+.trust h3{ margin-top:var(--sp-4); font-size:var(--fs-lg); font-weight:750; }
+.trust p{ margin-top:var(--sp-2); font-size:var(--fs-sm); color:var(--c-ink-2); line-height:1.7; }
+
+.closing{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-6); flex-wrap:wrap;
+  margin-top:clamp(48px,7vw,88px); padding-top:clamp(32px,5vw,56px); padding-bottom:clamp(32px,5vw,56px); border-top:1px solid var(--c-line); }
+.closing h2{ font-size:var(--fs-2xl); font-weight:800; }
+.ft{ display:flex; align-items:center; gap:var(--sp-4); flex-wrap:wrap; padding-top:var(--sp-6); padding-bottom:var(--sp-10);
+  border-top:1px solid var(--c-line); font-size:var(--fs-sm); color:var(--c-muted); }
+.ft a{ margin-left:auto; color:var(--c-ink-2); }
+
+@media (max-width:959px){
+  .hero{ grid-template-columns:1fr; }
+  .stage{ order:-1; }
+  .how{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .trust{ grid-template-columns:1fr; }
+}
+@media (max-width:599px){
+  .hero{ padding-top:var(--sp-8); }
+  .stage-word{ font-size:clamp(76px,26vw,120px); }
+  .hero-cta .btn{ flex:1; }
+  .how{ grid-template-columns:1fr; gap:var(--sp-5); }
+  .ft a{ margin-left:0; }
+}
+@media (prefers-reduced-motion:reduce){
+  .stage{ --p:150%; animation:none; }
+}
