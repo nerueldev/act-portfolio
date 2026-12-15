@@ -7,6 +7,8 @@ const { searchCareerData, careerApiEnabled } = require('./services/careerDataSer
 const { collectSources } = require('./services/sources');
 const { todayKst, dropExpired, keepSource } = require('./services/deadlines');
 const { demoResponse } = require('./services/demo');
+const { createRateLimiter } = require('./services/rateLimit');
+const limitRequests = createRateLimiter({ windowMs: process.env.RATE_LIMIT_WINDOW_MS, max: process.env.RATE_LIMIT_MAX });
 function demoMode() {
   return String(process.env.DEMO_MODE).trim().toLowerCase() !== 'false' || !process.env.FACTCHAT_API_KEY?.trim();
 }
@@ -74,8 +76,12 @@ function validateChat(parsed) {
   return typeof parsed.reply === 'string' && Boolean(parsed.reply.trim());
 }
 
+function limitLiveRequests(req, res, next) {
+  return demoMode() ? next() : limitRequests(req, res, next);
+}
+
 for (const kind of ['analysis', 'chat']) {
-  app.post('/api/' + kind, async (req, res) => {
+  app.post('/api/' + kind, limitLiveRequests, async (req, res) => {
     const body = req.body || {};
     if (typeof body.userText !== 'string' || !body.userText.trim() || body.userText.length > 12000) {
       return res.status(400).json({ error: '입력 텍스트는 1~12000자여야 합니다.' });

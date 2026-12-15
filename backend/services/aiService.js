@@ -81,6 +81,10 @@ async function post(url, body, ms = timeoutMs()) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     if ([401, 403].includes(response.status)) throw failure('AUTH', 'FactChat API 키 또는 권한을 확인하세요.', 502);
+    if (response.status === 404) {
+      console.error('[ACT] FactChat 404: 엔드포인트/모델 불일치 가능성', new URL(url).pathname, 'FACTCHAT_MODEL=' + body.model);
+      throw failure('NOT_FOUND', 'AI 서비스에 일시적인 오류가 생겼어요. 잠시 후 다시 시도해주세요.', 502);
+    }
     if (response.status === 429) throw failure('QUOTA', 'FactChat 요청 한도에 도달했습니다.', 429);
     // 게이트웨이 내부 문구는 로그에만 남기고 사용자에게는 고정 문구를 보냅니다.
     console.error('[ACT] FactChat', response.status, data.error?.message || '');
@@ -162,7 +166,9 @@ function userContentOf(userText, context) {
 }
 
 function model() {
-  return (process.env.FACTCHAT_MODEL || '').trim();
+  const name = (process.env.FACTCHAT_MODEL || '').trim();
+  if (!name) throw failure('CONFIG', 'AI 서비스 설정을 확인 중입니다. 잠시 후 다시 시도해주세요.', 503);
+  return name;
 }
 
 async function generate(userText, systemText, jsonMode, context = {}, ms = timeoutMs()) {
@@ -215,7 +221,7 @@ async function generateWithSearch(userText, systemText, context = {}) {
     console.log('[ACT] 웹 검색 응답', Date.now() - started, 'ms, 인용', sources.length, '건');
     return { ...finish(text, true, context), sources };
   } catch (err) {
-    if (['AUTH', 'QUOTA', 'NETWORK'].includes(err.code)) throw err;
+    if (['AUTH', 'QUOTA', 'NETWORK', 'CONFIG', 'NOT_FOUND'].includes(err.code)) throw err;
     console.warn('[ACT] 웹 검색 응답 실패 → 일반 응답으로 대체:', err.code || err.name, Date.now() - started, 'ms');
     return { ...(await generate(userText, systemText, true, context)), sources: [] };
   }

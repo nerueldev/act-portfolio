@@ -81,6 +81,22 @@ const JOB_TEXT = {
   }
 };
 
+function certificates(text) {
+  return String(text || '').split(/[\n,·]/).map(s => s.trim())
+    .filter(s => s && s !== '미입력' && !NONE.test(s)).slice(0, 4);
+}
+
+function profileText(s, persona) {
+  const entered = v => typeof v === 'string' && v.trim() && v.trim() !== '미입력' && !NONE.test(v.trim());
+  const school = [s.major, s.grade].filter(entered).join(' ');
+  const certs = Array.isArray(s.certs) ? s.certs.filter(entered).join(', ') : '';
+  const context = [school, certs && `어학·자격증 기록(${certs})`].filter(Boolean).join(' · ');
+  if (!context) return '';
+  if (persona === 'expert') return `검토 기준: ${context}. `;
+  if (persona === 'senior') return `네가 적은 ${context} 기준으로 같이 보자. `;
+  return `적어주신 ${context} 기준으로 준비 방향을 짚어볼게요. `;
+}
+
 function summaryStage(u) {
   const exps = pieces(u.strength, 3);
   const kind = kindOfJob(u.job);
@@ -89,7 +105,7 @@ function summaryStage(u) {
       job: u.job || '미입력',
       grade: u.grade || '미입력',
       major: u.major || '미입력',
-      certs: !u.cert || NONE.test(u.cert) ? [] : pieces(u.cert, 4),
+      certs: certificates(u.cert),
       exps,
       worries: pieces(u.worry, 2),
       strengths: strengthsFrom(exps, kind, u.job)
@@ -108,7 +124,8 @@ function reportStage(userText) {
   const worries = Array.isArray(base.worries) && base.worries.length ? base.worries : pieces(u.worry, 2);
   const t = JOB_TEXT[kind];
   const target = kind === 'undecided' ? '아직 직무를 정하는 중이지만' : (job + ' 직무를 향해');
-  const analysis = (exps.length ? '적어주신 경험(' + exps[0] + ' 등)을 보면 ' : '아직 경험 기록이 적지만 ')
+  const analysis = profileText({ major: u.major, grade: u.grade, certs: certificates(u.cert), ...base })
+    + (exps.length ? '적어주신 경험(' + exps[0] + ' 등)을 보면 ' : '아직 경험 기록이 적지만 ')
     + target + ' 출발선은 충분히 만들 수 있어요. '
     + (worries.length ? '고민으로 꼽은 "' + worries[0] + '"은(는) 작은 실행 목표로 나누면 다루기 쉬워져요.' : '지금은 방향을 구체화하는 데 집중하면 좋아요.');
   return {
@@ -133,8 +150,8 @@ function reportStage(userText) {
 function intentOf(q) {
   if (/멘토|상담|선배|현직자.*(연결|만나)/.test(q)) return 'mentor';
   if (/인턴|공고|채용|지원/.test(q)) return 'posting';
-  if (/자격증|교육|과정|강의|공부|학습/.test(q)) return 'learn';
   if (/계획|로드맵|3개월|일정|단계/.test(q)) return 'plan';
+  if (/자격증|교육|과정|강의|공부|학습/.test(q)) return 'learn';
   if (/자소서|자기소개|면접|포트폴리오|이력서/.test(q)) return 'document';
   if (/직무|진로|뭘|뭐|방향|적성|정하/.test(q)) return 'direction';
   return 'general';
@@ -157,6 +174,26 @@ const INTENT_REPLY = {
   general: j => '좋은 질문이에요. 지금은 ' + j + '에 집중해 작은 실행 하나를 정해 보세요. 한 가지를 끝내고 나면 다음에 할 일이 훨씬 또렷해집니다.'
 };
 
+const SENIOR_REPLY = {
+  mentor: j => `멘토한테 “${j}, 어디서부터 시작하면 좋을까요?”라고 물어봐. 질문 두 개만 더 챙겨 가자.`,
+  posting: () => '여기선 실시간 공고를 볼 수 없어. 공식 채용 페이지에서 마감일을 확인하고 필수 조건부터 같이 짚어 보자.',
+  learn: j => `${j}에 필요한 기술 하나만 골라 봐. 강의를 들은 날 바로 써 보면 훨씬 오래 기억에 남아.`,
+  plan: j => `첫 달엔 목표 하나만 정하자. 둘째 달엔 ${j}에 집중하고, 마지막 달엔 결과를 친구한테 보여 주고 의견을 들어 봐.`,
+  document: () => '가장 기억나는 경험 하나부터 써 보자. 그때 네가 직접 한 일과 달라진 점을 한 줄씩 적어 봐.',
+  direction: j => `일단 ${j}부터 해 보자. 해 보면서 시간 가는 줄 몰랐던 일이 뭔지 적어 두면 방향을 잡기 쉬워.`,
+  general: j => `너무 많이 하려 하지 않아도 돼. 오늘은 ${j}에 딱 20분만 써 보자.`
+};
+
+const EXPERT_REPLY = {
+  mentor: j => `상담 주제는 ${j}입니다. 실무에서 평가하는 기준과 준비 순서를 질문하십시오.`,
+  posting: () => '실시간 공고 조회는 지원되지 않습니다. 공식 공고의 마감일, 필수 요건, 우대 조건 순으로 확인하십시오.',
+  learn: j => `학습 목표는 ${j}입니다. 공고에 반복되는 요구 역량을 기준으로 과정을 선택하십시오.`,
+  plan: j => `3개월 계획: 1개월 차 목표 설정, 2개월 차 ${j}, 3개월 차 결과 검토입니다.`,
+  document: () => '경험을 상황·역할·행동·결과 순으로 기술하십시오. 팀 성과와 개인 기여는 구분합니다.',
+  direction: j => `우선 과제는 ${j}입니다. 직무별 업무 내용과 본인의 선호도를 비교하십시오.`,
+  general: j => `우선순위는 ${j}입니다. 이번 주 안에 확인할 수 있는 결과물 하나를 정하십시오.`
+};
+
 const SUGGEST = {
   dev: ['공고에서 요구하는 기술 스택은 어떻게 비교하나요?', '포트폴리오에 어떤 프로젝트를 넣으면 좋을까요?', '3개월 학습 계획을 짜주세요'],
   marketing: ['캠페인 경험을 성과로 정리하는 방법이 궁금해요', '작은 마케팅 프로젝트는 어떻게 시작하나요?', '3개월 실행 계획을 짜주세요'],
@@ -171,11 +208,18 @@ function chatResponse(body) {
   const kind = kindOfJob(job);
   const hint = JOB_HINT[kind];
   const intent = intentOf(q);
-  const reply = INTENT_REPLY[intent](kind === 'custom' ? job + ' 직무 준비' : hint, kind);
-  const worry = Array.isArray(s.worries) && s.worries[0] ? ' 고민으로 적어주신 "' + String(s.worries[0]).slice(0, 40) + '"도 이 과정에서 함께 다뤄 볼게요.' : '';
+  const replies = body.persona === 'senior' ? SENIOR_REPLY : body.persona === 'expert' ? EXPERT_REPLY : INTENT_REPLY;
+  const reply = replies[intent](kind === 'custom' ? job + ' 직무 준비' : hint, kind);
+  const concern = Array.isArray(s.worries) && String(s.worries[0] || '').trim().slice(0, 40);
+  let worry = '';
+  if (concern) {
+    if (body.persona === 'senior') worry = ` “${concern}”도 같이 풀어 보자.`;
+    else if (body.persona === 'expert') worry = ` 추가 검토 사항: ${concern}.`;
+    else worry = ` 고민으로 적어주신 “${concern}”도 함께 다뤄 볼게요.`;
+  }
   const history = Array.isArray(body.history) ? body.history.length : 0;
   return {
-    text: '(데모 응답) ' + reply + worry,
+    text: '(데모 응답) ' + profileText(s, body.persona) + reply + worry,
     suggestions: SUGGEST[kind].slice(0, 3),
     mentor: intent === 'mentor' || history >= 4,
     sources: []

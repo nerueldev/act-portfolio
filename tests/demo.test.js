@@ -105,6 +105,42 @@ test('demo chat returns a reply with suggestions, sources and mentor status', as
   assert.equal(reply.mentor, false);
 });
 
+test('demo chat uses distinct coach, senior and expert voices for the same plan', async () => {
+  const question = { ...chat, userText: '3개월 학습 계획을 짜주세요', summary: { job: '개발', worries: ['시간 관리'] } };
+  const coach = await ask(question);
+  const senior = await ask({ ...question, persona: 'senior' });
+  const expert = await ask({ ...question, persona: 'expert' });
+  assert.match(coach.text, /보세요/);
+  assert.match(senior.text, /정하자/);
+  assert.doesNotMatch(senior.text, /세요|니다|게요/);
+  assert.match(expert.text, /3개월 계획:.*입니다/);
+  for (const reply of [coach, senior, expert]) {
+    assert.match(reply.text, /프로젝트/);
+    assert.match(reply.text, /시간 관리/);
+  }
+  assert.equal((await ask({ ...question, persona: 'unknown' })).text, coach.text);
+});
+
+test('direct profile values and confirmed edits carry through summary, report and chat', async () => {
+  const input = userPayload({ ...profiles[0], major: '도시환경공학', grade: '졸업 유예', certs: ['OPIc IH', 'GIS 2급'] });
+  const summary = await analysis('summary', input);
+  assert.equal(summary.major, '도시환경공학');
+  assert.equal(summary.grade, '졸업 유예');
+  assert.deepEqual(summary.certs, ['OPIc IH', 'GIS 2급']);
+  for (const s of [summary, { ...summary, major: '사운드디자인', grade: '수료', certs: ['음향전문사'] }]) {
+    const report = await analysis('report', reportPayload(input, s));
+    const reply = await ask({ ...chat, summary: s });
+    for (const value of [s.major, s.grade, ...s.certs]) {
+      assert.ok(report.analysis.includes(value));
+      assert.ok(reply.text.includes(value));
+    }
+  }
+  const cleared = { ...summary, major: '미입력', grade: '', certs: [] };
+  const report = await analysis('report', reportPayload(input, cleared));
+  const reply = await ask({ ...chat, summary: cleared });
+  assert.doesNotMatch(report.analysis + reply.text, /미입력|도시환경공학|졸업 유예|OPIc|GIS/);
+});
+
 test('demo chat rejects malformed history before returning a demo reply', async () => {
   const response = await post('chat', { ...chat, history: [{ role: 'user', text: 42 }] });
   assert.equal(response.status, 400);

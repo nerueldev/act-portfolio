@@ -105,7 +105,9 @@
   })();
 
   var menuBtn = document.getElementById('menuBtn'), menuPanel = document.getElementById('menuPanel');
-  function closeMenu(){ menuPanel.classList.remove('open'); menuBtn.setAttribute('aria-expanded','false'); }
+  menuBtn.hidden = menuPanel.hidden = false;
+  menuPanel.inert = true;
+  function closeMenu(){ menuPanel.inert = true; menuPanel.classList.remove('open'); menuBtn.setAttribute('aria-expanded','false'); }
 
   function go(name, push){
     if(VIEWS.indexOf(name)===-1) name='start';
@@ -140,7 +142,20 @@
   });
   window.addEventListener('popstate', function(e){ go((e.state&&e.state.view) || (location.hash||'#start').slice(1), false); });
   menuBtn.addEventListener('click', function(e){ e.stopPropagation();
-    var open = menuPanel.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', open?'true':'false'); });
+    var open = menuPanel.classList.toggle('open'); menuPanel.inert = !open; menuBtn.setAttribute('aria-expanded', open?'true':'false'); });
+  document.getElementById('resetSessionBtn').addEventListener('click', function(){
+    if(!window.confirm('입력 내용과 분석 결과, 상담 기록을 모두 초기화할까요?')) return;
+    state = createInitialState();
+    invalidate();
+    chat.restore({ persona:'coach' }, false);
+    document.getElementById('chatTa').value = '';
+    document.getElementById('chatLive').textContent = '';
+    fillForm();
+    window.ACTStore.clearSession(); // invalidate()가 저장한 빈 세션도 제거합니다.
+    history.replaceState({view:'start'}, '', '#start');
+    go('start', false);
+    toast('저장된 기록을 초기화했어요');
+  });
   document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ closeMenu(); closeEditors(); pacemaker.closeModal(); closeMs(); pacemaker.closeConfirm(); } });
 
   /* 로딩 / 폴백 */

@@ -6,6 +6,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 process.env.FACTCHAT_API_KEY = 'test-key';
+process.env.FACTCHAT_MODEL = 'test-model';
+process.env.FACTCHAT_API_URL = 'https://factchat.invalid/v1/gateway';
+process.env.RATE_LIMIT_MAX = '30';
+process.env.RATE_LIMIT_WINDOW_MS = '60000';
 process.env.DEMO_MODE = 'false';
 process.env.WEB_SEARCH = 'true';
 process.env.CAREERNET_API_KEY = 'test-career-key';
@@ -55,6 +59,53 @@ async function chat(question, job = summary.job) {
 const aiCall = () => calls.find(c => c.url.includes('factchat'));
 const careerCalls = () => calls.filter(c => !c.url.includes('factchat'));
 const promptOf = call => call.body.instructions || call.body.messages[0].content;
+
+test('IP별 한도 초과 시 429를 반환하고 윈도우 경계에서 초기화한다', t => {
+  const { createRateLimiter } = require('../backend/services/rateLimit');
+  let now = 1000;
+  t.mock.method(Date, 'now', () => now);
+  const limit = createRateLimiter({ max: 2, windowMs: 100 });
+  const res = { status(code) { this.code = code; return this; }, json(body) { return body; } };
+  const request = ip => limit({ ip }, res, () => 'allowed');
+  assert.equal(request('ip1'), 'allowed');
+  assert.equal(request('ip1'), 'allowed');
+  now += 99;
+  const blocked = request('ip1');
+  assert.equal(res.code, 429);
+  assert.equal(blocked.code, 'RATE_LIMIT');
+  assert.ok(blocked.error);
+  assert.equal(request('ip2'), 'allowed');
+  now++;
+  assert.equal(request('ip1'), 'allowed');
+});
+
+test('일반·검색 404는 경로와 모델만 진단하고 사용자에게 502 NOT_FOUND를 반환한다', async t => {
+  const log = t.mock.method(console, 'error', () => {});
+  const upstream = t.mock.method(global, 'fetch', async () => new Response('internal detail', { status: 404 }));
+  for (const question of ['자소서 첫 문장', '채용 공고']) {
+    const { status, data } = await chat(question);
+    assert.equal(status, 502);
+    assert.equal(data.code, 'NOT_FOUND');
+    assert.doesNotMatch(data.error, /test-key|test-model|internal detail|gateway/);
+  }
+  assert.equal(upstream.mock.callCount(), 2);
+  const logs = log.mock.calls.map(c => c.arguments.join(' ')).join('\n');
+  assert.match(logs, /\/gateway\/chat\/completions.*FACTCHAT_MODEL=test-model/);
+  assert.match(logs, /\/gateway\/responses\/.*FACTCHAT_MODEL=test-model/);
+  assert.doesNotMatch(logs, /test-key|internal detail/);
+});
+
+test('빈 모델명은 일반·검색 요청 모두 외부 호출 전에 503 CONFIG로 처리한다', async t => {
+  const previous = process.env.FACTCHAT_MODEL;
+  t.after(() => { process.env.FACTCHAT_MODEL = previous; });
+  process.env.FACTCHAT_MODEL = '  ';
+  for (const question of ['자소서 첫 문장', '채용 공고']) {
+    const { status, data } = await chat(question);
+    assert.equal(status, 503);
+    assert.equal(data.code, 'CONFIG');
+  }
+  assert.equal(calls.length, 0);
+});
 
 test('활동·자격증·인턴 질문은 웹 검색으로 보내고 직무 사이트를 우선하도록 지시한다', async () => {
   for (const q of ['마케팅 대외활동 추천해줘', '지금 지원할 수 있는 인턴 찾아줘', '따면 좋은 자격 알려줘', '서포터즈 같은 거 뭐가 있어?', '방학 동안 경험 쌓을 곳 있을까?']) {
