@@ -63,6 +63,12 @@ function invalidChat(body) {
   if (!body.summary || typeof body.summary !== 'object' || Array.isArray(body.summary)) return true;
   if (JSON.stringify(body.summary).length > MAX_SUMMARY_JSON) return true;
   if (body.userText.length > MAX_QUESTION) return true;
+  if (body.growthLog !== undefined) {
+    const log = body.growthLog;
+    if (!Array.isArray(log) || log.length > 10 || log.some(item =>
+      !item || !['task', 'note'].includes(item.kind) || typeof item.title !== 'string' ||
+      !item.title.trim() || item.title.length > 240)) return true;
+  }
   if (!Array.isArray(body.history) || body.history.length > 6) return true;
   return body.history.some(m => !m || !['user', 'act'].includes(m.role) || typeof m.text !== 'string' || m.text.length > MAX_HISTORY_TEXT);
 }
@@ -110,7 +116,7 @@ for (const kind of ['analysis', 'chat']) {
         prompt += '\n' + prompts.careerDataRules;
       }
       // 사용자 데이터는 시스템 지시문과 분리하여 전달합니다.
-      text = JSON.stringify({ report: body.summary, history: body.history, question: body.userText });
+      text = JSON.stringify({ report: body.summary, history: body.history, question: body.userText, growthLog: body.growthLog });
     }
     try {
       if (kind === 'analysis') {

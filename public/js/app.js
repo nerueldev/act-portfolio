@@ -144,7 +144,8 @@
   menuBtn.addEventListener('click', function(e){ e.stopPropagation();
     var open = menuPanel.classList.toggle('open'); menuPanel.inert = !open; menuBtn.setAttribute('aria-expanded', open?'true':'false'); });
   document.getElementById('resetSessionBtn').addEventListener('click', function(){
-    if(!window.confirm('입력 내용과 분석 결과, 상담 기록을 모두 초기화할까요?')) return;
+    if(!window.confirm('입력 내용과 분석 결과, 상담 기록과 모든 프로필의 실행 기록을 초기화할까요?')) return;
+    ACTGrowth.clearAll();
     state = createInitialState();
     invalidate();
     chat.restore({ persona:'coach' }, false);
@@ -485,6 +486,54 @@
   document.getElementById('msClose').addEventListener('click', closeMs);
   msModal.addEventListener('click', function(e){ if(!msCard.contains(e.target)) closeMs(); });
 
+  function bindGrowth(actions){
+    const key = ACTGrowth.profileKeyOf(sum);
+    const card = document.querySelector('#rBody .growth-card');
+    const toggles = document.querySelectorAll('#rBody [data-task-toggle]');
+    const input = card.querySelector('input');
+
+    function refresh(log){
+      let done = 0;
+      toggles.forEach((box, index) => {
+        const action = actions[index];
+        box.checked = log.tasks.some(t => t.title === action.title && t.type === action.type);
+        if(box.checked) done++;
+      });
+      card.querySelector('h3').textContent = '추천 과제 완료 '+done+' / '+actions.length;
+      const entries = [
+        ...log.tasks.map(t => ({ date:t.doneAt, text:'완료 · '+t.title })),
+        ...log.notes.map((n, index) => ({ date:n.date, text:'메모 · '+n.text, index }))
+      ];
+      entries.sort((a,b) => Date.parse(b.date) - Date.parse(a.date));
+      card.querySelector('ul').innerHTML = entries.map(entry =>
+        '<li><time>'+fmtDate(new Date(entry.date))+'</time><span>'+esc(entry.text)+'</span>'
+        + (entry.index === undefined ? '' : '<button type="button" data-remove-note="'+entry.index+'" aria-label="메모 삭제">삭제</button>')+'</li>'
+      ).join('');
+    }
+
+    toggles.forEach((box, index) => {
+      box.onchange = () => refresh(ACTGrowth.toggleTask(key, actions[index]));
+    });
+    card.querySelector('form').onsubmit = function(e){
+      e.preventDefault();
+      if(!input.value.trim()) return input.focus();
+      refresh(ACTGrowth.addNote(key, input.value));
+      input.value = '';
+      input.focus();
+    };
+    card.querySelector('ul').onclick = function(e){
+      const button = e.target.closest('[data-remove-note]');
+      if(button) refresh(ACTGrowth.removeNote(key, Number(button.dataset.removeNote)));
+    };
+    card.querySelector('.growth-clear').onclick = function(){
+      if(!window.confirm('현재 프로필의 과제 완료 기록과 실행 메모를 모두 삭제할까요?')) return;
+      ACTGrowth.clearProfile(key);
+      refresh(ACTGrowth.getProfileLog(key));
+      toast('현재 프로필의 실행 기록을 삭제했어요');
+    };
+    refresh(ACTGrowth.getProfileLog(key));
+  }
+
   function renderResult(){
     if(!sum) return;
     var nick = state.nick.trim() || '러너';
@@ -513,7 +562,8 @@
       + '<h3>지금 바로 찾아볼 수 있는 활동이에요.</h3>'
       + (actions.length ? (recText ? '<p class="jtext">'+esc(recText)+'</p>' : '')
           + '<ul class="act-list">' + actions.map(function(a){
-              return '<li class="act-item"><span class="act-type">'+esc(a.type)+'</span>'
+              return '<li class="act-item"><label class="growth-toggle"><input type="checkbox" data-task-toggle aria-label="'+esc(a.title)+' 완료">완료</label>'
+                + '<span class="act-type">'+esc(a.type)+'</span>'
                 + '<b class="act-title">'+esc(a.title)+'</b>'
                 + (a.reason ? '<p class="act-why">'+esc(a.reason)+'</p>' : '') + '</li>';
             }).join('') + '</ul>'
@@ -521,7 +571,14 @@
       + '<p class="jnote">* 추천 활동은 입력한 희망 직무를 기준으로 AI가 고른 것이에요. 모집 일정과 세부 조건은 각 공식 사이트에서 꼭 확인해주세요.</p>'
       + '</div>';
 
+    html += '<div class="jcard growth-card"><div class="jk step"><i></i>RUNNING LOG · 나의 실행 기록</div>'
+      + '<h3 aria-live="polite"></h3>'
+      + '<form><input type="text" maxlength="200" aria-label="한 줄 실행 기록" placeholder="오늘 해본 일을 한 줄로 남겨보세요" required><button type="submit">추가</button></form>'
+      + '<ul aria-live="polite"></ul>'
+      + '<p class="jnote">실행 기록은 이 브라우저의 로컬 저장소(localStorage)에만 저장됩니다. 언제든 아래 버튼으로 삭제할 수 있어요.<br>AI 상담을 보낼 때 최근 완료 과제와 메모가 함께 전송됩니다.</p>'
+      + '<button class="growth-clear" type="button">실행 기록 삭제</button></div>';
     document.getElementById('rBody').innerHTML = html;
+    bindGrowth(actions);
 
     document.getElementById('srcNote').innerHTML =
       '이 기록은 <b>회원님이 직접 적어주신 내용</b>을 근거로 작성했어요. 경험과 강점, 해온 활동, AI 분석과 추천 활동을 구분해 보여드립니다.'

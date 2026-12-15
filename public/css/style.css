@@ -652,6 +652,18 @@ body:has(#view-ai-chat.active) .toast.on{ transform:translate(-50%,0); }
 .act-type{ display:inline-block; font-size:11px; font-weight:800; color:var(--ember-deep); background:var(--ember-soft); border-radius:var(--r-pill); padding:2px 9px; }
 .act-title{ display:block; margin-top:8px; font-size:16px; font-weight:800; letter-spacing:-.03em; color:var(--ink); line-height:1.45; }
 .jcard .act-why{ margin-top:4px; font-size:13.5px; line-height:1.65; }
+.growth-toggle{ float:right; display:flex; align-items:center; gap:5px; font-size:13px; font-weight:700; cursor:pointer; }
+.growth-toggle input{ margin:0; width:17px; height:17px; accent-color:var(--ember); }
+.growth-toggle input:focus-visible,.growth-card input:focus-visible{ outline:2px solid var(--ember); outline-offset:2px; }
+.growth-card form{ display:flex; gap:8px; margin:14px 0; }
+.growth-card input{ flex:1; min-width:0; padding:10px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--paper); font-size:14px; }
+.growth-card form button{ background:var(--ink); color:var(--paper); padding:0 16px; border-radius:var(--r-sm); font-size:14px; font-weight:700; }
+.growth-card ul{ margin:0; padding:0; list-style:none; }
+.growth-card li{ display:flex; align-items:baseline; gap:10px; border-top:1px solid var(--line); padding:10px 0; font-size:14px; overflow-wrap:anywhere; }
+.growth-card li span{ flex:1; }
+.growth-card time{ white-space:nowrap; font-size:12px; color:var(--ink-70); }
+.growth-card li button,.growth-clear{ color:var(--ember-deep); font-size:13px; padding:4px 0; }
+.growth-clear{ margin-top:8px; font-weight:700; }
 /* AI 튜터 말투 선택 */
 .typing-lb{ display:block; margin-top:6px; font-size:12.5px; color:var(--ink-45); }
 .typing-lb:empty{ display:none; }

@@ -141,6 +141,25 @@ test('direct profile values and confirmed edits carry through summary, report an
   assert.doesNotMatch(report.analysis + reply.text, /미입력|도시환경공학|졸업 유예|OPIc|GIS/);
 });
 
+test('demo chat follows the latest growth entry without treating notes as completed tasks', async () => {
+  const task = { kind: 'task', title: '캠페인 분석', date: '2026-01-10' };
+  const note = { kind: 'note', title: '설문 문항 고민 중', date: '2026-01-11' };
+  const progress = await ask({ ...chat, growthLog: [task] });
+  assert.match(progress.text, /캠페인 분석.*완료.*다음/);
+  const followUp = await ask({ ...chat, growthLog: [task, note] });
+  assert.match(followUp.text, /설문 문항 고민 중.*기록.*이번 주/);
+  assert.doesNotMatch(followUp.text, /설문 문항 고민 중.*완료/);
+});
+
+test('demo chat rejects malformed growth logs', async () => {
+  const task = { kind: 'task', title: '지원서 작성' };
+  for (const growthLog of [null, {}, Array(11).fill(task), [null], [{ ...task, kind: 'plan' }],
+    [{ ...task, title: 1 }], [{ ...task, title: '' }], [{ ...task, title: '가'.repeat(241) }]]) {
+    const response = await post('chat', { ...chat, growthLog });
+    assert.equal(response.status, 400);
+  }
+});
+
 test('demo chat rejects malformed history before returning a demo reply', async () => {
   const response = await post('chat', { ...chat, history: [{ role: 'user', text: 42 }] });
   assert.equal(response.status, 400);
