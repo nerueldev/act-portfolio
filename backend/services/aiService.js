@@ -10,7 +10,6 @@ function timeoutMs() {
 }
 
 // 웹 검색은 검색 시간이 더해져 일반 응답보다 오래 걸립니다.
-// 직무 데이터(≤7초) + 검색(≤60초) + 대체 응답(≤50초)이 vercel.json의 maxDuration(120초) 안에 들어오도록 상한을 둡니다.
 function searchTimeoutMs() {
   return Math.min(60000, Math.max(5000, Number(process.env.SEARCH_TIMEOUT_MS) || 60000));
 }
@@ -186,21 +185,21 @@ async function generate(userText, systemText, jsonMode, context = {}, ms = timeo
 }
 
 // Responses API 응답에서 답변 본문과 출처를 꺼냅니다.
-// 게이트웨이·모델에 따라 출처 위치가 달라 url_citation 주석, 중첩된 url_citation, 검색 호출의 sources를 모두 확인합니다.
 function extractResponses(data) {
   const output = data?.output || [];
   const contents = output.filter(o => o.type === 'message').flatMap(o => o.content || []);
   const text = (typeof data?.output_text === 'string' && data.output_text.trim())
     || contents.filter(c => c.type === 'output_text').map(c => c.text || '').join('').trim();
   // 실제로 본문에 인용된 출처만 씁니다. 검색만 하고 인용하지 않은 페이지는 근거가 아니어서 넣지 않습니다.
-  const sources = contents.flatMap(c => c.annotations || [])
-    .filter(a => a.type === 'url_citation')
+  const sources = contents.filter(c => c.type === 'output_text').flatMap(c => c.annotations || [])
+    .filter(a => a?.type === 'url_citation')
     .map(a => a.url_citation || a)
+    .filter(a => typeof a.url === 'string')
     .map(a => ({ title: a.title, url: a.url }));
   return { text, sources };
 }
 
-// 웹 검색을 쓰는 상담 응답입니다. 모델이 검색을 지원하지 않거나 검색이 늦으면 일반 응답으로 대체합니다.
+// 검색 실패 시 근거 없는 공고를 생성하지 않고 서버의 고정 안내로 대체합니다.
 async function generateWithSearch(userText, systemText, context = {}) {
   if (!webSearchEnabled()) return { ...(await generate(userText, systemText, true, context)), sources: [] };
   const started = Date.now();
@@ -222,8 +221,8 @@ async function generateWithSearch(userText, systemText, context = {}) {
     return { ...finish(text, true, context), sources };
   } catch (err) {
     if (['AUTH', 'QUOTA', 'NETWORK', 'CONFIG', 'NOT_FOUND'].includes(err.code)) throw err;
-    console.warn('[ACT] 웹 검색 응답 실패 → 일반 응답으로 대체:', err.code || err.name, Date.now() - started, 'ms');
-    return { ...(await generate(userText, systemText, true, context)), sources: [] };
+    console.warn('[ACT] 웹 검색 응답 실패 → 안내로 대체:', err.code || err.name, Date.now() - started, 'ms');
+    return { searchStatus: 'fallback', sources: [] };
   }
 }
 

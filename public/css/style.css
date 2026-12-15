@@ -176,6 +176,8 @@ textarea:focus-visible,input:focus-visible{ outline:none; }
 .flag-mark{ width:32px; height:32px; margin:0 auto 18px; border-radius:4px;
   background:conic-gradient(var(--ink) 25%,transparent 0 50%,var(--ink) 0 75%,transparent 0) 0 0/16px 16px; background-color:var(--card); border:2px solid var(--ink); }
 .ft{ padding:22px var(--gut) 40px; border-top:1px solid var(--line); }
+.eval-link{color:var(--ink);font-size:13px;font-weight:700;padding:12px 0;text-underline-offset:4px}
+.eval-link:hover,.eval-link:focus-visible{color:var(--ember-deep);text-decoration:underline}
 .ft-row{ display:flex; align-items:center; justify-content:space-between; }
 .ft small{ font-size:10.5px; font-weight:700; letter-spacing:.14em; color:var(--ink-45); }
 

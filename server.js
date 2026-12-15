@@ -1,6 +1,8 @@
 // Vercel이 직접 감지하는 Express 진입점
 const express = require('express');
 const backend = require('./backend/server');
+// Public entry point is demo-only, even with development credentials present.
+backend.locals.demoOnly = true;
 const app = express();
 app.disable('x-powered-by');
 app.use(backend);

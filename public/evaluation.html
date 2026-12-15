@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<link rel="icon" href="/assets/logo.jpg" />
+<title>ACT · 오프라인 평가 기록판</title>
+<link rel="stylesheet" href="/css/evaluation.css" />
+</head>
+<body>
+<a class="ev-skip" href="#evMain">본문으로 건너뛰기</a>
+
+<header class="ev-hd">
+  <div class="ev-shell ev-hd-in">
+    <a class="ev-logo" href="/" aria-label="ACT 홈으로 이동">
+      <span class="ev-logo-mark">ACT<span class="dot">.</span></span>
+      <span class="ev-logo-sub">AI Career Tutor</span>
+    </a>
+    <a class="ev-home" href="/">홈으로 <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+
+<main class="ev-shell" id="evMain" tabindex="-1">
+  <section class="ev-hero" aria-labelledby="evTitle">
+    <p class="ev-eyebrow"><i aria-hidden="true"></i>OFFLINE EVAL · 기록판</p>
+    <h1 id="evTitle">상담 응답 <em>오프라인 평가</em></h1>
+    <p class="ev-lead">합성 질문으로 검색이 필요한지, 진로가 정해졌는지, 답변이 정해진 형식을 따르는지 확인했습니다. <b>실제 AI 답변의 정확도는 측정하지 않았습니다.</b></p>
+    <dl class="ev-meta" id="evMeta">
+      <div><dt>데이터셋 버전</dt><dd id="mVersion">—</dd></div>
+      <div><dt>실행 방식</dt><dd id="mMode">—</dd></div>
+      <div><dt>실행 환경</dt><dd id="mNode">로컬 Node.js 22</dd></div>
+      <div><dt>측정일 · 한국 시간</dt><dd id="mDate">—</dd></div>
+    </dl>
+  </section>
+
+  <details class="ev-limits">
+    <summary class="ev-k">측정 방법과 한계 보기</summary>
+    <ol class="ev-limit-list">
+      <li><span class="lk">로컬 데모</span><span class="lv">Node.js 22에서 데모 모드로 연 임시 서버(127.0.0.1)에 문항을 하나씩 보낸 결과입니다. 배포 환경 성능이 아닙니다.</span></li>
+      <li><span class="lk">합성 문항</span><span class="lv">평가용으로 만든 질문만 사용했습니다. 실제 상담 기록은 포함하지 않았습니다.</span></li>
+      <li><span class="lk">외부 호출 0회</span><span class="lv">실제 웹 검색, 외부 AI(LLM), 공공 API를 호출하지 않았습니다. 답변은 데모용 예시 응답입니다.</span></li>
+      <li><span class="lk">보는 것</span><span class="lv">‘검색 필요’·‘진로 미정’ 라우팅 판정이 기대값과 같은지, 응답이 정해진 형식(본문 길이, 추천 질문, 멘토 여부, 출처 배열)을 갖췄는지만 봅니다.</span></li>
+      <li class="no"><span class="lk">보지 않는 것</span><span class="lv">답변 내용의 사실성, 출처의 정확성, 상담 품질은 측정하지 않았습니다. <b>통과가 정답을 뜻하지 않으며, 사람의 검토를 대신하지 않습니다.</b></span></li>
+    </ol>
+  </details>
+
+  <p class="ev-status" id="evStatus" role="status" aria-live="polite">평가 결과를 불러오는 중…</p>
+
+  <div id="evBoard" hidden>
+    <section class="ev-sec" aria-labelledby="scoreTitle">
+      <h2 id="scoreTitle" class="ev-k">SCOREBOARD · 전체 기록</h2>
+      <div class="ev-score" id="evScore"></div>
+      <p class="ev-note" id="evScoreNote"></p>
+    </section>
+
+    <section class="ev-sec" aria-labelledby="lapTitle">
+      <h2 id="lapTitle" class="ev-k">SPLITS · 응답 시간 (로컬 데모)</h2>
+      <div class="ev-splits" id="evSplits"></div>
+      <p class="ev-note">요청 시작부터 응답 검사까지 걸린 시간입니다. 실패 문항을 포함하며, 실제 AI·검색을 거치는 서비스 지연과는 비교할 수 없습니다.</p>
+    </section>
+
+    <section class="ev-sec" aria-labelledby="laneTitle">
+      <div class="ev-sec-head">
+        <h2 id="laneTitle" class="ev-k">LANES · 범주별 기록</h2>
+        <p class="ev-hint">범주를 선택하면 해당 질문만 표시됩니다. 다시 선택하면 전체가 보입니다.</p>
+      </div>
+      <div class="ev-legend" aria-hidden="true"><span class="lg pass">통과</span><span class="lg fail">실패</span></div>
+      <div class="ev-lanes" id="evLanes" role="group" aria-label="범주별 필터"></div>
+    </section>
+
+    <section class="ev-sec" aria-labelledby="listTitle">
+      <div class="ev-sec-head">
+        <h2 id="listTitle" class="ev-k">LOG · 문항 기록</h2>
+        <p class="ev-hint">각 질문에 표시된 검색 필요 여부와 진로 상태는 프로그램의 판정 결과입니다.</p>
+      </div>
+      <div class="ev-toolbar">
+        <div class="ev-seg" id="evSeg" role="group" aria-label="결과로 거르기">
+          <button type="button" data-status="all" aria-pressed="true">전체</button>
+          <button type="button" data-status="failed" aria-pressed="false">실패만</button>
+          <button type="button" data-status="passed" aria-pressed="false">통과만</button>
+        </div>
+        <div class="ev-filter" id="evFilter" hidden>
+          <span class="ev-filter-lb" id="evFilterLb"></span>
+          <button type="button" class="ev-clear" id="evClear">범주 해제 <span aria-hidden="true">×</span></button>
+        </div>
+      </div>
+      <p class="ev-count" id="evCount" role="status" aria-live="polite"></p>
+      <ol class="ev-list" id="evList"></ol>
+      <p class="ev-empty" id="evEmpty" hidden>조건에 맞는 문항이 없습니다.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="ev-ft">
+  <div class="ev-shell ev-ft-in">
+    <span class="ev-logo-mark small">ACT<span class="dot">.</span></span>
+    <small>ACT · OFFLINE EVALUATION</small>
+  </div>
+</footer>
+
+<script src="/js/evaluation.js"></script>
+</body>
+</html>

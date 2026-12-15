@@ -222,7 +222,9 @@ for (const mode of [undefined, 'true', 'false']) {
     assert.equal(response.status, 200);
     const health = await response.json();
     assert.equal(health.demoMode, true);
-    assert.equal(health.aiGateway, hasKey);
+    assert.equal(health.aiGateway, false); // Reports active capabilities, not installed credentials.
+    assert.equal(health.webSearch, false);
+    assert.equal(health.careerApi, false);
 
     const previous = [];
     for (const profile of profiles) await checkProfile(profile, previous);

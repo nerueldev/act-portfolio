@@ -86,6 +86,8 @@ test('일반·검색 404는 경로와 모델만 진단하고 사용자에게 502
     const { status, data } = await chat(question);
     assert.equal(status, 502);
     assert.equal(data.code, 'NOT_FOUND');
+    assert.match(data.error, /다시 시도/);
+    assert.equal(data.text, undefined);
     assert.doesNotMatch(data.error, /test-key|test-model|internal detail|gateway/);
   }
   assert.equal(upstream.mock.callCount(), 2);
@@ -123,8 +125,9 @@ test('활동·자격증·인턴 질문은 웹 검색으로 보내고 직무 사�
 });
 
 test('조언 질문은 검색 없이 일반 응답으로 처리한다', async () => {
-  const { status } = await chat('자기소개서 첫 문장 어떻게 써?');
+  const { status, data } = await chat('자기소개서 첫 문장 어떻게 써?');
   assert.equal(status, 200);
+  assert.equal(data.searchStatus, 'not_requested');
   assert.ok(aiCall().url.endsWith('/chat/completions'));
 });
 
@@ -188,5 +191,73 @@ test('프롬프트에 한국 기준 오늘 날짜를 넣고, 마감이 지난 �
   assert.ok(!data.text.includes('지난 서포터즈'));
   assert.ok(data.text.includes('- 다음 해 서포터즈 (B사) · 모집기간 2099-01-01 ~ 2099-02-01'));
   assert.deepEqual(data.sources.map(s => s.url), ['https://linkareer.com/activity/2']);
+  assert.equal(data.searchStatus, 'cited');
   assert.equal(data.suggestions.length, 2);
+});
+
+const modelReply = JSON.stringify({
+  reply: '가상기업 인턴 모집 중이에요. [지원](https://fake.invalid/apply)',
+  suggestions: ['https://fake.invalid 확인할까요?'], mentor: true,
+  sources: [{ title: '가상기업', url: 'https://fake.invalid/jobs' }]
+});
+
+function assertNotice({ status, data }, expected) {
+  assert.equal(status, 200);
+  assert.equal(data.searchStatus, expected);
+  assert.match(data.text, /공식 공고.*확인/);
+  assert.doesNotMatch(JSON.stringify(data), /가상기업|https?:|모집 중|internal detail/);
+  assert.deepEqual(data.sources, []);
+  assert.deepEqual(data.suggestions, []);
+  assert.equal(data.mentor, false);
+}
+
+test('인용이 없거나 주소 정리 후 제목만 남으면 모델 공고와 링크를 숨긴다', async () => {
+  for (const citations of [[], [{ title: '공고', url: 'javascript:void(0)' }]]) {
+    searchReply = { text: modelReply, citations };
+    const response = await chat('인턴 공고');
+    assertNotice(response, 'unverified');
+    assert.match(response.data.text, /출처를 확인하지 못/);
+  }
+});
+
+test('인용이 있어도 본문·추천질문·모델 출처의 별도 주소를 노출하지 않는다', async () => {
+  searchReply = { text: modelReply, citations: [{ url_citation: { title: '공고', url: 'https://official.invalid/jobs?utm_source=test' } }] };
+  const { data } = await chat('인턴 공고');
+  assert.equal(data.searchStatus, 'cited');
+  assert.deepEqual(data.sources, [{ title: '공고', url: 'https://official.invalid/jobs' }]);
+  assert.doesNotMatch(JSON.stringify(data), /fake\.invalid/);
+});
+
+test('유일한 인용이 마감된 공고이면 남은 모집 문구도 숨긴다', async () => {
+  searchReply = {
+    text: '가상기업 모집 중이에요.\n■ 인턴 | 지난 인턴십 | A사 | 모집기간 2020-01-01 | 대학생 | 실습\n■ 인턴 | 가상기업 | B사 | 모집기간 2099-01-01 | 대학생 | 실습',
+    citations: [{ title: '지난 인턴십 공고', url: 'https://expired.invalid/jobs' }]
+  };
+  const response = await chat('인턴 공고');
+  assertNotice(response, 'unverified');
+  assert.match(response.data.text, /마감/);
+});
+
+test('검색 오류와 시간 초과는 일반 모델 재호출 없이 재시도 안내로 대체한다', async t => {
+  const upstream = t.mock.method(global, 'fetch', async () => new Response('internal detail', { status: 500 }));
+  assertNotice(await chat('인턴 공고'), 'fallback');
+  upstream.mock.mockImplementation(async () => { throw new DOMException('internal detail', 'TimeoutError'); });
+  const response = await chat('인턴 공고');
+  assertNotice(response, 'fallback');
+  assert.match(response.data.text, /검색.*실패.*다시 시도/);
+  assert.equal(upstream.mock.callCount(), 2);
+  const ordinary = await chat('자소서 첫 문장');
+  assert.equal(ordinary.status, 504);
+  assert.equal(ordinary.data.code, 'TIMEOUT');
+});
+
+test('검색이 필요한 질문에 검색이 꺼져 있으면 모델에 추측을 요청하지 않는다', async () => {
+  const previous = process.env.WEB_SEARCH;
+  try {
+    process.env.WEB_SEARCH = 'false';
+    assertNotice(await chat('인턴 공고'), 'fallback');
+    assert.equal(calls.length, 0);
+  } finally {
+    process.env.WEB_SEARCH = previous;
+  }
 });

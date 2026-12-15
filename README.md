@@ -3,9 +3,9 @@
 인천대학교 사회과학대학 학생 비교과 프로그램「Social Science Meets AI」 출품작<br>
 4인 팀 공동 기획 · 개발 주도
 
-**버전 2.0.0-beta.3** — Node.js 22에서 `npm ci` 후 `npm start`로 실행합니다. 기본값은 **오프라인 데모 모드**로, 외부 AI·웹 검색·공공 API를 호출하지 않고 예시 상담을 제공합니다. 실시간 모드는 `DEMO_MODE=false`와 `FACTCHAT_API_KEY`를 함께 지정해야만 켜집니다.
+**버전 2.0.0-beta.4** — Node.js 22에서 `npm ci` 후 `npm start`로 실행합니다. 기본값은 **오프라인 데모 모드**로, 외부 AI·웹 검색·공공 API를 호출하지 않고 예시 상담을 제공합니다. 공개 진입점 `server.js`는 키와 환경변수 설정에 관계없이 데모로만 동작합니다.
 
-> **공개 상태 안내**: 2.0.0-beta.3의 실시간(유료) AI 상담 품질 평가와 공개 릴리스는 **최종 검토 대기 중**입니다. 현재 확인된 것은 오프라인 데모·합성 데이터셋 드라이런·회귀 테스트 결과뿐이며, 1.x 시점의 12문항 측정치는 2.0 결과로 쓰지 않습니다.
+> **공개 상태 안내**: 2.0.0-beta.4의 실시간(유료) AI 상담 품질 평가와 공개 릴리스는 **최종 검토 대기 중**입니다. 현재 확인된 것은 오프라인 데모·합성 데이터셋 드라이런·회귀 테스트 결과뿐이며, 1.x 시점의 12문항 측정치는 2.0 결과로 쓰지 않습니다.
 
 ACT는 사용자의 경험과 강점을 정리하고, 희망 진로에 맞는 활동 정보와 AI 상담을 제공하는 커리어 튜터 플랫폼입니다. 2.0에서는 추천받은 과제를 실행하고 메모를 남기면 그 기록이 다음 상담에 이어지는 **성장 기록 루프**를 더했습니다.
 
@@ -44,16 +44,17 @@ npm start                # http://127.0.0.1:3000 , DEMO_MODE 기본값 = 데모
 `GET /api/health`에서 `"demoMode": true`면 데모 모드입니다.
 
 ```json
-{ "ok": true, "demoMode": true, "aiGateway": false, "careerApi": false, "webSearch": true, "careerDataIntegrated": false }
+{ "ok": true, "demoMode": true, "aiGateway": false, "careerApi": false, "webSearch": false, "careerDataIntegrated": false }
 ```
 
-실시간 모드로 전환하려면 `.env.example`을 `.env`로 복사한 뒤 `FACTCHAT_API_KEY`와 `DEMO_MODE=false`를 **둘 다** 지정합니다. 둘 중 하나라도 빠지면 데모로 동작합니다. 실시간 모드에서는 AI 게이트웨이와 웹 검색 비용이 발생합니다.
+홈 하단의 **데모 평가 결과** 또는 [로컬 평가 화면](http://127.0.0.1:3000/evaluation.html)에서 9개 범주의 결과와 문항을 확인할 수 있습니다. 54건 통과는 분기와 응답 형식 검사 결과입니다. 실제 AI의 답변 정확도와 검색 품질은 아직 측정하지 않았습니다.
 
 | 명령 | 내용 |
 | --- | --- |
 | `npm start` | 로컬 서버 실행 |
 | `npm run test:browser` | 설치된 Chrome에서 예시 3종·직접 입력·탭 격리·새로고침·초기화 검사 (외부 폰트 CSS 대체) |
 | `npm run audit:history` | 현재 브랜치 이력의 기존 인물 이미지 경로 검사. 발견 시 공개 보류 |
+| `npm run eval:snapshot` | Node 22에서 오프라인 평가 화면용 JSON 재생성 |
 | `npm test` | 상담·마감·데모·E2E·평가·프론트 모듈·성장 기록·품질 회귀 테스트 (실제 키 불필요) |
 | `npm run check` | 서버·프론트·스크립트·테스트 JS 문법 검사 |
 | `npm run eval:dry` | 54문항 합성 데이터셋 오프라인 드라이런 (외부 호출·과금 0회) |
@@ -102,7 +103,7 @@ tests/                            회귀 테스트 (node --test)
   - 세션 초기화 버튼: 입력·분석·상담 기록과 **모든 프로필의 성장 기록**을 확인 후 지웁니다.
   - 저장소를 쓸 수 없는 환경에서는 메모리에만 두고 새로고침 시 사라집니다.
 
-## AI 상담 동작
+## 실시간 AI 상담 설계 (공개 데모에서 비활성화)
 
 1. **진로 판별**: `summary.job`에 직무 키워드가 있으면 명확, "모르겠음·미정" 등만 있으면 불명확으로 보고 프롬프트를 고릅니다.
 2. **웹 검색 여부**: 질문이 `NEEDS_SEARCH`(`backend/server.js`)에 걸리면 Responses API의 `web_search` 도구를 씁니다. 긴 붙여넣기는 첫 줄·마지막 줄의 요청 문장만 봅니다.
@@ -131,11 +132,11 @@ tests/                            회귀 테스트 (node --test)
    | 대외활동 · 공모전 · 인턴·채용 | 항목과 그 출처를 지움 |
    | 자격증 · 교육과정 | 지우지 않고 "다음 회차(기수) 공고에서 확인 필요"로 바꾸고 회차 표기를 뗌 |
 
-8. **출처**: 본문 속 링크와 인용(url_citation)을 걷어내 답변 아래 출처 목록(최대 5개)으로 모읍니다. `http`/`https`가 아니거나 사용자 정보가 든 URL은 버립니다.
+8. **출처**: 게이트웨이 인용(url_citation)만 답변 아래 출처 목록(최대 5개)에 표시합니다. `http`/`https`가 아니거나 사용자 정보가 든 URL은 버립니다.
 
-검색이 실패하거나 시간을 넘기면 일반 응답으로 자동 대체됩니다.
+검색이 실패하거나 인용 근거가 남지 않으면 공고를 숨기고 공식 공고 확인을 안내합니다. 인용이 있어도 각 주장의 사실성까지 보장하지 않습니다.
 
-## 환경변수
+## 내부 평가용 환경변수
 
 `.env.example`을 참고합니다. 실제 키가 담긴 `.env`는 Git에 커밋하지 않습니다.
 
@@ -144,7 +145,7 @@ tests/                            회귀 테스트 (node --test)
 | `DEMO_MODE` | `true` | `false`이고 `FACTCHAT_API_KEY`가 있을 때만 실시간 모드 |
 | `FACTCHAT_API_URL` | `https://factchat-cloud.mindlogic.ai/v1/gateway` | AI 게이트웨이 |
 | `FACTCHAT_API_KEY` | (실시간 모드 필수) | AI 게이트웨이 키 |
-| `FACTCHAT_MODEL` | `gpt-5.6-luna` | 사용 모델 (게이트웨이 404 시 서버 로그에 경로·모델 진단 출력) |
+| `FACTCHAT_MODEL` | 미설정 | 사용 모델 (게이트웨이 404 시 서버 로그에 경로·모델 진단 출력) |
 | `WEB_SEARCH` | `true` | 상담 웹 검색 사용 여부 |
 | `CAREER_API` | `false` | 공공 직무 API 4종 사용 여부 |
 | `CAREER_CACHE_TTL_MS` | 600000 | 공공 API 결과 캐시 유지 시간 (`0`이면 끔, 인스턴스별 최대 50건) |
@@ -155,7 +156,7 @@ tests/                            회귀 테스트 (node --test)
 
 공공 API 키: `ONTONG_CAREER_API_*`, `CAREERNET_API_*`, `NCS_LEARNING_API_*`, `HRDKOREA_NCS_API_*` (`CAREER_API=true`일 때만 사용)
 
-타임아웃 합계(공공 API + 검색 + 대체 응답)는 `vercel.json`의 `maxDuration`(120초)보다 작아야 합니다.
+타임아웃 합계(공공 API + 검색)는 `vercel.json`의 `maxDuration`(120초)보다 작아야 합니다.
 
 ## 공공 직무 API
 
@@ -166,7 +167,7 @@ tests/                            회귀 테스트 (node --test)
 - `npm test`: `fetch`를 가로채 FactChat·공공 API 없이 상담 라우팅·프롬프트·마감 필터·데모 응답·요청 제한·404·성장 기록·프론트 모듈·URL 정리·캐시를 검증하고, 데모 서버로 E2E 흐름을 확인합니다.
 - `npm run eval:dry`: `eval/dataset-v2.json`의 합성 문항 54개(9개 범주 × 6건, 실명·개인정보·실제 상담 기록 없음)를 데모 서버에 보내 응답 형식과 라우팅(진로 판별·검색 여부) 일치율을 봅니다. 회귀 기준은 실패 0건, 라우팅 100%입니다. 외부 호출과 과금은 없으며, **모델 답변의 사실성이나 실제 검색 품질을 측정하는 값은 아닙니다.**
 - `npm run audit:public`: 공개 전에 비밀값·실명 자산·승인되지 않은 공개 파일을 점검합니다.
-- **실시간 유료 평가**: 2.0.0-beta.3 기준으로 아직 실행하지 않았으며 최종 검토 후 별도 승인으로 진행합니다. 실행 조건·채점 루브릭·수동 표본은 [docs/EVALUATION.md](docs/EVALUATION.md)에 있습니다.
+- **실시간 유료 평가**: 2.0.0-beta.4 기준으로 아직 실행하지 않았으며 최종 검토 후 별도 승인으로 진행합니다. 실행 조건·채점 루브릭·수동 표본은 [docs/EVALUATION.md](docs/EVALUATION.md)에 있습니다.
 
 1.x 시점(2026-10-23)의 12문항 측정 기록은 [docs/CHANGELOG.md](docs/CHANGELOG.md)에 참고용으로만 남아 있으며 2.0 결과가 아닙니다.
 

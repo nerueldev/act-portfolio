@@ -151,3 +151,50 @@ test('Chrome: isolated demo profiles, growth, reload, chat and reset', async t =
   ]), [null,null,null]);
   assert.deepEqual(errors, []);
 });
+
+test('Chrome: offline evaluation totals, keyboard filters and mobile layout', async t => {
+  const snapshot = require('../public/evaluation.json');
+  const server = app.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  t.after(() => server.close());
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const browser = await chromium.launch({channel:'chrome'});
+  t.after(() => browser.close());
+  for (const width of [375,1440]) {
+    const page = await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
+    page.setDefaultTimeout(4500);
+    const errors = [];
+    page.on('pageerror', err => errors.push(err.message));
+    await page.route('**/*', route => new URL(route.request().url()).origin === origin ?
+      route.continue() : route.fulfill({contentType:'text/css',body:''}));
+    await page.goto(origin);
+    await page.locator('.eval-link').click();
+    await page.waitForSelector('#evBoard');
+    const ids = () => page.locator('#evList .row-id').allTextContents();
+    assert.deepEqual(await ids(), snapshot.cases.map(row=>row.id));
+    assert.deepEqual(await page.locator('#evSplits .v').allTextContents(),
+      ['avg','p50','p95','max'].map(k => snapshot.latencyMs[k]+'ms'));
+    const lanes = page.locator('#evLanes button');
+    assert.equal(await lanes.count(),Object.keys(snapshot.byCategory).length);
+    for(const [category, stats] of Object.entries(snapshot.byCategory)){
+      const lane = page.locator('[data-category="' + category + '"]');
+      assert.equal(await lane.locator('.lane-num b').textContent(),stats.passed+'/'+stats.total);
+      await lane.press('Enter');
+      assert.equal(await lane.getAttribute('aria-pressed'),'true');
+      assert.deepEqual(await ids(),snapshot.cases.filter(c => c.category === category).map(c=>c.id));
+    }
+    await page.click('#evClear');
+    await page.click('[data-status="failed"]');
+    assert.equal((await ids()).length, snapshot.failed);
+    await page.click('[data-status="all"]');
+    await page.locator('.ev-more').first().click();
+    assert.equal(await page.locator('.ev-more').first().getAttribute('aria-expanded'),'true');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.route('**/evaluation.json',route => route.fulfill({json:{...snapshot,mode:'live'}}));
+    await page.reload();
+    await page.getByText('오프라인 평가 기록을 확인할 수 없습니다.').waitFor();
+    assert.ok(await page.locator('#evBoard').isHidden());
+    assert.deepEqual(errors,[]);
+    await page.close();
+  }
+});

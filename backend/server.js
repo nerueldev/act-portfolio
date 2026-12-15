@@ -10,7 +10,7 @@ const { demoResponse } = require('./services/demo');
 const { createRateLimiter } = require('./services/rateLimit');
 const limitRequests = createRateLimiter({ windowMs: process.env.RATE_LIMIT_WINDOW_MS, max: process.env.RATE_LIMIT_MAX });
 function demoMode() {
-  return String(process.env.DEMO_MODE).trim().toLowerCase() !== 'false' || !process.env.FACTCHAT_API_KEY?.trim();
+  return app.locals.demoOnly === true || String(process.env.DEMO_MODE).trim().toLowerCase() !== 'false' || !process.env.FACTCHAT_API_KEY?.trim();
 }
 const app = express();
 app.disable('x-powered-by');
@@ -19,10 +19,10 @@ app.use(express.json({ limit: '128kb' }));
 app.get('/api/health', (req, res) => res.json({
   ok: true,
   demoMode: demoMode(),
-  aiGateway: Boolean(process.env.FACTCHAT_API_KEY?.trim()),
-  careerApi: careerApiEnabled(),
-  webSearch: webSearchEnabled(),
-  careerDataIntegrated: ['ONTONG_CAREER_API_KEY', 'CAREERNET_API_KEY', 'NCS_LEARNING_API_KEY', 'HRDKOREA_NCS_API_KEY'].every(key => Boolean(process.env[key]?.trim()))
+  aiGateway: !demoMode() && Boolean(process.env.FACTCHAT_API_KEY?.trim()),
+  careerApi: !demoMode() && careerApiEnabled(),
+  webSearch: !demoMode() && webSearchEnabled(),
+  careerDataIntegrated: !demoMode() && ['ONTONG_CAREER_API_KEY', 'CAREERNET_API_KEY', 'NCS_LEARNING_API_KEY', 'HRDKOREA_NCS_API_KEY'].every(key => Boolean(process.env[key]?.trim()))
 }));
 
 // 진로가 정해지지 않았다는 표현만 불명확으로 봅니다.
@@ -86,6 +86,18 @@ function validateChat(parsed) {
   return typeof parsed.reply === 'string' && Boolean(parsed.reply.trim());
 }
 
+function searchNotice(searchStatus, expired = false) {
+  const reason = searchStatus === 'fallback'
+    ? '웹 검색에 실패해 최신 정보를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.'
+    : expired ? '마감된 항목을 제외하니 확인할 수 있는 출처가 남지 않았어요.'
+      : '웹 검색 결과에서 최신 정보를 뒷받침할 출처를 확인하지 못했어요.';
+  return {
+    searchStatus,
+    text: `${reason} 링커리어·사람인이나 주최 기관의 공식 공고에서 신청 기간과 자격 요건을 직접 확인해 주세요.`,
+    sources: [], suggestions: [], mentor: false
+  };
+}
+
 function limitLiveRequests(req, res, next) {
   return demoMode() ? next() : limitRequests(req, res, next);
 }
@@ -109,7 +121,8 @@ for (const kind of ['analysis', 'chat']) {
       const job = String(body.summary.job || '').trim();
       const unclear = isCareerUnclear(job);
       // 웹 검색 규칙은 이번 질문에 검색을 쓸 때만 붙입니다. 말투는 허용된 페르소나만 반영합니다.
-      search = webSearchEnabled() && needsSearch(body.userText);
+      search = needsSearch(body.userText);
+      if (search && !webSearchEnabled()) return res.json(searchNotice('fallback'));
       prompt = [unclear ? prompts.unclearCareerPrompt : prompts.clearCareerPrompt,
         ...(search ? [prompts.webSearchRules, prompts.searchFormat] : []),
         prompts.personaRule(body.persona),
@@ -132,19 +145,24 @@ for (const kind of ['analysis', 'chat']) {
       const started = Date.now();
       const result = search ? await generateWithSearch(text, prompt, context) : await generate(text, prompt, true, context);
       console.log('[ACT] 상담 응답', search ? '(웹 검색)' : '(일반)', Date.now() - started, 'ms');
+      if (result.searchStatus === 'fallback') return res.json(searchNotice('fallback'));
       const parsed = result.parsed;
       // 마감이 지난 추천 항목은 모델이 규칙을 어겨도 화면에 나가지 않게 서버에서 지우고, 그 항목의 출처도 뺍니다.
-      const dated = dropExpired(parsed ? parsed.reply : result.text, today);
+      const rawReply = parsed ? parsed.reply : result.text;
+      const dated = dropExpired(rawReply, today);
       if (dated.removed.length) console.log('[ACT] 마감 지난 항목 제외', dated.removed.length, '건');
       const keep = keepSource(dated);
-      // 출처는 본문에 섞지 않고 sources 하나로 모아 화면 아래에만 보여줍니다.
-      const { reply, sources } = collectSources(dated.text, {
-        model: Array.isArray(parsed?.sources) ? parsed.sources.filter(keep) : [],
-        cited: (result.sources || []).filter(keep)
-      });
+      // 본문 링크나 모델의 sources가 게이트웨이 인용으로 섞이지 않도록 따로 정리합니다.
+      const { reply } = collectSources(dated.text);
+      const sources = collectSources('', { cited: (result.sources || []).filter(keep) }).sources.filter(s => s.url);
+      const allExpired = dated.removed.length > 0 && dated.removed.length === rawReply.match(/^\s*■/gm)?.length;
+      if (search && (!sources.length || allExpired || !reply)) {
+        return res.json(searchNotice('unverified', dated.removed.length > 0));
+      }
       res.json({
+        searchStatus: search ? 'cited' : 'not_requested',
         text: reply,
-        suggestions: Array.isArray(parsed?.suggestions) ? parsed.suggestions.filter(s => typeof s === 'string' && s.trim()).slice(0, 3) : [],
+        suggestions: Array.isArray(parsed?.suggestions) ? parsed.suggestions.filter(s => typeof s === 'string' && s.trim() && !/https?:\/\//i.test(s)).slice(0, 3) : [],
         mentor: parsed ? parsed.mentor === true : false,
         sources
       });

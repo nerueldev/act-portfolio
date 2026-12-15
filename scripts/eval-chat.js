@@ -34,7 +34,12 @@ function selectManualSample(rows, size = 10) {
 
 const nonempty = value => typeof value === 'string' && value.trim().length > 0;
 
-async function runCase(url, item) {
+function hasSearchEvidence(data) {
+  return data.searchStatus === 'cited' && Array.isArray(data.sources) &&
+    data.sources.some(source => nonempty(source?.url));
+}
+
+async function runCase(url, item, live) {
   const { id, category, profile, question, expect, persona, growthLog } = item;
   const routing = evaluateRouting(item);
   const row = { id, category, question, persona, expect, routing, passed: false };
@@ -55,6 +60,9 @@ async function runCase(url, item) {
       mentor: typeof mentor === 'boolean',
       sources: Array.isArray(sources) && sources.every(s => nonempty(s?.title) || nonempty(s?.url))
     };
+    if (live && item.expect.needsSearch) {
+      row.checks.cited = hasSearchEvidence(data);
+    }
     row.passed = routing.correct && Object.values(row.checks).every(Boolean);
   } catch (error) {
     row.error = error.message;
@@ -89,7 +97,7 @@ async function runEval(dataset, live) {
     await once(server, 'listening');
     const url = `http://127.0.0.1:${server.address().port}/api/chat`;
     const results = [];
-    for (const item of dataset.cases) results.push(await runCase(url, item));
+    for (const item of dataset.cases) results.push(await runCase(url, item, live));
     return { version: dataset.version, mode: live ? 'live' : 'dry-run', ...summarize(results), results };
   } finally {
     await new Promise(resolve => server.close(resolve));
@@ -138,5 +146,5 @@ async function main() {
   }
 }
 
-module.exports = { loadDataset, evaluateRouting, runDryEval, selectManualSample };
+module.exports = { hasSearchEvidence, loadDataset, evaluateRouting, runDryEval, selectManualSample };
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
