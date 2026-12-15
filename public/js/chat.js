@@ -2,12 +2,13 @@
   'use strict';
   function createChatController(deps){
     const { clean, esc, fmtChat, sourceList } = window.ACTFormat;
-    const { toast, save, closeMenu, syncChromeHeight } = deps;
+    const { toast, save, syncChromeHeight } = deps;
     var chatStarted = false;
     /* ── AI 상담 ── */
     var chat = document.getElementById('chat'), chatTa = document.getElementById('chatTa'),
         chatSend = document.getElementById('chatSend'), chatSuggest = document.getElementById('chatSuggest');
     // 서버에 보내는 대화 기록입니다. raw·sources는 새로고침 뒤 말풍선을 다시 그릴 때만 씁니다.
+    var historyStart = 0;
     var chatLog = [], lastSuggest = [], sending = false;
     var chatFlow = chat.closest('.chat-flow'), chatLive = document.getElementById('chatLive');
     /* 멘토 연결은 AI 상담을 건너뛰지 않도록 MENTOR_UNLOCK_TURNS번 대화하거나 AI가 추천하면 열립니다.
@@ -80,7 +81,7 @@
     }
     function resetChat(){
       if(!chatStarted && !chatLog.length) return;
-      chatStarted = false; chatLog = []; lastSuggest = []; mentorState = freshMentor();
+      chatStarted = false; historyStart = 0; chatLog = []; lastSuggest = []; mentorState = freshMentor();
       chat.querySelectorAll('.msg, .mentor-nudge').forEach(function(el){ el.remove(); });
       showSuggestions([]); renderMentorLink();
       chatFlow.classList.remove('started');
@@ -151,18 +152,19 @@
     var mobileQuery = window.matchMedia('(max-width:599px)');
     var lastChatTop = 0, hdLockUntil = 0, hdAnimTimer = 0;
     function setHeaderHidden(hide){
+      if(hide && deps.isMenuOpen()) return;
       if(document.body.classList.contains('hd-hide') === hide) return;
       document.body.classList.add('hd-anim');
       clearTimeout(hdAnimTimer);
       hdAnimTimer = setTimeout(function(){ document.body.classList.remove('hd-anim'); }, 400);
       document.body.classList.toggle('hd-hide', hide);
-      if(hide) closeMenu();
+
       syncChromeHeight();
       hdLockUntil = Date.now() + 400;
     }
     chat.addEventListener('scroll', function(){
       var top = chat.scrollTop;
-      if(Date.now() < hdLockUntil){ lastChatTop = top; return; }
+      if(top > 0 && Date.now() < hdLockUntil){ lastChatTop = top; return; }
       if(!mobileQuery.matches || deps.getView() !== 'ai-chat') return;
       if(top <= 0){ lastChatTop = top; setHeaderHidden(false); return; }
       var dy = top - lastChatTop;
@@ -191,7 +193,7 @@
       chatFlow.classList.add('started');
       var t = typing();
       try{
-        var history = chatLog.slice(-6).map(function(m){ return { role:m.role, text:m.text.slice(0, 3000) }; });
+        var history = chatLog.slice(Math.max(historyStart, chatLog.length - 6)).map(function(m){ return { role:m.role, text:m.text.slice(0, 3000) }; });
         var body = { userText: text, summary: deps.getSummary(), history: history, persona: persona };
         var currentLog = ACTGrowth.getProfileLog(deps.getProfileKey());
         var growthLog = ACTGrowth.toChatPayload(currentLog);
@@ -228,17 +230,25 @@
       showSuggestions(lastSuggest);
     }
 
+    // Keep the transcript visible, but stop forwarding replies that may quote removed notes.
+    function restartContext(){
+      historyStart = chatLog.length;
+      lastSuggest = [];
+      if(chatStarted) showSuggestions(INITIAL_QUESTIONS);
+      save();
+    }
     function serialize(){
-      return { chatLog: chatLog, lastSuggest: lastSuggest, mentor: mentorState, persona: persona };
+      return { historyStart, chatLog: chatLog, lastSuggest: lastSuggest, mentor: mentorState, persona: persona };
     }
     function restore(saved, analyzed){
       if(analyzed && Array.isArray(saved.chatLog)) chatLog = saved.chatLog;
+      historyStart = analyzed && Number.isInteger(saved.historyStart) ? Math.max(0, Math.min(chatLog.length, saved.historyStart)) : 0;
       if(Array.isArray(saved.lastSuggest)) lastSuggest = saved.lastSuggest;
       if(analyzed && saved.mentor) mentorState = Object.assign(freshMentor(), saved.mentor);
       if(saved.persona && personaEl.querySelector('[data-p="'+saved.persona+'"]')){ persona = saved.persona; syncPersona(); }
     }
 
-    return { startChat, resetChat, setHeaderHidden, serialize, restore };
+    return { startChat, resetChat, restartContext, setHeaderHidden, serialize, restore };
   }
 
   window.ACTChat = { createChatController };

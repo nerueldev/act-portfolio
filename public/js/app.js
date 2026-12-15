@@ -141,6 +141,7 @@
     if(!menuPanel.contains(e.target) && !menuBtn.contains(e.target)) closeMenu();
   });
   window.addEventListener('popstate', function(e){ go((e.state&&e.state.view) || (location.hash||'#start').slice(1), false); });
+  menuBtn.addEventListener('focus', () => chat.setHeaderHidden(false));
   menuBtn.addEventListener('click', function(e){ e.stopPropagation();
     var open = menuPanel.classList.toggle('open'); menuPanel.inert = !open; menuBtn.setAttribute('aria-expanded', open?'true':'false'); });
   document.getElementById('resetSessionBtn').addEventListener('click', function(){
@@ -494,6 +495,37 @@
     const toggles = document.querySelectorAll('#rBody [data-task-toggle]');
     const input = card.querySelector('input');
 
+    function line(cls, label, text){
+      return text ? '<p class="'+cls+'"><b>'+label+'</b>'+esc(text)+'</p>' : '';
+    }
+    function renderPlan(plan){
+      const head = document.querySelector('#rBody .plan-head');
+      if(!head) return;
+      const steps = plan.steps || [];
+      const doneCount = steps.filter(s => s.done).length;
+      head.querySelectorAll('.plan-track i').forEach((bar, i) => {
+        bar.className = steps[i] && steps[i].done ? 'done' : i === plan.currentIndex ? 'now' : '';
+      });
+      const cur = steps[plan.currentIndex];
+
+      head.classList.toggle('complete', !!plan.complete);
+      head.querySelector('.plan-status').innerHTML = plan.complete
+        ? '<b>모든 단계 완료</b> · '+doneCount+' / '+steps.length+'<span class="plan-after">실행 기록에 배운 점을 남기고 튜터와 다음 목표를 정해 보세요.</span>'
+        : cur ? '<b>이번 주 '+(plan.currentIndex+1)+'단계</b> · 완료 '+doneCount+' / '+steps.length : '';
+      document.querySelectorAll('#rBody [data-plan-step]').forEach((item, i) => {
+        const s = steps[i] || {};
+        const st = s.done ? 'done' : i === plan.currentIndex ? 'now' : 'next';
+        item.dataset.state = st;
+        if(st === 'now') item.setAttribute('aria-current', 'step'); else item.removeAttribute('aria-current');
+        item.querySelector('.plan-dot').textContent = s.done ? '✓' : String(i+1);
+        item.querySelector('.plan-week').textContent = st === 'now' ? '진행 중' : st === 'done' ? '완료' : '예정';
+        item.querySelector('.plan-detail').innerHTML = st === 'now'
+          ? line('plan-action', '이번 주', s.week) + line('plan-crit', '완료 기준', s.criterion) + line('act-why', '근거', s.reason)
+          : st === 'done' ? line('plan-follow', '다음 행동', s.followUp)
+          : line('plan-action', '', s.week);
+      });
+    }
+
     function refresh(log){
       let done = 0;
       toggles.forEach((box, index) => {
@@ -501,6 +533,7 @@
         box.checked = log.tasks.some(t => t.title === action.title && t.type === action.type);
         if(box.checked) done++;
       });
+      if(actions.length) renderPlan(ACTPlan.build(sum, actions, log));
       card.querySelector('h3').textContent = '추천 과제 완료 '+done+' / '+actions.length;
       const entries = [
         ...log.tasks.map(t => ({ date:t.doneAt, text:'완료 · '+t.title })),
@@ -514,8 +547,17 @@
     }
 
     toggles.forEach((box, index) => {
-      box.onchange = () => refresh(ACTGrowth.toggleTask(key, actions[index]));
+      // 체크박스를 교체하지 않아 키보드 포커스가 유지됩니다.
+      box.onchange = () => {
+        refresh(ACTGrowth.toggleTask(key, actions[index]));
+        if(!box.checked) restartContext();
+        box.focus({ preventScroll:true });
+      };
     });
+    function restartContext(){
+      ver++; // Ignore an in-flight reply based on the removed record.
+      chat.restartContext();
+    }
     card.querySelector('form').onsubmit = function(e){
       e.preventDefault();
       if(!input.value.trim()) return input.focus();
@@ -525,11 +567,12 @@
     };
     card.querySelector('ul').onclick = function(e){
       const button = e.target.closest('[data-remove-note]');
-      if(button) refresh(ACTGrowth.removeNote(key, Number(button.dataset.removeNote)));
+      if(button){ refresh(ACTGrowth.removeNote(key, Number(button.dataset.removeNote))); restartContext(); }
     };
     card.querySelector('.growth-clear').onclick = function(){
       if(!window.confirm('현재 프로필의 과제 완료 기록과 실행 메모를 모두 삭제할까요?')) return;
       ACTGrowth.clearProfile(key);
+      restartContext();
       refresh(ACTGrowth.getProfileLog(key));
       toast('현재 프로필의 실행 기록을 삭제했어요');
     };
@@ -557,27 +600,29 @@
       + (activities.length ? '<h3 style="margin-top:20px">해온 활동</h3><ul class="jlist">'+activities.map(function(item){ return '<li>'+esc(item)+'</li>'; }).join('')+'</ul>' : '')
       + '<p>'+esc(sum.feedback || '')+'</p></div>';
 
-    // 구체적인 활동을 먼저 보여주고, 일정·실행 계획은 카드 아래 AI 튜터 버튼으로 넘깁니다.
     var recText = sum.recommendationText || recommendations.join(' ');
     var actions = sum.actions || [];
-    html += '<div class="jcard"><div class="jk step"><i></i>NEXT · 다음 구간 추천</div>'
-      + '<h3>지금 바로 찾아볼 수 있는 활동이에요.</h3>'
+    // 활동마다 체크박스는 하나만 두고, 단계 상태·주차·완료 기준은 bindGrowth의 refresh가 채웁니다.
+    html += '<div class="jcard plan-card"><div class="jk step"><i></i>NEXT · 다음 구간 로드맵</div>'
+      + '<h3>한 주에 한 단계씩, 순서대로 달려봐요.</h3>'
       + (actions.length ? (recText ? '<p class="jtext">'+esc(recText)+'</p>' : '')
-          + '<ul class="act-list">' + actions.map(function(a){
-              return '<li class="act-item"><label class="growth-toggle"><input type="checkbox" data-task-toggle aria-label="'+esc(a.title)+' 완료">완료</label>'
-                + '<span class="act-type">'+esc(a.type)+'</span>'
-                + '<b class="act-title">'+esc(a.title)+'</b>'
-                + (a.reason ? '<p class="act-why">'+esc(a.reason)+'</p>' : '') + '</li>';
-            }).join('') + '</ul>'
+          + '<div class="plan-head" aria-live="polite"><div class="plan-track" aria-hidden="true">'
+          +   actions.map(function(){ return '<i></i>'; }).join('') + '</div><p class="plan-status"></p></div>'
+          + '<ol class="act-list plan-list">' + actions.map(function(a, i){
+              return '<li class="act-item" data-plan-step="'+i+'"><span class="plan-dot" aria-hidden="true">'+(i+1)+'</span>'
+                + '<div class="plan-body"><div class="plan-top"><span class="act-type">'+esc(a.type)+'</span><span class="plan-week"></span>'
+                + '<label class="growth-toggle"><input type="checkbox" data-task-toggle aria-label="'+esc(a.title)+' 완료">완료</label></div>'
+                + '<b class="act-title">'+esc(a.title)+'</b><div class="plan-detail"></div></div></li>';
+            }).join('') + '</ol>'
         : recText.split(/\n+/).filter(Boolean).map(function(p){ return '<p class="jtext">'+esc(p)+'</p>'; }).join(''))
-      + '<p class="jnote">* 추천 활동은 입력한 희망 직무를 기준으로 AI가 고른 것이에요. 모집 일정과 세부 조건은 각 공식 사이트에서 꼭 확인해주세요.</p>'
+      + '<p class="jnote">* 추천 활동과 단계는 입력한 희망 직무와 기록을 기준으로 정리한 것이에요. 모집 일정과 세부 조건은 각 공식 사이트에서 꼭 확인해주세요.</p>'
       + '</div>';
 
     html += '<div class="jcard growth-card"><div class="jk step"><i></i>RUNNING LOG · 나의 실행 기록</div>'
       + '<h3 aria-live="polite"></h3>'
       + '<form><input type="text" maxlength="200" aria-label="한 줄 실행 기록" placeholder="오늘 해본 일을 한 줄로 남겨보세요" required><button type="submit">추가</button></form>'
       + '<ul aria-live="polite"></ul>'
-      + '<p class="jnote">실행 기록은 현재 탭의 세션에 프로필별로 저장됩니다. 언제든 아래 버튼으로 삭제할 수 있어요.<br>AI 상담을 보낼 때 최근 완료 과제와 메모가 함께 전송됩니다.</p>'
+      + '<p class="jnote">실행 기록은 현재 탭의 세션에 프로필별로 저장됩니다. 언제든 아래 버튼으로 삭제할 수 있어요.<br>상담할 때 최근 완료 과제와 메모를 함께 전송합니다. 완료를 취소하거나 기록을 지우면 이전 대화는 화면에만 남고 다음 상담부터 새로 시작합니다.</p>'
       + '<button class="growth-clear" type="button">실행 기록 삭제</button></div>';
     document.getElementById('rBody').innerHTML = html;
     bindGrowth(actions);
@@ -595,7 +640,7 @@
   });
 
   const chat = window.ACTChat.createChatController({
-    toast, save, closeMenu, syncChromeHeight,
+    toast, save, syncChromeHeight, isMenuOpen: () => !menuPanel.inert,
     getVer: () => ver, getSummary: () => sum, getProfileKey: currentProfileKey, getView: () => current
   });
   var PACERS = window.ACTStore.PACERS;

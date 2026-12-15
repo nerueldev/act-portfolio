@@ -655,6 +655,45 @@ body:has(#view-ai-chat.active) .toast.on{ transform:translate(-50%,0); }
 .growth-toggle{ float:right; display:flex; align-items:center; gap:5px; font-size:13px; font-weight:700; cursor:pointer; }
 .growth-toggle input{ margin:0; width:17px; height:17px; accent-color:var(--ember); }
 .growth-toggle input:focus-visible,.growth-card input:focus-visible{ outline:2px solid var(--ember); outline-offset:2px; }
+/* NEXT 로드맵: 진행 막대 + 세로 단계. 현재 단계만 펼치고, 완료 단계는 접어 다음 연결만 남깁니다. */
+.plan-head{ margin-top:16px; }
+.plan-track{ display:flex; gap:4px; }
+.plan-track i{ flex:1; height:5px; border-radius:var(--r-pill); background:var(--line); transition:background .3s var(--ease); }
+.plan-track i.done{ background:var(--ink); }
+.plan-track i.now{ background:var(--ember); }
+.jcard .plan-status{ margin-top:8px; font-size:13px; line-height:1.55; color:var(--ink-70); }
+.plan-status b{ color:var(--ember-deep); font-weight:800; }
+.plan-head.complete .plan-status b{ color:var(--ink); }
+.plan-after{ display:block; margin-top:6px; padding:9px 12px; border-radius:var(--r-sm); background:var(--paper-2); color:var(--ink); overflow-wrap:anywhere; }
+.plan-list{ gap:0; margin-top:12px; }
+.plan-list .act-item{ position:relative; display:flex; gap:12px; padding:0 0 14px; border:0; border-radius:0; background:none; }
+.plan-list .act-item:last-child{ padding-bottom:0; }
+.plan-list .act-item:not(:last-child)::before{ content:''; position:absolute; left:13px; top:28px; bottom:0; width:2px; background:var(--line); }
+.plan-list .act-item[data-state="done"]:not(:last-child)::before{ background:var(--ink); }
+.plan-dot{ position:relative; flex:none; display:grid; place-items:center; width:28px; height:28px; border-radius:50%;
+  border:1.5px solid var(--line); background:var(--card); font-size:12px; font-weight:800; color:var(--ink-45); }
+.act-item[data-state="done"] .plan-dot{ background:var(--ink); border-color:var(--ink); color:var(--paper); }
+.act-item[data-state="now"] .plan-dot{ background:var(--ember); border-color:var(--ember); color:#fff; box-shadow:0 0 0 4px var(--ember-soft); }
+.plan-body{ flex:1; min-width:0; padding:3px 0 0; }
+.act-item[data-state="now"] .plan-body{ padding:12px 14px; margin-top:-2px; border:1.5px solid var(--ember); border-radius:var(--r-md); background:var(--card); }
+.plan-top{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.plan-top .growth-toggle{ float:none; margin-left:auto; min-height:28px; }
+.plan-week{ font-size:11.5px; font-weight:700; color:var(--ink-45); }
+.act-item[data-state="now"] .plan-week{ color:var(--ember-deep); }
+.plan-list .act-title{ margin-top:5px; font-size:15px; overflow-wrap:anywhere; }
+.act-item[data-state="now"] .act-title{ font-size:16px; }
+.act-item[data-state="done"] .act-title{ color:var(--ink-45); text-decoration:line-through; text-decoration-color:var(--ink-45); }
+.act-item[data-state="next"] .act-type{ color:var(--ink-70); background:var(--paper-2); }
+.plan-detail:empty{ display:none; }
+.jcard .plan-detail p{ margin-top:8px; font-size:13.5px; line-height:1.65; overflow-wrap:anywhere; }
+.plan-detail b{ display:inline-block; margin-right:6px; font-size:11px; font-weight:800; color:var(--ink); }
+.jcard .plan-detail .plan-crit{ padding:8px 10px; border-radius:var(--r-sm); background:var(--ember-soft); color:var(--ink); }
+.plan-crit b{ color:var(--ember-deep); }
+.jcard .plan-detail .plan-follow{ margin-top:4px; font-size:12.5px; color:var(--ink-70); }
+@media (max-width:420px){
+  .act-item[data-state="now"] .plan-body{ padding:11px 12px; }
+  .plan-list .act-item{ gap:10px; }
+}
 .growth-card form{ display:flex; gap:8px; margin:14px 0; }
 .growth-card input{ flex:1; min-width:0; padding:10px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--paper); font-size:14px; }
 .growth-card form button{ background:var(--ink); color:var(--paper); padding:0 16px; border-radius:var(--r-sm); font-size:14px; font-weight:700; }

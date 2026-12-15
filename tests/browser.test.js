@@ -60,6 +60,21 @@ test('Chrome: isolated demo profiles, growth, reload, chat and reset', async t =
     const notes = page.locator('.growth-card ul');
     await notes.waitFor({state:'attached'});
     assert.ok(!(await notes.textContent()).includes(marker));
+    const tasks = page.locator('[data-task-toggle]');
+    const taskCount = await tasks.count();
+    assert.ok(taskCount > 0);
+    const firstTask = tasks.first();
+    assert.equal(await page.locator('[aria-current=step][data-plan-step]').count(), 1);
+    assert.ok((await page.locator('.plan-crit').textContent()).includes('완료 기준'));
+    const originalPlan = await page.locator('#rBody').innerText();
+    await firstTask.focus();
+    await page.keyboard.press('Space');
+    assert.ok(await firstTask.isChecked());
+    assert.ok(await firstTask.evaluate(el => el === document.activeElement));
+    assert.notEqual(await page.locator('#rBody').innerText(), originalPlan);
+    await page.keyboard.press('Space');
+    assert.equal(await page.locator('#rBody').innerText(), originalPlan);
+    assert.equal(await tasks.count(), taskCount);
     const write = width === 375 && sample === 0;
     if (write) {
       await page.locator('[data-task-toggle]').first().check();
@@ -78,6 +93,25 @@ test('Chrome: isolated demo profiles, growth, reload, chat and reset', async t =
     assert.equal(log.some(item => item.title === marker), write);
     assert.equal(log.some(item => item.kind === 'task'), write);
     assert.ok((await reply.json()).text);
+    if (sample === 1) {
+      await click('.flow-back[data-go=result]');
+      for (const task of await tasks.all()) await task.check();
+      assert.equal(await page.locator('[data-task-toggle]:checked').count(), taskCount);
+      assert.ok(await page.locator('.plan-head.complete').isVisible());
+      await page.fill('.growth-card input',marker);
+      await page.locator('.growth-card input').press('Enter');
+      assert.ok((await notes.textContent()).includes(marker));
+      await click('[data-remove-note]');
+      assert.ok(!(await notes.textContent()).includes(marker));
+      await page.goto(origin + '/#input');
+      page.once('dialog', d => d.accept());
+      await click('[data-sample="2"]');
+      for (const next of ['strength','worry','summary','result']) await click('.btn[data-go=' + next + ']');
+      await firstTask.waitFor({state:'attached'});
+      assert.equal(await page.locator('[data-task-toggle]:checked').count(), 0);
+      assert.ok(!(await notes.textContent()).includes(marker));
+      assert.notEqual(await page.locator('#rBody').innerText(), originalPlan);
+    }
     if (!write) {
       await click('#menuBtn');
       page.once('dialog', d => d.accept());
@@ -90,8 +124,24 @@ test('Chrome: isolated demo profiles, growth, reload, chat and reset', async t =
   // The first tab still has its own log even after the independent tabs reset.
   const [first] = context.pages();
   assert.ok(await first.evaluate(text => sessionStorage.getItem('act-growth-v2')?.includes(text), marker));
+  await first.click('.flow-back[data-go=result]');
+  await first.locator('[data-task-toggle]').first().uncheck();
+  await first.click('[data-remove-note]');
+  await first.reload();
+  await first.click('.btn[data-go=ai-chat]');
+  await first.fill('#chatTa', '다시 시작해요');
+  const nextResponse = first.waitForResponse(origin + '/api/chat');
+  await first.click('#chatSend');
+  const nextBody = (await nextResponse).request().postDataJSON();
+  assert.equal(nextBody.growthLog, undefined);
+  assert.deepEqual(nextBody.history, []);
+  assert.ok(!JSON.stringify(nextBody).includes(marker));
   await first.evaluate(() => localStorage.setItem('act-growth-v1','{}'));
+  await first.locator('#chat').evaluate(el => { el.scrollTop = 0; });
   await first.click('#menuBtn');
+  await first.locator('#chat').evaluate(el => { el.scrollTop = el.scrollHeight; });
+  await first.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.equal(await first.getAttribute('#menuBtn','aria-expanded'), 'true');
   first.once('dialog', d => d.accept());
   await first.click('#resetSessionBtn');
   await first.waitForURL('**/#start');
