@@ -2,6 +2,36 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
+const { readFileSync } = require('node:fs');
+const { runInNewContext } = require('node:vm');
+
+test('summary adds 입니다 only to noun-phrase strengths', () => {
+  const app = readFileSync(require.resolve('../public/js/app.js'), 'utf8');
+  // Exercise the renderer without starting the rest of the browser app.
+  const renderer = app.match(/function renderSummary\(\)\s*\{[\s\S]*?^  \}/m);
+  assert.ok(renderer, 'renderSummary implementation');
+  const sumBody = {};
+  const sum = { certs: [], exps: ['팀 프로젝트'], worries: [] };
+  const render = runInNewContext(`(${renderer[0]})`, {
+    sum, sumBody, state: { nick: '' }, document: { getElementById: () => ({}) },
+    esc: String, fmtDate: () => ''
+  });
+  for (const [strength, expected] of [
+    ['끈기가 보여요', '끈기가 보여요.'], ['협업에 능숙하다', '협업에 능숙하다.'],
+    ['조율을 잘합니다.', '조율을 잘합니다.'], ['문제 해결력', '문제 해결력입니다.']
+  ]) {
+    sum.strengths = [strength];
+    render();
+    assert.ok(sumBody.innerHTML.replace(/<[^>]+>/g, '').endsWith(expected), strength);
+  }
+});
+
+test('evaluation sticky header uses an opaque paper background', () => {
+  const css = readFileSync(require.resolve('../public/css/evaluation.css'), 'utf8');
+  const header = css.match(/\.ev-hd\s*\{([^}]*)\}/)?.[1] || '';
+  assert.match(header, /position:\s*sticky\s*(?:;|$)/);
+  assert.match(header, /background:\s*var\(--paper\)\s*(?:;|$)/);
+});
 
 test('RC1 public server stays offline with live mode requested', async t => {
   const env = process.env;

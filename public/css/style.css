@@ -699,6 +699,12 @@ body:has(#view-ai-chat.active) .toast.on{ transform:translate(-50%,0); }
 .growth-card form{ display:flex; gap:8px; margin:14px 0; }
 .growth-card input{ flex:1; min-width:0; padding:10px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--paper); font-size:14px; }
 .growth-card form button{ background:var(--ink); color:var(--paper); padding:0 16px; border-radius:var(--r-sm); font-size:14px; font-weight:700; }
+.growth-card input::placeholder{ text-overflow:ellipsis; }
+@media (max-width:390px){
+  .growth-card form{ gap:6px; }
+  .growth-card input{ min-height:44px; padding:10px 10px; font-size:14px; letter-spacing:-.02em; }
+  .growth-card form button{ flex:none; min-height:44px; padding:0 12px; }
+}
 .growth-card ul{ margin:0; padding:0; list-style:none; }
 .growth-card li{ display:flex; align-items:baseline; gap:10px; border-top:1px solid var(--line); padding:10px 0; font-size:14px; overflow-wrap:anywhere; }
 .growth-card li span{ flex:1; }

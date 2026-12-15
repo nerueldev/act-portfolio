@@ -42,7 +42,7 @@ button{ font:inherit; color:inherit; border:0; background:none; cursor:pointer; 
 }
 
 /* HEADER */
-.ev-hd{ position:sticky; top:0; z-index:50; background:rgba(255,255,255,.95); border-bottom:1px solid var(--line); }
+.ev-hd{ position:sticky; top:0; z-index:50; background:var(--paper); border-bottom:1px solid var(--line); }
 .ev-hd-in{ display:flex; align-items:center; justify-content:space-between; height:64px; }
 .ev-logo{ display:flex; align-items:baseline; gap:8px; }
 .ev-logo-mark{ font-family:var(--font-display); font-weight:900; font-size:24px; letter-spacing:-.04em; line-height:1; font-stretch:118%; }

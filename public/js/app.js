@@ -307,9 +307,17 @@
     if(sum.certs.length) html += card('GEAR · 갖춘 것', sum.certs.map(function(c,i){ return chip('certs',i,c,true); }).join(' ')+' 을(를) 이미 챙겨두셨어요.');
     if(sum.exps.length){
       // 강점 문장은 AI가 뽑아준 값이 있을 때만 덧붙입니다. (고정 문구를 쓰면 입력과 무관한 서술이 됩니다)
-      var strengthLead = (sum.strengths && sum.strengths[0]) ? sum.strengths[0] : '';
+      var strengthLead = (sum.strengths && sum.strengths[0]) ? String(sum.strengths[0]).trim() : '';
+      // 강점 값이 이미 문장(~요/~다/~까 또는 문장부호로 끝남)이면 '입니다.'를 붙이지 않아 '~보여요입니다.' 같은 어색한 결합을 막습니다.
+      var strengthHtml = '';
+      if(strengthLead){
+        var isSentence = /[요다까][.!?。]?$|[.!?。]$/.test(strengthLead);
+        strengthHtml = isSentence
+          ? ' 이 기록에서 드러난 강점: <strong>'+esc(strengthLead)+'</strong>'+(/[.!?。]$/.test(strengthLead)?'':'.')
+          : ' 이 기록에서 드러난 강점은 <strong>'+esc(strengthLead)+'</strong>입니다.';
+      }
       html += card('STRENGTH · 잘 뛰는 구간','지금까지 '+sum.exps.map(function(e,i){ return mark('exps',i,e); }).join(', ')+' 같은 구간을 달려왔어요.'
-        + (strengthLead ? ' 이 기록에서 드러난 강점은 <strong>'+esc(strengthLead)+'</strong>입니다.' : ''));
+        + strengthHtml);
     }
     if(sum.worries.length) html += card('PACE · 페이스가 흔들리는 구간', sum.worries.map(function(w,i){ return mark('worries',i,w,true); }).join(', ')+' 에서 페이스가 흔들리고 있네요. 이 구간부터 함께 코스를 잡아볼게요.');
     sumBody.innerHTML = html;
@@ -620,7 +628,7 @@
 
     html += '<div class="jcard growth-card"><div class="jk step"><i></i>RUNNING LOG · 나의 실행 기록</div>'
       + '<h3 aria-live="polite"></h3>'
-      + '<form><input type="text" maxlength="200" aria-label="한 줄 실행 기록" placeholder="오늘 해본 일을 한 줄로 남겨보세요" required><button type="submit">추가</button></form>'
+      + '<form><input type="text" maxlength="200" aria-label="한 줄 실행 기록" placeholder="오늘 한 일을 한 줄로 남겨보세요" required><button type="submit">추가</button></form>'
       + '<ul aria-live="polite"></ul>'
       + '<p class="jnote">실행 기록은 현재 탭의 세션에 프로필별로 저장됩니다. 언제든 아래 버튼으로 삭제할 수 있어요.<br>상담할 때 최근 완료 과제와 메모를 함께 전송합니다. 완료를 취소하거나 기록을 지우면 이전 대화는 화면에만 남고 다음 상담부터 새로 시작합니다.</p>'
       + '<button class="growth-clear" type="button">실행 기록 삭제</button></div>';
