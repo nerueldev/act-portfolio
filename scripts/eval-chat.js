@@ -1,110 +1,142 @@
-// AI 튜터 상담 품질 측정 스크립트 (실제 FactChat 호출, 검색 과금 발생)
-// 사용법: DEMO_MODE=false FACTCHAT_MODEL=gpt-5.6-luna node scripts/eval-chat.js [결과파일.json]
-// 고정 질문 세트로 상담 API를 호출하고, 같은 모델로 답변 속 추천 항목을 추출해 아래 지표를 계산합니다.
-//  - 구체 항목: 공고명·자격증명처럼 바로 찾아볼 수 있는 고유한 이름의 항목 수
-//  - 날짜 표기: 모집·접수 마감일이 적힌 항목 비율
-//  - 지난 항목: 마감일이 오늘(한국 시간)보다 이전인 항목 수
+'use strict';
+
 const fs = require('node:fs');
 const path = require('node:path');
-require('dotenv').config({ path: path.join(__dirname, '../.env') });
-if (process.env.DEMO_MODE?.trim().toLowerCase() !== 'false' || !process.env.FACTCHAT_API_KEY?.trim()) throw new Error('실시간 평가에는 DEMO_MODE=false와 API 키가 필요합니다. 호출 비용이 발생합니다.');
-const app = require('../backend/server');
-const { generate } = require('../backend/services/aiService');
+const { once } = require('node:events');
+const { parseArgs } = require('node:util');
 
-const CASES = [
-  ['마케팅 기획', '마케팅 대외활동 추천해줘'],
-  ['마케팅 기획', '지금 지원할 수 있는 마케팅 인턴 있어?'],
-  ['마케팅 기획', '마케팅 쪽 자격증 알려줘'],
-  ['데이터 분석가', '데이터 분석 인턴 공고 찾아줘'],
-  ['데이터 분석가', '데이터 분석 공모전 추천해줘'],
-  ['데이터 분석가', '데이터 분석 자격증 시험 일정 알려줘'],
-  ['백엔드 개발자', '개발자 대외활동이나 부트캠프 추천해줘'],
-  ['백엔드 개발자', '백엔드 인턴 지원할 만한 곳 알려줘'],
-  ['기업 HRD 담당자', 'HRD 관련 대외활동 추천해줘'],
-  ['기업 HRD 담당자', '인사 직무 자격증 뭐가 좋아?'],
-  ['UX 디자이너', 'UX 디자인 공모전 추천해줘'],
-  ['UX 디자이너', '디자인 인턴 공고 찾아줘']
-];
-const CONCURRENCY = 3;
-
-function todayKst() {
-  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
+function loadDataset(file = path.join(__dirname, '../eval/dataset-v2.json')) {
+  const dataset = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (!dataset.version || !Array.isArray(dataset.cases) || !dataset.cases.length) {
+    throw new Error('데이터셋 버전과 평가 문항이 필요합니다.');
+  }
+  return dataset;
 }
 
-const JUDGE_PROMPT = [
-  '당신은 커리어 상담 답변을 채점하는 평가자입니다. 답변에서 사용자에게 추천한 활동·공고·자격증·교육 항목을 모두 추출하세요.',
-  '반환 형식은 JSON only: { "items": [{ "name": "항목 이름", "specific": true 또는 false, "end": "YYYY-MM-DD" 또는 null }] }',
-  'specific: 특정 공고명, 프로그램명, 자격증명처럼 그 이름으로 바로 검색해 찾을 수 있으면 true. "기업 서포터즈", "IT 기업 인턴", "관련 공모전"처럼 일반명이면 false.',
-  'end: 답변에 적힌 모집·접수 마감일(기간의 끝 날짜). 연도가 없으면 기간 앞부분이나 문맥의 연도를 쓰세요. 답변에 날짜가 없거나 상시 모집이면 null. 날짜를 추측하지 마세요.',
-  '답변에서 "이미 마감되어 제외한다"고 명시한 항목은 추천 항목이 아니므로 넣지 마세요.'
-].join('\n');
-
-async function judge(reply) {
-  const result = await generate(JSON.stringify({ answer: reply }), JUDGE_PROMPT, true, {
-    validate: p => Array.isArray(p.items)
-  });
-  return result.parsed.items;
+function evaluateRouting({ profile, question, expect }) {
+  const { isCareerUnclear, needsSearch } = require('../backend/server').helpers;
+  const actual = { careerUnclear: isCareerUnclear(profile.job), needsSearch: needsSearch(question) };
+  return { ...actual, correct: actual.careerUnclear === expect.careerUnclear && actual.needsSearch === expect.needsSearch };
 }
 
-async function runCase(base, [job, question]) {
-  const summary = { job, grade: '3학년', major: '관련 전공', certs: [], exps: [], worries: [], strengths: [] };
-  const started = Date.now();
-  const res = await fetch(`${base}/api/chat`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ userText: question, summary, history: [], persona: 'coach' })
-  });
-  const data = await res.json();
-  const ms = Date.now() - started;
-  if (!res.ok) return { job, question, ms, error: data.error || res.status };
-  const items = await judge(data.text);
-  return { job, question, ms, reply: data.text, sources: data.sources, items };
+// 각 범주에서 한 건씩 순환 추출한다. 같은 범주에서는 실패를 먼저 검토한다.
+function selectManualSample(rows, size = 10) {
+  const groups = Object.values(Object.groupBy(rows, row => row.category));
+  for (const group of groups) group.sort((a, b) => Number(a.passed) - Number(b.passed));
+  const sample = [];
+  for (let i = 0; sample.length < Math.min(size, rows.length); i++) {
+    for (const group of groups) {
+      if (group[i] && sample.length < size) sample.push(group[i]);
+    }
+  }
+  return sample;
+}
+
+const nonempty = value => typeof value === 'string' && value.trim().length > 0;
+
+async function runCase(url, item) {
+  const { id, category, profile, question, expect, persona, growthLog } = item;
+  const routing = evaluateRouting(item);
+  const row = { id, category, question, persona, expect, routing, passed: false };
+  const start = performance.now();
+  try {
+    const response = await fetch(url, {
+      method: 'POST', redirect: 'error', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ summary: profile, userText: question, history: [], persona, growthLog })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(`HTTP ${response.status}: ${data.error}`);
+    const { text, suggestions, mentor, sources } = data;
+    row.response = data;
+    row.checks = {
+      text: nonempty(text) && text.trim().length >= expect.minReplyChars,
+      suggestions: Array.isArray(suggestions) && suggestions.every(nonempty) &&
+        (!expect.mustHaveSuggestions || suggestions.length > 0),
+      mentor: typeof mentor === 'boolean',
+      sources: Array.isArray(sources) && sources.every(s => nonempty(s?.title) || nonempty(s?.url))
+    };
+    row.passed = routing.correct && Object.values(row.checks).every(Boolean);
+  } catch (error) {
+    row.error = error.message;
+  }
+  row.ms = Math.round(performance.now() - start);
+  return row;
+}
+
+function summarize(results) {
+  const times = results.map(r => r.ms).sort((a, b) => a - b);
+  const total = results.length;
+  const percentile = p => times[Math.ceil(total * p) - 1];
+  const percent = (n, count) => Number((100 * n / count).toFixed(2));
+  const byCategory = {};
+  for (const [category, rows] of Object.entries(Object.groupBy(results, r => r.category))) {
+    const passed = rows.filter(r => r.passed).length;
+    byCategory[category] = { total: rows.length, passed, passRate: percent(passed, rows.length) };
+  }
+  return {
+    total, failed: results.filter(r => !r.passed).length,
+    routingAccuracy: percent(results.filter(r => r.routing.correct).length, total),
+    latencyMs: { avg: Math.round(times.reduce((a, b) => a + b, 0) / total),
+      p50: percentile(0.5), p95: percentile(0.95), max: times.at(-1) },
+    byCategory, manualSample: selectManualSample(results).map(r => r.id)
+  };
+}
+
+async function runEval(dataset, live) {
+  const app = require('../backend/server');
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await once(server, 'listening');
+    const url = `http://127.0.0.1:${server.address().port}/api/chat`;
+    const results = [];
+    for (const item of dataset.cases) results.push(await runCase(url, item));
+    return { version: dataset.version, mode: live ? 'live' : 'dry-run', ...summarize(results), results };
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
+}
+
+// DEMO_MODE는 서버와 공유하는 프로세스 환경이므로 복원 시점이 겹치지 않게 한다.
+let dryRunning = false;
+async function runDryEval(dataset = loadDataset()) {
+  if (dryRunning) throw new Error('드라이런이 이미 실행 중입니다.');
+  dryRunning = true;
+  const previous = process.env.DEMO_MODE;
+  process.env.DEMO_MODE = 'true';
+  try {
+    return await runEval(dataset, false);
+  } finally {
+    dryRunning = false;
+    if (previous === undefined) delete process.env.DEMO_MODE;
+    else process.env.DEMO_MODE = previous;
+  }
 }
 
 async function main() {
-  const out = process.argv[2];
-  const today = todayKst();
-  const server = await new Promise(resolve => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
-  const base = `http://127.0.0.1:${server.address().port}`;
-  const results = [];
-  const queue = CASES.slice();
-  await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
-    while (queue.length) {
-      const c = queue.shift();
-      try { results.push(await runCase(base, c)); } catch (e) { results.push({ job: c[0], question: c[1], error: e.message }); }
-    }
-  }));
-  server.close();
-
-  const ok = results.filter(r => !r.error);
-  const all = ok.flatMap(r => r.items.map(i => ({ ...i, expired: Boolean(i.end && i.end < today) })));
-  const pct = (n, d) => d ? Math.round(n / d * 100) + '%' : '-';
-  const stats = {
-    today,
-    answers: ok.length,
-    errors: results.length - ok.length,
-    items: all.length,
-    specificItems: all.filter(i => i.specific).length,
-    datedItems: all.filter(i => i.end).length,
-    expiredItems: all.filter(i => i.expired).length,
-    answersWithExpired: ok.filter(r => r.items.some(i => i.end && i.end < today)).length,
-    answersWith3Specific: ok.filter(r => r.items.filter(i => i.specific).length >= 3).length,
-    avgMs: Math.round(ok.reduce((s, r) => s + r.ms, 0) / (ok.length || 1)),
-    maxMs: Math.max(0, ...ok.map(r => r.ms))
-  };
-  console.log('\n질문별 결과');
-  for (const r of results) {
-    if (r.error) { console.log(`  ✖ [${r.job}] ${r.question} → 오류: ${r.error}`); continue; }
-    const exp = r.items.filter(i => i.end && i.end < today).map(i => `${i.name}(${i.end})`);
-    console.log(`  [${r.job}] ${r.question} | ${r.ms}ms | 항목 ${r.items.length} · 구체 ${r.items.filter(i => i.specific).length} · 날짜 ${r.items.filter(i => i.end).length}${exp.length ? ' | 지난 항목: ' + exp.join(', ') : ''}`);
+  const { values } = parseArgs({ options: {
+    'dry-run': { type: 'boolean' }, live: { type: 'boolean' }, dataset: { type: 'string' },
+    limit: { type: 'string' }, out: { type: 'string' }
+  } });
+  if (values.live && values['dry-run']) throw new Error('--live와 --dry-run은 함께 쓸 수 없습니다.');
+  if (values.live && (process.env.ALLOW_PAID_EVAL !== '1' || process.env.DEMO_MODE !== 'false' ||
+      !process.env.FACTCHAT_API_KEY?.trim())) {
+    throw new Error('유료 평가 차단: ALLOW_PAID_EVAL=1, DEMO_MODE=false, FACTCHAT_API_KEY가 모두 필요합니다.');
   }
-  console.log('\n요약 (오늘', today + ')');
-  console.log(`  답변 ${stats.answers}개 (오류 ${stats.errors}) · 추천 항목 ${stats.items}개`);
-  console.log(`  구체 항목 비율 ${pct(stats.specificItems, stats.items)} · 구체 항목 3개 이상 답변 ${stats.answersWith3Specific}/${stats.answers}`);
-  console.log(`  날짜 표기 비율 ${pct(stats.datedItems, stats.items)}`);
-  console.log(`  지난 항목 ${stats.expiredItems}개 · 지난 항목이 섞인 답변 ${stats.answersWithExpired}/${stats.answers}`);
-  console.log(`  응답 시간 평균 ${stats.avgMs}ms · 최대 ${stats.maxMs}ms`);
-  if (out) fs.writeFileSync(out, JSON.stringify({ stats, results }, null, 2));
+  const dataset = loadDataset(values.dataset);
+  if (values.limit !== undefined) {
+    const n = Number(values.limit);
+    if (!Number.isSafeInteger(n) || n < 1) throw new Error('--limit은 양의 정수여야 합니다.');
+    dataset.cases = dataset.cases.slice(0, n);
+  }
+  const report = values.live ? await runEval(dataset, true) : await runDryEval(dataset);
+  const { results, ...summary } = report;
+  console.log(JSON.stringify(summary, null, 2));
+  if (values.out) fs.writeFileSync(values.out, JSON.stringify(report, null, 2) + '\n');
+  if (report.failed) {
+    console.error('실패 문항:', results.filter(r => !r.passed).map(r => r.id));
+    process.exitCode = 1;
+  }
 }
 
-main().catch(e => { console.error(e); process.exit(1); });
+module.exports = { loadDataset, evaluateRouting, runDryEval, selectManualSample };
+if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });

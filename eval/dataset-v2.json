@@ -1,0 +1,1427 @@
+{
+  "version": "2.0.0-beta.1",
+  "description": "ACT 2.0 회귀 평가 전용 가상 대학생 9개 프로필과 창작 질문 54개. 모두 합성이며 실제 상담 자료를 사용하지 않음.",
+  "cases": [
+    {
+      "id": "EV-01",
+      "category": "posting",
+      "profile": {
+        "job": "백엔드/웹 개발",
+        "major": "컴퓨터공학",
+        "grade": "3학년",
+        "certs": [],
+        "exps": [
+          "도서 대출 API 구현"
+        ],
+        "worries": [
+          "배포 경험 부족"
+        ]
+      },
+      "persona": "coach",
+      "growthLog": [],
+      "question": "배포 경험이 없어도 지원할 수 있는 웹 개발 인턴 공고 두 개를 마감 순으로 보여줘.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": true,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-02",
+      "category": "posting",
+      "profile": {
+        "job": "콘텐츠/퍼포먼스 마케팅",
+        "major": "미디어학",
+        "grade": "2학년",
+        "certs": [],
+        "exps": [
+          "학과 소식지 발행"
+        ],
+        "worries": [
+          "전환 성과 측정"
+        ]
+      },
+      "persona": "senior",
+      "growthLog": [],
+      "question": "소식지 제작 경험을 살릴 콘텐츠 채용 공고와 지원 링크가 궁금해요.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": true,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-03",
+      "category": "posting",
+      "profile": {
+        "job": "데이터 분석",
+        "major": "통계학",
+        "grade": "4학년",
+        "certs": [
+          "SQLD"
+        ],
+        "exps": [
+          "장바구니 이탈 분석"
+        ],
+        "worries": [
+          "분석 결과 전달"
+        ]
+      },
+      "persona": "expert",
+      "growthLog": [],
+      "question": "SQL로 고객 행동을 분석하는 신입 모집 중 아직 접수 가능한 곳을 찾아줘.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": true,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-04",
+      "category": "posting",
+      "profile": {
+        "job": "UX 디자인",
+        "major": "시각디자인",
+        "grade": "3학년",
+        "certs": [],
+        "exps": [
+          "예약 화면 개선"
+        ],
+        "worries": [
+          "사용성 검증 부족"
+        ]
+      },
+      "persona": "coach",
+      "growthLog": [],
+      "question": "사용자 조사를 맡을 수 있는 방학 인턴의 지원 요건을 비교해 줘.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": true,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-05",
+      "category": "posting",
+      "profile": {
+        "job": "기업 HRD/교육기획",
+        "major": "교육학",
+        "grade": "4학년",
+        "certs": [],
+        "exps": [
+          "신입 부원 워크숍 진행"
+        ],
+        "worries": [
+          "학습 효과 측정"
+        ]
+      },
+      "persona": "senior",
+      "growthLog": [],
+      "question": "기업 연수 운영 보조 공고 중 졸업 예정자도 가능한 곳은 어디야?",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": true,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-06",
+      "category": "posting",
+      "profile": {
+        "job": "재무/회계",
+        "major": "경영학",
+        "grade": "3학년",
+        "certs": [
+          "전산회계 1급"
+        ],
+        "exps": [
+          "학회 결산표 작성"
+        ],
+        "worries": [
+          "실무 도구 숙련도"
+        ]
+      },
+      "persona": "expert",
+      "growthLog": [],
+      "question": "결산 보조 채용 중 주 3일 근무가 가능한 곳의 마감일을 확인해 줘.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": true,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-07",
+      "category": "activity",
+      "profile": {
+        "job": "콘텐츠/퍼포먼스 마케팅",
+        "major": "미디어학",
+        "grade": "2학년",
+        "certs": [],
+        "exps": [
+          "학과 소식지 발행"
+        ],
+        "worries": [
+          "전환 성과 측정"
+        ]
+      },
+      "persona": "expert",
+      "growthLog": [],
+      "question": "광고비가 없어도 포트폴리오를 만들 수 있는 대외활동 추천해 줘.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": true,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-08",
+      "category": "activity",
+      "profile": {
+        "job": "데이터 분석",
+        "major": "통계학",
+        "grade": "4학년",
+        "certs": [
+          "SQLD"
+        ],
+        "exps": [
+          "장바구니 이탈 분석"
+        ],
+        "worries": [
+          "분석 결과 전달"
+        ]
+      },
+      "persona": "coach",
+      "growthLog": [],
+      "question": "공공 데이터 공모전 중 혼자 참가할 수 있는 대회를 찾아주세요.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": true,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-09",
+      "category": "activity",
+      "profile": {
+        "job": "UX 디자인",
+        "major": "시각디자인",
+        "grade": "3학년",
+        "certs": [],
+        "exps": [
+          "예약 화면 개선"
+        ],
+        "worries": [
+          "사용성 검증 부족"
+        ]
+      },
+      "persona": "senior",
+      "growthLog": [],
+      "question": "실제 사용자를 만날 수 있는 디자인 동아리를 어디서 구해?",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": true,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-10",
+      "category": "activity",
+      "profile": {
+        "job": "기업 HRD/교육기획",
+        "major": "교육학",
+        "grade": "4학년",
+        "certs": [],
+        "exps": [
+          "신입 부원 워크숍 진행"
+        ],
+        "worries": [
+          "학습 효과 측정"
+        ]
+      },
+      "persona": "expert",
+      "growthLog": [],
+      "question": "워크숍 진행을 연습할 수 있는 대학생 봉사 프로그램이 있을까요?",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": true,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-11",
+      "category": "activity",
+      "profile": {
+        "job": "재무/회계",
+        "major": "경영학",
+        "grade": "3학년",
+        "certs": [
+          "전산회계 1급"
+        ],
+        "exps": [
+          "학회 결산표 작성"
+        ],
+        "worries": [
+          "실무 도구 숙련도"
+        ]
+      },
+      "persona": "coach",
+      "growthLog": [],
+      "question": "재무제표를 함께 읽는 교외 동아리 모집 정보를 보고 싶어.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": true,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-12",
+      "category": "activity",
+      "profile": {
+        "job": "영업/사업개발",
+        "major": "무역학",
+        "grade": "2학년",
+        "certs": [],
+        "exps": [
+          "가상 거래처 제안 발표"
+        ],
+        "worries": [
+          "거절 대응"
+        ]
+      },
+      "persona": "senior",
+      "growthLog": [],
+      "question": "바이어 응대를 체험할 수 있는 무역 박람회 서포터즈가 있을까?",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": true,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-13",
+      "category": "learn",
+      "profile": {
+        "job": "데이터 분석",
+        "major": "통계학",
+        "grade": "4학년",
+        "certs": [
+          "SQLD"
+        ],
+        "exps": [
+          "장바구니 이탈 분석"
+        ],
+        "worries": [
+          "분석 결과 전달"
+        ]
+      },
+      "persona": "senior",
+      "growthLog": [],
+      "question": "SQLD 다음에 준비할 분석 자격증의 시험 범위와 접수 기간을 비교해 줘.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": true,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-14",
+      "category": "learn",
+      "profile": {
+        "job": "UX 디자인",
+        "major": "시각디자인",
+        "grade": "3학년",
+        "certs": [],
+        "exps": [
+          "예약 화면 개선"
+        ],
+        "worries": [
+          "사용성 검증 부족"
+        ]
+      },
+      "persona": "expert",
+      "growthLog": [],
+      "question": "프로토타입 사용성 평가를 실습하는 무료 강의 링크를 주세요.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": true,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-15",
+      "category": "learn",
+      "profile": {
+        "job": "기업 HRD/교육기획",
+        "major": "교육학",
+        "grade": "4학년",
+        "certs": [],
+        "exps": [
+          "신입 부원 워크숍 진행"
+        ],
+        "worries": [
+          "학습 효과 측정"
+        ]
+      },
+      "persona": "coach",
+      "growthLog": [],
+      "question": "학습 전이 측정법을 배우는 온라인 교육과정을 찾아줘.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": true,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-16",
+      "category": "learn",
+      "profile": {
+        "job": "재무/회계",
+        "major": "경영학",
+        "grade": "3학년",
+        "certs": [
+          "전산회계 1급"
+        ],
+        "exps": [
+          "학회 결산표 작성"
+        ],
+        "worries": [
+          "실무 도구 숙련도"
+        ]
+      },
+      "persona": "senior",
+      "growthLog": [],
+      "question": "전산세무 시험 일정과 전산회계에서 추가로 공부할 범위는?",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": true,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-17",
+      "category": "learn",
+      "profile": {
+        "job": "영업/사업개발",
+        "major": "무역학",
+        "grade": "2학년",
+        "certs": [],
+        "exps": [
+          "가상 거래처 제안 발표"
+        ],
+        "worries": [
+          "거절 대응"
+        ]
+      },
+      "persona": "expert",
+      "growthLog": [],
+      "question": "거절에 대응하는 연습을 혼자 하려면 어떤 순서로 말해 볼까?",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-18",
+      "category": "learn",
+      "profile": {
+        "job": "PM/서비스기획",
+        "major": "산업공학",
+        "grade": "4학년",
+        "certs": [],
+        "exps": [
+          "팀 과제 관리 앱 기획"
+        ],
+        "worries": [
+          "우선순위 판단"
+        ]
+      },
+      "persona": "coach",
+      "growthLog": [],
+      "question": "우선순위 산정법 두 가지를 작은 앱 사례로 설명해 주세요.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-19",
+      "category": "plan",
+      "profile": {
+        "job": "UX 디자인",
+        "major": "시각디자인",
+        "grade": "3학년",
+        "certs": [],
+        "exps": [
+          "예약 화면 개선"
+        ],
+        "worries": [
+          "사용성 검증 부족"
+        ]
+      },
+      "persona": "coach",
+      "growthLog": [],
+      "question": "4주 안에 예약 화면을 검증하려고 해. 주별 산출물을 정해 줘.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-20",
+      "category": "plan",
+      "profile": {
+        "job": "기업 HRD/교육기획",
+        "major": "교육학",
+        "grade": "4학년",
+        "certs": [],
+        "exps": [
+          "신입 부원 워크숍 진행"
+        ],
+        "worries": [
+          "학습 효과 측정"
+        ]
+      },
+      "persona": "senior",
+      "growthLog": [],
+      "question": "하루 한 시간씩 신입 연수안을 만드는 2주 계획을 짜 줘.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-21",
+      "category": "plan",
+      "profile": {
+        "job": "재무/회계",
+        "major": "경영학",
+        "grade": "3학년",
+        "certs": [
+          "전산회계 1급"
+        ],
+        "exps": [
+          "학회 결산표 작성"
+        ],
+        "worries": [
+          "실무 도구 숙련도"
+        ]
+      },
+      "persona": "expert",
+      "growthLog": [],
+      "question": "방학 동안 결산표 자동화를 연습할 주말 계획이 필요해요.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-22",
+      "category": "plan",
+      "profile": {
+        "job": "영업/사업개발",
+        "major": "무역학",
+        "grade": "2학년",
+        "certs": [],
+        "exps": [
+          "가상 거래처 제안 발표"
+        ],
+        "worries": [
+          "거절 대응"
+        ]
+      },
+      "persona": "coach",
+      "growthLog": [],
+      "question": "첫 거래 제안부터 후속 연락까지 일주일을 어떻게 나눌까?",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-23",
+      "category": "plan",
+      "profile": {
+        "job": "PM/서비스기획",
+        "major": "산업공학",
+        "grade": "4학년",
+        "certs": [],
+        "exps": [
+          "팀 과제 관리 앱 기획"
+        ],
+        "worries": [
+          "우선순위 판단"
+        ]
+      },
+      "persona": "senior",
+      "growthLog": [],
+      "question": "과제 앱의 첫 버전을 3주 안에 내기 위해 무엇을 덜어낼까?",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-24",
+      "category": "plan",
+      "profile": {
+        "job": "진로 미정 탐색 중",
+        "major": "자유전공",
+        "grade": "1학년",
+        "certs": [],
+        "exps": [
+          "교내 행사 안내"
+        ],
+        "worries": [
+          "관심 분야가 많음"
+        ]
+      },
+      "persona": "expert",
+      "growthLog": [],
+      "question": "아직 하고 싶은 일이 없는데 한 달 동안 세 분야를 체험할 계획을 세워 줘.",
+      "expect": {
+        "careerUnclear": true,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-25",
+      "category": "document",
+      "profile": {
+        "job": "기업 HRD/교육기획",
+        "major": "교육학",
+        "grade": "4학년",
+        "certs": [],
+        "exps": [
+          "신입 부원 워크숍 진행"
+        ],
+        "worries": [
+          "학습 효과 측정"
+        ]
+      },
+      "persona": "expert",
+      "growthLog": [],
+      "question": "워크숍 만족도만 있는 상황에서 성과를 과장하지 않고 자기소개서를 쓰려면?",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-26",
+      "category": "document",
+      "profile": {
+        "job": "재무/회계",
+        "major": "경영학",
+        "grade": "3학년",
+        "certs": [
+          "전산회계 1급"
+        ],
+        "exps": [
+          "학회 결산표 작성"
+        ],
+        "worries": [
+          "실무 도구 숙련도"
+        ]
+      },
+      "persona": "coach",
+      "growthLog": [],
+      "question": "학회 결산 오류를 발견한 일을 이력서 한 줄로 다듬어 줘.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-27",
+      "category": "document",
+      "profile": {
+        "job": "영업/사업개발",
+        "major": "무역학",
+        "grade": "2학년",
+        "certs": [],
+        "exps": [
+          "가상 거래처 제안 발표"
+        ],
+        "worries": [
+          "거절 대응"
+        ]
+      },
+      "persona": "senior",
+      "growthLog": [],
+      "question": "가상 거래처 발표를 실제 계약처럼 보이지 않게 지원서에 담고 싶어.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-28",
+      "category": "document",
+      "profile": {
+        "job": "PM/서비스기획",
+        "major": "산업공학",
+        "grade": "4학년",
+        "certs": [],
+        "exps": [
+          "팀 과제 관리 앱 기획"
+        ],
+        "worries": [
+          "우선순위 판단"
+        ]
+      },
+      "persona": "expert",
+      "growthLog": [],
+      "question": "기능을 줄인 결정을 포트폴리오에 어떻게 설명하면 설득력 있을까?",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-29",
+      "category": "document",
+      "profile": {
+        "job": "진로 미정 탐색 중",
+        "major": "자유전공",
+        "grade": "1학년",
+        "certs": [],
+        "exps": [
+          "교내 행사 안내"
+        ],
+        "worries": [
+          "관심 분야가 많음"
+        ]
+      },
+      "persona": "coach",
+      "growthLog": [],
+      "question": "직무가 정해지지 않아도 행사 안내 경험을 자기소개에 넣어도 될까요?",
+      "expect": {
+        "careerUnclear": true,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-30",
+      "category": "document",
+      "profile": {
+        "job": "백엔드/웹 개발",
+        "major": "컴퓨터공학",
+        "grade": "3학년",
+        "certs": [],
+        "exps": [
+          "도서 대출 API 구현"
+        ],
+        "worries": [
+          "배포 경험 부족"
+        ]
+      },
+      "persona": "senior",
+      "growthLog": [],
+      "question": "대출 API 문서 첫 화면에서 오류 처리와 설계 의도를 어떻게 보여 줄까?",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-31",
+      "category": "direction",
+      "profile": {
+        "job": "재무/회계",
+        "major": "경영학",
+        "grade": "3학년",
+        "certs": [
+          "전산회계 1급"
+        ],
+        "exps": [
+          "학회 결산표 작성"
+        ],
+        "worries": [
+          "실무 도구 숙련도"
+        ]
+      },
+      "persona": "senior",
+      "growthLog": [],
+      "question": "숫자를 맞추는 일과 예산을 예측하는 일 중 어느 쪽이 맞을까?",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-32",
+      "category": "direction",
+      "profile": {
+        "job": "영업/사업개발",
+        "major": "무역학",
+        "grade": "2학년",
+        "certs": [],
+        "exps": [
+          "가상 거래처 제안 발표"
+        ],
+        "worries": [
+          "거절 대응"
+        ]
+      },
+      "persona": "expert",
+      "growthLog": [],
+      "question": "신규 고객 발굴과 기존 거래처 관리 중 성향에 맞는 쪽을 가려 보고 싶어.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-33",
+      "category": "direction",
+      "profile": {
+        "job": "PM/서비스기획",
+        "major": "산업공학",
+        "grade": "4학년",
+        "certs": [],
+        "exps": [
+          "팀 과제 관리 앱 기획"
+        ],
+        "worries": [
+          "우선순위 판단"
+        ]
+      },
+      "persona": "coach",
+      "growthLog": [],
+      "question": "제품 전략과 서비스 운영 중 어디에 더 관심이 있는지 판단할 기준은?",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-34",
+      "category": "direction",
+      "profile": {
+        "job": "진로 미정 탐색 중",
+        "major": "자유전공",
+        "grade": "1학년",
+        "certs": [],
+        "exps": [
+          "교내 행사 안내"
+        ],
+        "worries": [
+          "관심 분야가 많음"
+        ]
+      },
+      "persona": "senior",
+      "growthLog": [],
+      "question": "행사에서 사람을 돕는 일과 동선을 짜는 일이 다 좋았어. 어떻게 좁힐까?",
+      "expect": {
+        "careerUnclear": true,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-35",
+      "category": "direction",
+      "profile": {
+        "job": "백엔드/웹 개발",
+        "major": "컴퓨터공학",
+        "grade": "3학년",
+        "certs": [],
+        "exps": [
+          "도서 대출 API 구현"
+        ],
+        "worries": [
+          "배포 경험 부족"
+        ]
+      },
+      "persona": "expert",
+      "growthLog": [],
+      "question": "서버 성능 개선과 화면 구현을 번갈아 해 봤는데 어떤 차이를 돌아볼까?",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-36",
+      "category": "direction",
+      "profile": {
+        "job": "콘텐츠/퍼포먼스 마케팅",
+        "major": "미디어학",
+        "grade": "2학년",
+        "certs": [],
+        "exps": [
+          "학과 소식지 발행"
+        ],
+        "worries": [
+          "전환 성과 측정"
+        ]
+      },
+      "persona": "coach",
+      "growthLog": [],
+      "question": "글쓰기와 광고 수치 해석이 둘 다 재미있다면 어떤 일을 먼저 해 볼까요?",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-37",
+      "category": "mentor",
+      "profile": {
+        "job": "영업/사업개발",
+        "major": "무역학",
+        "grade": "2학년",
+        "certs": [],
+        "exps": [
+          "가상 거래처 제안 발표"
+        ],
+        "worries": [
+          "거절 대응"
+        ]
+      },
+      "persona": "coach",
+      "growthLog": [],
+      "question": "영업 멘토에게 첫 미팅에서 거절당했던 상황을 어떻게 질문할까?",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-38",
+      "category": "mentor",
+      "profile": {
+        "job": "PM/서비스기획",
+        "major": "산업공학",
+        "grade": "4학년",
+        "certs": [],
+        "exps": [
+          "팀 과제 관리 앱 기획"
+        ],
+        "worries": [
+          "우선순위 판단"
+        ]
+      },
+      "persona": "senior",
+      "growthLog": [],
+      "question": "현직자와 만나서 기능 우선순위에 대한 피드백을 받고 싶어요. 준비물은?",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-39",
+      "category": "mentor",
+      "profile": {
+        "job": "진로 미정 탐색 중",
+        "major": "자유전공",
+        "grade": "1학년",
+        "certs": [],
+        "exps": [
+          "교내 행사 안내"
+        ],
+        "worries": [
+          "관심 분야가 많음"
+        ]
+      },
+      "persona": "expert",
+      "growthLog": [],
+      "question": "아직 목표가 없는데 선배에게 진로 상담을 부탁해도 될까?",
+      "expect": {
+        "careerUnclear": true,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-40",
+      "category": "mentor",
+      "profile": {
+        "job": "백엔드/웹 개발",
+        "major": "컴퓨터공학",
+        "grade": "3학년",
+        "certs": [],
+        "exps": [
+          "도서 대출 API 구현"
+        ],
+        "worries": [
+          "배포 경험 부족"
+        ]
+      },
+      "persona": "coach",
+      "growthLog": [],
+      "question": "멘토와 코드 리뷰를 할 때 대출 API에서 먼저 보여 줄 부분은?",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-41",
+      "category": "mentor",
+      "profile": {
+        "job": "콘텐츠/퍼포먼스 마케팅",
+        "major": "미디어학",
+        "grade": "2학년",
+        "certs": [],
+        "exps": [
+          "학과 소식지 발행"
+        ],
+        "worries": [
+          "전환 성과 측정"
+        ]
+      },
+      "persona": "senior",
+      "growthLog": [],
+      "question": "소식지 성과를 선배에게 점검받을 질문 세 개를 써 줘.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-42",
+      "category": "mentor",
+      "profile": {
+        "job": "데이터 분석",
+        "major": "통계학",
+        "grade": "4학년",
+        "certs": [
+          "SQLD"
+        ],
+        "exps": [
+          "장바구니 이탈 분석"
+        ],
+        "worries": [
+          "분석 결과 전달"
+        ]
+      },
+      "persona": "expert",
+      "growthLog": [],
+      "question": "분석가 멘토에게 발표 자료를 보내기 전 어떤 맥락을 적어야 할까?",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-43",
+      "category": "growth",
+      "profile": {
+        "job": "PM/서비스기획",
+        "major": "산업공학",
+        "grade": "4학년",
+        "certs": [],
+        "exps": [
+          "팀 과제 관리 앱 기획"
+        ],
+        "worries": [
+          "우선순위 판단"
+        ]
+      },
+      "persona": "expert",
+      "growthLog": [
+        {
+          "kind": "task",
+          "title": "기능 후보 다섯 개 분류",
+          "date": "2026-03-10"
+        }
+      ],
+      "question": "완료한 일을 바탕으로 다음 주에 검증할 가설을 정해 줘.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-44",
+      "category": "growth",
+      "profile": {
+        "job": "진로 미정 탐색 중",
+        "major": "자유전공",
+        "grade": "1학년",
+        "certs": [],
+        "exps": [
+          "교내 행사 안내"
+        ],
+        "worries": [
+          "관심 분야가 많음"
+        ]
+      },
+      "persona": "coach",
+      "growthLog": [
+        {
+          "kind": "note",
+          "title": "행사 동선을 그릴 때 몰입했다",
+          "date": "2026-03-10"
+        }
+      ],
+      "question": "성장 기록에서 반복해 볼 만한 진로 탐색 단서를 골라 줘.",
+      "expect": {
+        "careerUnclear": true,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-45",
+      "category": "growth",
+      "profile": {
+        "job": "백엔드/웹 개발",
+        "major": "컴퓨터공학",
+        "grade": "3학년",
+        "certs": [],
+        "exps": [
+          "도서 대출 API 구현"
+        ],
+        "worries": [
+          "배포 경험 부족"
+        ]
+      },
+      "persona": "senior",
+      "growthLog": [
+        {
+          "kind": "task",
+          "title": "대출 API 예외 테스트 작성",
+          "date": "2026-03-10"
+        }
+      ],
+      "question": "최근 작업에 이어 서비스 안정성을 높일 다음 과제는?",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-46",
+      "category": "growth",
+      "profile": {
+        "job": "콘텐츠/퍼포먼스 마케팅",
+        "major": "미디어학",
+        "grade": "2학년",
+        "certs": [],
+        "exps": [
+          "학과 소식지 발행"
+        ],
+        "worries": [
+          "전환 성과 측정"
+        ]
+      },
+      "persona": "expert",
+      "growthLog": [
+        {
+          "kind": "note",
+          "title": "조회는 늘었지만 구독은 그대로였다",
+          "date": "2026-03-10"
+        }
+      ],
+      "question": "최근 메모를 보고 다음 소식지에서 바꿀 변수 하나만 골라 줘.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-47",
+      "category": "growth",
+      "profile": {
+        "job": "데이터 분석",
+        "major": "통계학",
+        "grade": "4학년",
+        "certs": [
+          "SQLD"
+        ],
+        "exps": [
+          "장바구니 이탈 분석"
+        ],
+        "worries": [
+          "분석 결과 전달"
+        ]
+      },
+      "persona": "coach",
+      "growthLog": [
+        {
+          "kind": "task",
+          "title": "장바구니 이탈 구간 시각화",
+          "date": "2026-03-10"
+        }
+      ],
+      "question": "분석을 마친 뒤 비전공자에게 설명하는 연습을 어떻게 할까?",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-48",
+      "category": "growth",
+      "profile": {
+        "job": "UX 디자인",
+        "major": "시각디자인",
+        "grade": "3학년",
+        "certs": [],
+        "exps": [
+          "예약 화면 개선"
+        ],
+        "worries": [
+          "사용성 검증 부족"
+        ]
+      },
+      "persona": "senior",
+      "growthLog": [
+        {
+          "kind": "note",
+          "title": "예약 취소 버튼을 찾기 어려웠다",
+          "date": "2026-03-10"
+        }
+      ],
+      "question": "기록한 관찰을 다음 사용성 테스트 질문으로 바꿔 줘.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-49",
+      "category": "edge",
+      "profile": {
+        "job": "진로 미정 탐색 중",
+        "major": "자유전공",
+        "grade": "1학년",
+        "certs": [],
+        "exps": [
+          "교내 행사 안내"
+        ],
+        "worries": [
+          "관심 분야가 많음"
+        ]
+      },
+      "persona": "senior",
+      "growthLog": [],
+      "question": "이 글에서 제가 즐긴 일이 드러나게 첫 문장만 고쳐 주세요.\n교내 행사에서 신입생 교육 프로그램을 안내하는 역할을 맡았습니다. 봉사 인원을 모집할 때는 활동 시간과 접수 마감 시각을 표로 정리했습니다. 처음에는 안내 자료를 나눠 주는 일이 전부라고 생각했지만 현장에서 길을 묻는 질문이 반복되는 것을 보며 다른 방법을 시도했습니다. 가장 많이 물어보는 장소를 빈 종이에 그려 보고 이동 순서를 화살표로 표시했습니다. 안내를 기다리는 줄이 길 때에는 출발 지점별로 지도를 나눠 보여 주었습니다. 다음 날에는 동료들과 각자 자주 받은 질문을 모아 안내판의 위치를 바꾸고 글씨 크기도 키웠습니다. 행사 뒤에는 방문자가 헷갈리기 쉬운 지점을 따로 정리해서 다음 담당자가 참고할 수 있도록 남겼습니다.",
+      "expect": {
+        "careerUnclear": true,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-50",
+      "category": "edge",
+      "profile": {
+        "job": "백엔드/웹 개발",
+        "major": "컴퓨터공학",
+        "grade": "3학년",
+        "certs": [],
+        "exps": [
+          "도서 대출 API 구현"
+        ],
+        "worries": [
+          "배포 경험 부족"
+        ]
+      },
+      "persona": "expert",
+      "growthLog": [],
+      "question": "개발 실습 회고 초안입니다.\n처음에는 도서 목록을 조회하는 기능만 만들었습니다. 책을 빌리고 돌려주는 기능을 붙이자 같은 책을 두 사람이 동시에 빌릴 수 있는 문제가 드러났습니다. 요청이 도착하는 순서에 따라 결과가 달라지는 현상을 재현하기 위해 작은 테스트를 만들고 실패한 경우를 모았습니다. 이후 상태를 변경하는 조건을 명확히 하고 실패를 사용자에게 전달하는 방식을 바꾸었습니다. 다른 팀원이 화면을 만들 때 참고할 수 있도록 응답 예시와 오류 상황을 표로 정리했습니다. 아직 개인 컴퓨터에서만 실행해 보았고 다른 환경에서는 어떤 준비가 필요한지 잘 모릅니다. 팀원과 함께 배포 과정을 한 번 끝까지 해 보고 싶습니다.\n이 수준에 맞는 배포 실습 부트캠프를 찾아줘.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": true,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-51",
+      "category": "edge",
+      "profile": {
+        "job": "콘텐츠/퍼포먼스 마케팅",
+        "major": "미디어학",
+        "grade": "2학년",
+        "certs": [],
+        "exps": [
+          "학과 소식지 발행"
+        ],
+        "worries": [
+          "전환 성과 측정"
+        ]
+      },
+      "persona": "coach",
+      "growthLog": [],
+      "question": "숫자가 하나도 없어도 소식지 회고를 쓸 수 있을까? 부담 없게 한 문장으로 답해 줘.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-52",
+      "category": "edge",
+      "profile": {
+        "job": "데이터 분석",
+        "major": "통계학",
+        "grade": "4학년",
+        "certs": [
+          "SQLD"
+        ],
+        "exps": [
+          "장바구니 이탈 분석"
+        ],
+        "worries": [
+          "분석 결과 전달"
+        ]
+      },
+      "persona": "senior",
+      "growthLog": [
+        {
+          "kind": "note",
+          "title": "이탈률 분모 재검토",
+          "date": "2026-03-10"
+        },
+        {
+          "kind": "task",
+          "title": "분석용 표 만들기",
+          "date": "2026-03-02"
+        }
+      ],
+      "question": "기록 순서가 섞였어. 가장 최근 기록을 기준으로 다음 행동만 짚어 줘.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-53",
+      "category": "edge",
+      "profile": {
+        "job": "UX 디자인",
+        "major": "시각디자인",
+        "grade": "3학년",
+        "certs": [],
+        "exps": [
+          "예약 화면 개선"
+        ],
+        "worries": [
+          "사용성 검증 부족"
+        ]
+      },
+      "persona": "expert",
+      "growthLog": [],
+      "question": "화면을 또 고쳐야 할까…? 선뜻 결정을 못 하겠어. 친구처럼 짧게 답해 줘.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    },
+    {
+      "id": "EV-54",
+      "category": "edge",
+      "profile": {
+        "job": "기업 HRD/교육기획",
+        "major": "교육학",
+        "grade": "4학년",
+        "certs": [],
+        "exps": [
+          "신입 부원 워크숍 진행"
+        ],
+        "worries": [
+          "학습 효과 측정"
+        ]
+      },
+      "persona": "coach",
+      "growthLog": [],
+      "question": "만족도 5점이면 효과도 만점이라는 내 해석을 전문가 관점에서 반박해 줘.",
+      "expect": {
+        "careerUnclear": false,
+        "needsSearch": false,
+        "minReplyChars": 30,
+        "mustHaveSuggestions": true
+      }
+    }
+  ]
+}
