@@ -1,17 +1,17 @@
 (function(){
   'use strict';
-  const STORAGE_KEY = 'act-growth-v1';
+  const STORAGE_KEY = 'act-growth-v2';
   let memory = null;
 
   function profileKeyOf(state){
-    return [state.job, state.major, state.grade].map(value =>
+    return [state.nick, state.job, state.major, state.grade].map(value =>
       String(value || '').trim().replace(/%/g, '%25').replace(/\|/g, '%7C')
     ).join('|');
   }
 
   function loadAll(){
     try {
-      const data = JSON.parse(memory ?? localStorage.getItem(STORAGE_KEY));
+      const data = JSON.parse(memory ?? sessionStorage.getItem(STORAGE_KEY));
       if(data && typeof data === 'object' && !Array.isArray(data)) return data;
     } catch (_) {}
     return {};
@@ -20,7 +20,7 @@
   function saveAll(data){
     const json = JSON.stringify(data);
     try {
-      localStorage.setItem(STORAGE_KEY, json);
+      sessionStorage.setItem(STORAGE_KEY, json);
       memory = null;
     } catch (_) { memory = json; }
   }
@@ -72,8 +72,10 @@
   }
 
   function clearAll(){
+    // Only an explicit reset removes the old shared beta log. Never import it.
+    try { localStorage.removeItem('act-growth-v1'); } catch (_) {}
     try {
-      localStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(STORAGE_KEY);
       memory = null;
     } catch (_) { memory = '{}'; }
   }

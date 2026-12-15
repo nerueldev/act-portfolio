@@ -144,7 +144,7 @@
   menuBtn.addEventListener('click', function(e){ e.stopPropagation();
     var open = menuPanel.classList.toggle('open'); menuPanel.inert = !open; menuBtn.setAttribute('aria-expanded', open?'true':'false'); });
   document.getElementById('resetSessionBtn').addEventListener('click', function(){
-    if(!window.confirm('입력 내용과 분석 결과, 상담 기록과 모든 프로필의 실행 기록을 초기화할까요?')) return;
+    if(!window.confirm('현재 탭의 입력·분석·상담과 모든 실행 기록을 지울까요? 이 브라우저에 남은 이전 베타 버전의 실행 기록도 삭제됩니다.')) return;
     ACTGrowth.clearAll();
     state = createInitialState();
     invalidate();
@@ -486,8 +486,10 @@
   document.getElementById('msClose').addEventListener('click', closeMs);
   msModal.addEventListener('click', function(e){ if(!msCard.contains(e.target)) closeMs(); });
 
+  // Use the same user-entered fields for both display and chat, independent of AI output.
+  function currentProfileKey(){ return ACTGrowth.profileKeyOf(state); }
   function bindGrowth(actions){
-    const key = ACTGrowth.profileKeyOf(sum);
+    const key = currentProfileKey();
     const card = document.querySelector('#rBody .growth-card');
     const toggles = document.querySelectorAll('#rBody [data-task-toggle]');
     const input = card.querySelector('input');
@@ -575,7 +577,7 @@
       + '<h3 aria-live="polite"></h3>'
       + '<form><input type="text" maxlength="200" aria-label="한 줄 실행 기록" placeholder="오늘 해본 일을 한 줄로 남겨보세요" required><button type="submit">추가</button></form>'
       + '<ul aria-live="polite"></ul>'
-      + '<p class="jnote">실행 기록은 이 브라우저의 로컬 저장소(localStorage)에만 저장됩니다. 언제든 아래 버튼으로 삭제할 수 있어요.<br>AI 상담을 보낼 때 최근 완료 과제와 메모가 함께 전송됩니다.</p>'
+      + '<p class="jnote">실행 기록은 현재 탭의 세션에 프로필별로 저장됩니다. 언제든 아래 버튼으로 삭제할 수 있어요.<br>AI 상담을 보낼 때 최근 완료 과제와 메모가 함께 전송됩니다.</p>'
       + '<button class="growth-clear" type="button">실행 기록 삭제</button></div>';
     document.getElementById('rBody').innerHTML = html;
     bindGrowth(actions);
@@ -594,7 +596,7 @@
 
   const chat = window.ACTChat.createChatController({
     toast, save, closeMenu, syncChromeHeight,
-    getVer: () => ver, getSummary: () => sum, getView: () => current
+    getVer: () => ver, getSummary: () => sum, getProfileKey: currentProfileKey, getView: () => current
   });
   var PACERS = window.ACTStore.PACERS;
   const pacemaker = window.ACTPacemaker.createPacemakerController({ PACERS, openDialog, closeDialog, toast });

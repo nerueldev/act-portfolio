@@ -66,9 +66,12 @@ function invalidChat(body) {
   if (body.userText.length > MAX_QUESTION) return true;
   if (body.growthLog !== undefined) {
     const log = body.growthLog;
-    if (!Array.isArray(log) || log.length > 10 || log.some(item =>
+    if (!Array.isArray(log) || log.length > 10 || JSON.stringify(log).length > 2400 || log.some(item =>
       !item || !['task', 'note'].includes(item.kind) || typeof item.title !== 'string' ||
-      !item.title.trim() || item.title.length > 240)) return true;
+      !item.title.trim() || item.title.length > 240 ||
+      Object.keys(item).some(key => !['kind','title','date'].includes(key)) ||
+      (item.date !== undefined && (typeof item.date !== 'string' || item.date.length > 35 ||
+        !Number.isFinite(Date.parse(item.date)))))) return true;
   }
   if (!Array.isArray(body.history) || body.history.length > 6) return true;
   return body.history.some(m => !m || !['user', 'act'].includes(m.role) || typeof m.text !== 'string' || m.text.length > MAX_HISTORY_TEXT);

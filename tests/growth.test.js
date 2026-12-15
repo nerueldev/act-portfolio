@@ -2,13 +2,13 @@
 const { test, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const growth = require('../public/js/growth.js');
-const profile = { job: '기획', major: '경영', grade: '3학년' };
+const profile = { nick:'러너', job: '기획', major: '경영', grade: '3학년' };
 const key = growth.profileKeyOf(profile);
 const task = { title: '공고 비교', type: '인턴', reason: '필요 역량 확인' };
 
 beforeEach(() => {
   const store = new Map();
-  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+  Object.defineProperty(globalThis, 'sessionStorage', { configurable: true, value: {
     getItem: k => store.get(k) ?? null,
     setItem: (k, v) => store.set(k, v),
     removeItem: k => store.delete(k)
@@ -16,8 +16,8 @@ beforeEach(() => {
   growth.clearAll();
 });
 
-test('growth is isolated by job, major and grade, including embedded separators', () => {
-  assert.equal(key, '기획|경영|3학년');
+test('growth is isolated by nickname, job, major and grade, including embedded separators', () => {
+  assert.equal(key, '러너|기획|경영|3학년');
   growth.addNote(key, '첫 실행');
   for (const field of Object.keys(profile)) {
     const other = growth.profileKeyOf({ ...profile, [field]: '다른 값' });
@@ -28,7 +28,7 @@ test('growth is isolated by job, major and grade, including embedded separators'
 
 test('task completion persists with an ISO timestamp and toggles off', () => {
   growth.toggleTask(key, task);
-  const [saved] = JSON.parse(localStorage.getItem('act-growth-v1'))[key].tasks;
+  const [saved] = JSON.parse(sessionStorage.getItem('act-growth-v2'))[key].tasks;
   assert.deepEqual(saved, { ...task, doneAt: new Date(saved.doneAt).toISOString() });
   growth.toggleTask(key, task);
   assert.deepEqual(growth.getProfileLog(key).tasks, []);
@@ -53,7 +53,7 @@ test('clearProfile keeps other records and clearAll removes the storage key', ()
   assert.deepEqual(growth.getProfileLog(key), { tasks: [], notes: [] });
   assert.equal(growth.getProfileLog('other').tasks.length, 1);
   growth.clearAll();
-  assert.equal(localStorage.getItem(growth.STORAGE_KEY), null);
+  assert.equal(sessionStorage.getItem(growth.STORAGE_KEY), null);
   assert.deepEqual(growth.loadAll(), {});
 });
 
@@ -73,10 +73,10 @@ test('chat payload sends only recent titles and dates within the total budget', 
   assert.ok(JSON.stringify(bounded).length <= 2400);
 });
 
-test('corrupt and unavailable local storage fall back safely', () => {
-  localStorage.setItem(growth.STORAGE_KEY, '{');
+test('corrupt and unavailable session storage fall back safely', () => {
+  sessionStorage.setItem(growth.STORAGE_KEY, '{');
   assert.deepEqual(growth.loadAll(), {});
-  Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw Error('blocked'); } });
+  Object.defineProperty(globalThis, 'sessionStorage', { configurable: true, get() { throw Error('blocked'); } });
   growth.addNote(key, '임시 메모');
   assert.equal(growth.getProfileLog(key).notes[0].text, '임시 메모');
   growth.clearAll();

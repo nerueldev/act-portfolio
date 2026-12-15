@@ -153,7 +153,9 @@ test('demo chat follows the latest growth entry without treating notes as comple
 
 test('demo chat rejects malformed growth logs', async () => {
   const task = { kind: 'task', title: '지원서 작성' };
-  for (const growthLog of [null, {}, Array(11).fill(task), [null], [{ ...task, kind: 'plan' }],
+  for (const growthLog of [null, {}, [{ ...task, date: {} }], [{ ...task, date: 'invalid' }],
+    [{ ...task, extra: 'unexpected' }], Array(10).fill({ ...task, title:'가'.repeat(240) }),
+    Array(11).fill(task), [null], [{ ...task, kind: 'plan' }],
     [{ ...task, title: 1 }], [{ ...task, title: '' }], [{ ...task, title: '가'.repeat(241) }]]) {
     const response = await post('chat', { ...chat, growthLog });
     assert.equal(response.status, 400);

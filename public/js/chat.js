@@ -193,7 +193,7 @@
       try{
         var history = chatLog.slice(-6).map(function(m){ return { role:m.role, text:m.text.slice(0, 3000) }; });
         var body = { userText: text, summary: deps.getSummary(), history: history, persona: persona };
-        var currentLog = ACTGrowth.getProfileLog(ACTGrowth.profileKeyOf(body.summary));
+        var currentLog = ACTGrowth.getProfileLog(deps.getProfileKey());
         var growthLog = ACTGrowth.toChatPayload(currentLog);
         if(growthLog.length) body.growthLog = growthLog;
         var res = await ACTApi.request('chat', body);
