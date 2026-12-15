@@ -227,7 +227,7 @@ function chatResponse(body) {
       : ` 최근에 “${latest.title}”라고 기록하셨네요. 이 기록을 바탕으로 이번 주에 시도할 행동 하나와 날짜를 정해 보세요.`;
   }
   return {
-    text: '(데모 응답) ' + profileText(s, body.persona) + reply + worry + next,
+    text: profileText(s, body.persona) + reply + worry + next,
     suggestions: SUGGEST[kind].slice(0, 3),
     mentor: intent === 'mentor' || history >= 4,
     sources: []

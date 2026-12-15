@@ -75,7 +75,7 @@ test('전체 드라이런은 외부 fetch 없이 데모 API와 두 라우팅 규
   const { avg, p50, p95, max } = report.latencyMs;
   assert.ok(avg >= 0 && avg <= max && p50 >= 0 && p50 <= p95 && p95 <= max);
   for (const [i, row] of report.results.entries()) {
-    assert.match(row.response.text, /^\(데모 응답\)/);
+    assert.equal(row.response.mode, 'demo');
     if (row.category === 'mentor') assert.equal(row.response.mentor, true);
     if (cases[i].growthLog.length) assert.ok(row.response.text.includes(cases[i].growthLog[0].title));
   }

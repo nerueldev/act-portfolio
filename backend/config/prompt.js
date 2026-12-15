@@ -164,7 +164,19 @@ const careerDataRules = [
   'unavailable에 있는 출처의 내용을 지어내지 마세요. 다만 참고자료가 비어 있다는 이유로 답변을 피하지 마세요.'
 ].join('\n');
 
+// 상담 시스템 프롬프트 조립 순서: 진로 유형 → (검색 시) 검색 규칙·형식 → 말투 → 오늘 날짜 → (공공 API 사용 시) 참고자료 규칙.
+// 검색 규칙은 이번 질문에 검색을 쓸 때만 붙여 일반 질문의 프롬프트를 짧게 유지합니다.
+function buildChatPrompt({ unclear, search, persona, today, withCareerData = false }) {
+  return [
+    unclear ? unclearCareerPrompt : clearCareerPrompt,
+    ...(search ? [webSearchRules, searchFormat] : []),
+    personaRule(persona),
+    `[오늘 날짜] ${today} (한국 시간). 모집·접수 기간이 이 날짜 이전에 끝난 공고·활동·시험은 추천하지 마세요.`,
+    ...(withCareerData ? [careerDataRules] : [])
+  ].join('\n');
+}
+
 module.exports = {
   summaryPrompt, reportPrompt, chatPrompt: clearCareerPrompt, unclearCareerPrompt, clearCareerPrompt,
-  careerDataRules, webSearchRules, searchFormat, personaRule, PERSONAS
+  careerDataRules, webSearchRules, searchFormat, personaRule, PERSONAS, buildChatPrompt
 };

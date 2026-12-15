@@ -25,7 +25,7 @@ test('공개 서버는 실시간 설정과 키가 있어도 외부 호출을 차
     });
     assert.equal(response.status,200);
     const data = await response.json();
-    if (kind === 'chat') assert.match(data.text,/^\(데모 응답\)/);
+    assert.equal(data.mode,'demo');
   }
   assert.equal(outbound.mock.callCount(),0);
 });

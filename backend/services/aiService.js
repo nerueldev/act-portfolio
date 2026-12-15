@@ -1,8 +1,11 @@
-const DEFAULT_URL = 'https://factchat-cloud.mindlogic.ai/v1/gateway';
+'use strict';
+// FactChat AI 게이트웨이 호출(전송 계층). 응답 해석은 responseParser.js, 프롬프트는 config/prompt.js가 맡습니다.
+// 재시도 정책: AI 호출은 재시도하지 않습니다. 한 번에 수십 초가 걸려 재시도하면 함수 시간 제한(120초)을 넘기고
+// 비용도 두 배가 되므로, 실패는 사용자에게 다시 시도하도록 안내합니다. (공공 API는 careerDataService.js에서 1회 재시도)
+const { failure } = require('./errors');
+const { extractText, extractResponses, finish } = require('./responseParser');
 
-function failure(code, message, status = 502) {
-  return Object.assign(new Error(message), { code, status });
-}
+const DEFAULT_URL = 'https://factchat-cloud.mindlogic.ai/v1/gateway';
 
 // vercel.json의 maxDuration(120초) 안에서 직무 데이터 조회·웹 검색 시간까지 감당해야 하므로 상한을 둡니다.
 function timeoutMs() {
@@ -18,14 +21,9 @@ function gatewayBase() {
   return (process.env.FACTCHAT_API_URL || DEFAULT_URL).trim().replace(/\/$/, '').replace(/\/chat\/completions$/, '');
 }
 
-function endpoint() {
-  return `${gatewayBase()}/chat/completions`;
-}
-
+const chatEndpoint = () => `${gatewayBase()}/chat/completions`;
 // 웹 검색은 Chat Completions가 아니라 Responses API의 web_search 서버 도구로만 지원됩니다.
-function responsesEndpoint() {
-  return `${gatewayBase()}/responses/`;
-}
+const responsesEndpoint = () => `${gatewayBase()}/responses/`;
 
 function webSearchEnabled() {
   return String(process.env.WEB_SEARCH || 'true').trim().toLowerCase() !== 'false';
@@ -39,12 +37,10 @@ function authHeaders() {
   };
 }
 
-function extractText(data) {
-  const openAi = data?.choices?.[0]?.message?.content;
-  if (typeof openAi === 'string') return openAi.trim();
-  if (Array.isArray(openAi)) return openAi.map(p => p.text || '').join('').trim();
-  if (typeof data?.text === 'string') return data.text.trim();
-  return '';
+function model() {
+  const name = (process.env.FACTCHAT_MODEL || '').trim();
+  if (!name) throw failure('CONFIG', 'AI 서비스 설정을 확인 중입니다. 잠시 후 다시 시도해주세요.', 503);
+  return name;
 }
 
 // 참고자료는 문자열을 잘라내면 JSON이 깨지므로 항목 단위로 줄여 예산을 맞춥니다.
@@ -61,6 +57,11 @@ function renderCareerData(careerData, budget = 20000) {
   }
   const text = JSON.stringify(payload);
   return text.length > budget ? JSON.stringify({ ...careerData, sources: [] }) : text;
+}
+
+function userContentOf(userText, context) {
+  const careerData = renderCareerData(context.careerData);
+  return careerData ? `${userText}\n\n[직무 데이터 참고자료]\n${careerData}` : userText;
 }
 
 async function post(url, body, ms = timeoutMs()) {
@@ -92,86 +93,8 @@ async function post(url, body, ms = timeoutMs()) {
   return data;
 }
 
-function finish(text, jsonMode, context) {
-  if (!text) throw failure('EMPTY', 'AI가 빈 응답을 반환했습니다. 다시 시도하세요.');
-  if (!jsonMode) return { text, parsed: null };
-  text = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
-  let parsed;
-  try {
-    parsed = JSON.parse(text);
-  } catch {
-    // 검색 응답은 JSON 앞뒤에 설명이 붙는 경우가 있어 가장 바깥 객체만 다시 시도합니다.
-    const s = text.indexOf('{'), e = text.lastIndexOf('}');
-    try { parsed = s > -1 && e > s ? JSON.parse(text.slice(s, e + 1)) : null; } catch { parsed = null; }
-  }
-  let valid = parsed && (context.validate ? context.validate(parsed) : true);
-  // 검색 응답은 JSON 대신 'suggestions: …', 'mentor: false' 같은 문장으로 오기도 해 필드를 되살립니다.
-  if (!valid && context.lenient) {
-    parsed = looseParse(text);
-    valid = context.validate ? context.validate(parsed) : true;
-  }
-  // lenient 모드에서는 형식이 어긋나도 원문을 살려 상담이 끊기지 않게 합니다.
-  if (!valid && !context.lenient) throw failure('FORMAT', 'AI 응답 형식이 올바르지 않습니다.', 502);
-  return { text, parsed: valid ? parsed : null };
-}
-
-const META_LINE = /^\s*["']?(reply|suggestions|mentor|sources|추천\s*질문|멘토\s*추천)["']?\s*(?:는|은|:|：)\s*(.*)$/i;
-const META_FIELD = { '추천질문': 'suggestions', '멘토추천': 'mentor' };
-
-// 본문 뒤에 {"suggestions": …} 같은 JSON 조각만 붙여 오는 경우, 그 조각을 떼어 필드로 씁니다.
-function trailingJson(text) {
-  const end = text.lastIndexOf('}');
-  for (let i = text.indexOf('{'); i > -1 && i < end; i = text.indexOf('{', i + 1)) {
-    try {
-      const obj = JSON.parse(text.slice(i, end + 1));
-      const isMeta = obj && typeof obj === 'object' && ['reply', 'suggestions', 'mentor', 'sources'].some(k => k in obj);
-      if (isMeta) return { obj, rest: (text.slice(0, i) + text.slice(end + 1)).trim() };
-    } catch { /* 다음 '{' 위치에서 다시 시도합니다. */ }
-  }
-  return { obj: {}, rest: text };
-}
-
-function looseParse(text) {
-  const { obj, rest } = trailingJson(String(text));
-  const result = {
-    reply: '',
-    suggestions: Array.isArray(obj.suggestions) ? obj.suggestions.filter(s => typeof s === 'string').slice(0, 3) : [],
-    mentor: obj.mentor === true,
-    sources: Array.isArray(obj.sources) ? obj.sources : []
-  };
-  const body = typeof obj.reply === 'string' && obj.reply.trim() ? [obj.reply] : [];
-  for (const line of rest.split(/\r?\n/)) {
-    const m = line.match(META_LINE);
-    if (!m) { body.push(line); continue; }
-    const [, key, value] = m;
-    const field = META_FIELD[key.replace(/\s/g, '')] || key.toLowerCase();
-    if (field === 'reply') body.push(value);
-    if (field === 'mentor') result.mentor = /true|^\s*예/i.test(value);
-    if (field === 'suggestions') result.suggestions = (value.match(/[^?？|]+[?？]/g) || []).map(s => s.replace(/^[\s"',|[\]-]+/, '').trim()).filter(Boolean).slice(0, 3);
-    if (field === 'sources') {
-      for (const obj of value.match(/\{[^{}]*\}/g) || []) {
-        try { result.sources.push(JSON.parse(obj)); } catch { /* 형식이 깨진 항목은 버립니다. */ }
-      }
-    }
-  }
-  // 한글이 하나도 없는 문단은 모델이 흘린 영어 메모로 보고 뺍니다. (답변은 한국어입니다)
-  result.reply = body.join('\n').split(/\n{2,}/).filter(p => /[가-힣]/.test(p) || p.trim().length < 20).join('\n\n').trim();
-  return result;
-}
-
-function userContentOf(userText, context) {
-  const careerData = renderCareerData(context.careerData);
-  return careerData ? `${userText}\n\n[직무 데이터 참고자료]\n${careerData}` : userText;
-}
-
-function model() {
-  const name = (process.env.FACTCHAT_MODEL || '').trim();
-  if (!name) throw failure('CONFIG', 'AI 서비스 설정을 확인 중입니다. 잠시 후 다시 시도해주세요.', 503);
-  return name;
-}
-
 async function generate(userText, systemText, jsonMode, context = {}, ms = timeoutMs()) {
-  const data = await post(endpoint(), {
+  const data = await post(chatEndpoint(), {
     model: model(),
     messages: [
       { role: 'system', content: systemText },
@@ -184,22 +107,8 @@ async function generate(userText, systemText, jsonMode, context = {}, ms = timeo
   return finish(extractText(data), jsonMode, context);
 }
 
-// Responses API 응답에서 답변 본문과 출처를 꺼냅니다.
-function extractResponses(data) {
-  const output = data?.output || [];
-  const contents = output.filter(o => o.type === 'message').flatMap(o => o.content || []);
-  const text = (typeof data?.output_text === 'string' && data.output_text.trim())
-    || contents.filter(c => c.type === 'output_text').map(c => c.text || '').join('').trim();
-  // 실제로 본문에 인용된 출처만 씁니다. 검색만 하고 인용하지 않은 페이지는 근거가 아니어서 넣지 않습니다.
-  const sources = contents.filter(c => c.type === 'output_text').flatMap(c => c.annotations || [])
-    .filter(a => a?.type === 'url_citation')
-    .map(a => a.url_citation || a)
-    .filter(a => typeof a.url === 'string')
-    .map(a => ({ title: a.title, url: a.url }));
-  return { text, sources };
-}
-
-// 검색 실패 시 근거 없는 공고를 생성하지 않고 서버의 고정 안내로 대체합니다.
+// 검색 실패 시 근거 없는 공고를 생성하지 않고 { searchStatus: 'fallback' }을 돌려 서버가 고정 안내로 대체하게 합니다.
+// 인증·한도·설정 오류는 다른 질문에도 똑같이 실패하므로 그대로 올립니다.
 async function generateWithSearch(userText, systemText, context = {}) {
   if (!webSearchEnabled()) return { ...(await generate(userText, systemText, true, context)), sources: [] };
   const started = Date.now();
@@ -209,11 +118,11 @@ async function generateWithSearch(userText, systemText, context = {}) {
       instructions: systemText,
       input: userContentOf(userText, context),
       // 공고·활동 목록을 찾아야 해 검색 자료량은 medium으로 두고, 추론 단계만 줄여 응답 시간을 맞춥니다.
-      // (low는 결과가 적어 '찾지 못했다'는 답이 잦았습니다. 게이트웨이가 거절하면 일반 응답으로 대체됩니다)
+      // (low는 결과가 적어 '찾지 못했다'는 답이 잦았습니다)
       tools: [{ type: 'web_search', search_context_size: 'medium' }],
       reasoning: { effort: 'low' },
       // text.format(json_object)은 게이트웨이가 web_search와 함께 쓰면 400으로 거절합니다.
-      // 형식이 어긋난 응답은 finish()의 looseParse가 복구합니다.
+      // 형식이 어긋난 응답은 responseParser.looseParse가 복구합니다.
       max_output_tokens: 8192
     }, searchTimeoutMs());
     const { text, sources } = extractResponses(data);
