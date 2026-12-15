@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node --test tests/chat.test.js tests/deadlines.test.js",
+    "test": "node --test tests/chat.test.js tests/deadlines.test.js tests/demo.test.js",
     "check": "node --check server.js && node --check backend/server.js && node --check backend/services/aiService.js && node --check backend/services/careerDataService.js && node --check backend/services/deadlines.js && node --check public/js/app.js && node --check public/js/api.js"
   },
   "engines": {

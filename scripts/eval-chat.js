@@ -1,5 +1,5 @@
 // AI 튜터 상담 품질 측정 스크립트 (실제 FactChat 호출, 검색 과금 발생)
-// 사용법: FACTCHAT_MODEL=gpt-5.6-luna node scripts/eval-chat.js [결과파일.json]
+// 사용법: DEMO_MODE=false FACTCHAT_MODEL=gpt-5.6-luna node scripts/eval-chat.js [결과파일.json]
 // 고정 질문 세트로 상담 API를 호출하고, 같은 모델로 답변 속 추천 항목을 추출해 아래 지표를 계산합니다.
 //  - 구체 항목: 공고명·자격증명처럼 바로 찾아볼 수 있는 고유한 이름의 항목 수
 //  - 날짜 표기: 모집·접수 마감일이 적힌 항목 비율
@@ -7,6 +7,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 require('dotenv').config({ path: path.join(__dirname, '../.env') });
+if (process.env.DEMO_MODE?.trim().toLowerCase() !== 'false' || !process.env.FACTCHAT_API_KEY?.trim()) throw new Error('실시간 평가에는 DEMO_MODE=false와 API 키가 필요합니다. 호출 비용이 발생합니다.');
 const app = require('../backend/server');
 const { generate } = require('../backend/services/aiService');
 

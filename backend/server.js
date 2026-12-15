@@ -6,13 +6,17 @@ const { generate, generateWithSearch, webSearchEnabled } = require('./services/a
 const { searchCareerData, careerApiEnabled } = require('./services/careerDataService');
 const { collectSources } = require('./services/sources');
 const { todayKst, dropExpired, keepSource } = require('./services/deadlines');
+const { demoResponse } = require('./services/demo');
+function demoMode() {
+  return String(process.env.DEMO_MODE).trim().toLowerCase() !== 'false' || !process.env.FACTCHAT_API_KEY?.trim();
+}
 const app = express();
 app.disable('x-powered-by');
 // 한글은 글자당 3바이트라 요약 12000자·대화 기록 6개·질문 2500자를 모두 채우면 64kb를 넘습니다.
 app.use(express.json({ limit: '128kb' }));
 app.get('/api/health', (req, res) => res.json({
   ok: true,
-  demoMode: String(process.env.DEMO_MODE).trim().toLowerCase() === 'true',
+  demoMode: demoMode(),
   aiGateway: Boolean(process.env.FACTCHAT_API_KEY?.trim()),
   careerApi: careerApiEnabled(),
   webSearch: webSearchEnabled(),
@@ -76,9 +80,8 @@ for (const kind of ['analysis', 'chat']) {
     if (typeof body.userText !== 'string' || !body.userText.trim() || body.userText.length > 12000) {
       return res.status(400).json({ error: '입력 텍스트는 1~12000자여야 합니다.' });
     }
-    if (String(process.env.DEMO_MODE).trim().toLowerCase() === 'true') return res.status(503).json({ error: '데모 모드: 실제 AI 대신 프로토타입 예시 응답을 사용합니다.' });
-    if (!process.env.FACTCHAT_API_KEY?.trim()) return res.status(503).json({ error: 'FACTCHAT_API_KEY를 등록하고 재배포/재시작하세요.' });
     if (kind === 'chat' && invalidChat(body)) return res.status(400).json({ error: '상담 요약 또는 대화 형식이 올바르지 않습니다.' });
+    if (demoMode()) return res.json(demoResponse(kind, body));
     const stage = body.stage === 'report' ? 'report' : 'summary';
     let prompt = stage === 'report' ? prompts.reportPrompt : prompts.summaryPrompt;
     let text = body.userText;

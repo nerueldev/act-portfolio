@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+  <link rel="icon" href="/assets/logo.jpg">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>ACT · Ai Career Tutor</title>
@@ -119,16 +120,16 @@
         <ul class="consent-list">
           <li><span class="cl-k">수집 항목</span><span class="cl-v"><strong>호칭, 학년, 전공, 희망 직무, 어학·자격 사항, 경험과 강점, 고민</strong><br />— 모두 직접 적어주신 내용에 한합니다.</span></li>
           <li><span class="cl-k">이용 목적</span><span class="cl-v">커리어 역량 진단, AI 상담, 멘토(페이스메이커) 상담 매칭</span></li>
-          <li><span class="cl-k">보유 기간</span><span class="cl-v">최대 <strong>1년</strong>, 프로젝트 종료 후 즉시 <span class="danger">파기</span>됩니다.</span></li>
+          <li><span class="cl-k">보유 기간</span><span class="cl-v">이 탭의 세션에 입력과 상담 기록을 저장합니다.</span></li>
         </ul>
         <details class="detail"><summary>동의서 전문 보기</summary>
           <div class="detail-body">
             ACT는 「개인정보 보호법」 제15조 및 제22조에 따라 아래와 같이 개인정보 수집·이용에 대한 동의를 받습니다.<br /><br />
             1. 수집·이용 목적 : AI 기반 커리어 역량 진단 결과 산출, 진단 결과에 기반한 AI 상담 및 멘토(페이스메이커) 상담 매칭·예약 지원.<br />
             2. 수집 항목 : 이용자가 직접 입력한 호칭, 학년, 전공, 희망 직무, 어학·자격 사항, 경험과 강점, 고민.<br />
-            3. 보유·이용 기간 : 최대 1년이며, 프로젝트 종료 후 즉시 <span class="danger">파기</span>됩니다.<br />
+            3. 보유·이용 기간 : 브라우저 탭의 세션에 저장합니다. 실명이나 연락처를 입력하지 마세요.<br />
             4. 동의 거부 권리 : 이용자는 동의를 거부할 수 있으며, 이 경우 진단 서비스 이용이 제한됩니다.<br />
-            5. 제3자 제공 : 매칭된 페이스메이커에게는 상담에 필요한 진단 요약본만 제공되며, 식별 정보는 제공되지 않습니다.
+            5. 제3자 제공 : 멘토에게 정보를 보내지 않습니다. 데모는 서버에서 예시 답변을 생성하며 실시간 모드에서만 외부 AI에 입력과 상담 내용을 전송합니다.
           </div>
         </details>
         <label class="agree" id="agreeBox">
@@ -164,10 +165,16 @@
           <p>정해진 형식은 없어요. 떠오르는 대로 말하듯 적어주시면, 나머지는 제가 정리할게요.</p></div>
       </div>
       <div class="card" style="margin-top:24px">
+        <div class="chips" role="group" aria-label="예시 프로필">
+          <span>예시로 채우기</span>
+          <button type="button" class="chip" data-sample="0">개발</button>
+          <button type="button" class="chip" data-sample="1">마케팅</button>
+          <button type="button" class="chip" data-sample="2">진로 탐색</button>
+        </div>
         <p class="req-note"><span class="req">*</span> 표시는 필수 항목입니다</p>
         <div class="field first">
           <label class="flabel" for="fNick">닉네임<span class="req">*</span></label>
-          <input class="inp" id="fNick" type="text" maxlength="20" enterkeyhint="next" autocomplete="nickname" placeholder="예) 이름, 별명, 러너 K 등 편한 호칭" />
+          <input class="inp" id="fNick" type="text" maxlength="20" enterkeyhint="next" autocomplete="nickname" placeholder="실명 대신 별명을 입력하세요" />
         </div>
         <div class="field">
           <div class="flabel">학년<span class="req">*</span></div>
@@ -436,7 +443,7 @@
   <div class="modal-card split" id="modalCard">
     <div class="modal-grab" aria-hidden="true"></div>
     <div class="mc-top">
-      <span class="mc-av"><img class="mc-fig" id="mcFig" src="assets/mentor-kim-jiwon.jpg" alt="" /></span>
+      <span class="mc-av"><img class="mc-fig" id="mcFig" src="assets/pace1.svg" alt="" /></span>
       <div>
         <div class="mc-n" id="mcName">—</div>
         <div class="mc-j" id="mcJob">—</div>

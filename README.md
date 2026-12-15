@@ -1,5 +1,10 @@
 # ACT · AI Career Tutor
 
+인천대학교 사회과학대학 학생 비교과 프로그램「Social Science Meets AI」 출품작<br>
+4인 팀 공동 기획 · 개발 주도
+
+**2.0 개발 버전** — Node.js 22에서 `npm ci` 후 `npm start`로 실행합니다. 기본값은 데모입니다. 키와 `DEMO_MODE=false`를 함께 지정해야 실시간 모드로 전환됩니다. 데모에서는 외부 AI 호출 없이 예시 상담을 제공합니다. 정보 입력 화면에서 개발·마케팅·진로 탐색 예시를 선택하거나 직접 입력할 수 있습니다.
+
 ACT는 사용자의 경험과 강점을 정리하고, 희망 진로에 맞는 활동 정보와 AI 상담을 제공하는 커리어 튜터 플랫폼입니다.
 
 ```text
@@ -111,7 +116,7 @@ tests/                            회귀 테스트 (chat, deadlines)
 | `API_TIMEOUT_MS` | 45000 (상한 50000) | 일반 AI 응답 대기 |
 | `SEARCH_TIMEOUT_MS` | 60000 (상한 60000) | 웹 검색 응답 대기 |
 | `CAREER_API_TIMEOUT_MS` | 7000 | 공공 API 전체 조회 예산 |
-| `DEMO_MODE` | `false` | `true`면 AI 대신 프로토타입 응답 |
+| `DEMO_MODE` | `true` | `true`면 AI 대신 프로토타입 응답 |
 
 공공 API 키: `ONTONG_CAREER_API_*`, `CAREERNET_API_*`, `NCS_LEARNING_API_*`, `HRDKOREA_NCS_API_*` (`CAREER_API=true`일 때만 사용)
 

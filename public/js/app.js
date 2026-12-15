@@ -169,19 +169,19 @@
 
   /* pacemaker.nickname : 온보딩에서 사용자가 지정한 호칭을 우선 사용 */
   var PACERS = [
-    { nickname:'김지원 멘토', name:'김지원', role:'PACEMAKER 01', img:'assets/mentor-kim-jiwon.jpg', badge:'김지원 멘토 / 기업 HRD 담당자',
+    { nickname:'기획 멘토', name:'기획', role:'PACEMAKER 01', img:'assets/pace1.svg', badge:'기획 멘토 / 기업 HRD 담당자',
       job:'기업 HRD 담당자', headline:'교육기획 공모전 3회 · 대기업 HRD 3년 차',
       tags:['교육과정 설계','요구 분석','자기소개서'],
       course:'같은 전공으로 출발해 교육기획 자리로 옮겨간 선배 러너예요. 경험 하나를 어떻게 한 편의 이야기로 풀어냈는지 구간별로 알려드릴 수 있어요.',
       story:'요구 분석을 맡았던 경험이 저와 겹쳐요. 그 경험을 역량 언어로 바꾸는 방법부터 이야기해볼게요.',
       times:['11:00','13:30','15:00','18:30'] },
-    { nickname:'박현우 멘토', name:'박현우', role:'PACEMAKER 02', img:'assets/mentor-park-hyunwoo.jpg', badge:'박현우 멘토 / 조직문화 · 교육 운영',
+    { nickname:'분석 멘토', name:'분석', role:'PACEMAKER 02', img:'assets/pace2.svg', badge:'분석 멘토 / 조직문화 · 교육 운영',
       job:'조직문화 · 교육 운영', headline:'설문 데이터 분석 리포트 40건 작성',
       tags:['데이터 분석','SPSS','조직 진단'],
       course:'데이터로 사람을 설명하는 일을 오래 해온 선배 러너예요. 설문 분석 과제를 직무 역량으로 연결하는 구간을 함께 볼 수 있어요.',
       story:'설문 데이터를 다뤄본 기록이 눈에 띄었어요. 그 도구 경험이 어디까지 쓰이는지 알려드릴게요.',
       times:['12:30','14:00','17:00','20:00'] },
-    { nickname:'이수아 멘토', name:'이수아', role:'PACEMAKER 03', img:'assets/mentor-lee-sua.jpg', badge:'이수아 멘토 / 교육 콘텐츠 기획',
+    { nickname:'콘텐츠 멘토', name:'콘텐츠', role:'PACEMAKER 03', img:'assets/pace3.svg', badge:'콘텐츠 멘토 / 교육 콘텐츠 기획',
       job:'교육 콘텐츠 기획', headline:'비전공 출발 · 이러닝 콘텐츠 2년 차',
       tags:['어학','포트폴리오','커리어 전환'],
       course:'전공과 다른 길로 출발해 지금 자리에 온 선배 러너예요. 방향이 흐릿할 때 무엇부터 잡았는지 그대로 나눠드려요.',
@@ -352,6 +352,22 @@
     ta.addEventListener('input', function(){ state[p[2]] = ta.value; c.textContent = ta.value.length; invalidate(); });
   });
   /* 저장해둔 입력을 화면 입력칸에 되돌려 놓습니다. */
+  const samples = [
+    ['컴퓨터공학','웹 개발자','팀 프로젝트에서 검색 화면을 구현하고 오류를 수정했어요.','프로젝트를 포트폴리오로 어떻게 정리할까요?'],
+    ['경영학','콘텐츠 마케터','동아리 홍보 채널을 운영하고 게시물별 반응을 비교했어요.','활동 성과를 어떻게 보여줄까요?'],
+    ['사회학','미정','교내 설문조사를 설계하고 인터뷰 내용을 정리했어요.','어떤 직무부터 탐색할까요?']
+  ];
+  document.querySelectorAll('[data-sample]').forEach(button => button.addEventListener('click', () => {
+    if ([state.major,state.job,state.strength,state.worry,state.nick,state.cert,state.grade].some(Boolean)
+        && !confirm('입력 정보와 기존 분석·상담을 예시 프로필로 교체할까요?')) return;
+    const [major,job,strength,worry] = samples[button.dataset.sample];
+    Object.assign(state, {nick:'러너 '+button.textContent, grade:'3학년', major, job, strength, worry, cert:'없음'});
+    invalidate(); fillForm(); save();
+  }));
+  fetch('/api/health').then(r => r.json()).then(info => {
+    if (info.demoMode) document.getElementById('protoNote').textContent =
+      '데모 · 입력에 따른 예시 답변입니다. 실시간 검색이나 실제 예약은 진행되지 않습니다.';
+  }).catch(() => {});
   function fillForm(){
     chk.checked = state.agree; syncAgree();
     fNick.value = state.nick; fMajor.value = state.major; fJob.value = state.job; fCert.value = state.cert;
