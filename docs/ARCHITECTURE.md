@@ -1,6 +1,6 @@
-# ACT 2.0 아키텍처
+# ACT 아키텍처
 
-2.0.0-rc.1 기준. 코드 위치는 저장소 루트 기준 경로입니다.
+3.0.0 기준. 코드 위치는 저장소 루트 기준 경로입니다.
 
 ## 개요
 
@@ -8,24 +8,26 @@
 
 | 계층 | 구성 | 역할 |
 | --- | --- | --- |
-| 진입점 | `server.js` | `backend.locals.demoOnly = true`로 공개 서버를 데모 전용으로 고정 |
-| API | `backend/server.js` | 입력 검증, 데모/실시간 분기, 진로·검색 판별, 프롬프트 조립, 후처리 |
-| 서비스 | `backend/services/*` | AI 게이트웨이 호출, 마감 필터, 출처 정리, 공공 API, 요청 제한, 데모 응답 |
-| 프론트 | `public/js/*` | `window.ACT*` 전역 객체를 쓰는 IIFE 스크립트 8개, `index.html`에서 순서대로 로드 |
+| 진입점 | `server.js` / `scripts/serve-live.js` | 공개 서버는 `demoOnly = true`로 데모 고정. 실시간은 로컬 전용 진입점(루프백 주소만 허용) |
+| HTTP | `backend/server.js`, `backend/http/validate.js`, `backend/config/runtime.js` | 라우트, 입력 검증, 모드 판정(`mode: demo/live`), 오류 응답 |
+| 상담 로직 | `backend/services/tutor.js`, `intent.js`, `config/prompt.js` | 진로·검색 분기 → 프롬프트 조립 → 호출 → 후처리 |
+| AI 연동 | `backend/services/aiService.js`, `responseParser.js` | 게이트웨이 호출·타임아웃(전송), 본문·JSON·인용 추출(파싱) |
+| 도메인 서비스 | `deadlines.js`, `sources.js`, `careerDataService.js`, `rateLimit.js`, `demo.js` | 마감 필터, 출처 정리, 공공 API, 요청 제한, 데모 응답 |
+| 프론트 | `public/js/main.js` + `state.js` · `ui/` · `lib/` · `features/` | 네이티브 ES 모듈. 라우터·상태·이벤트, 순수 로직(lib), 화면 기능(features) |
 | 검증 | `tests/`, `scripts/`, `eval/` | `node --test`, Chrome(playwright-core), 54문항 드라이런, 공개 점검 |
 
 ## 요청 흐름
 
 ```mermaid
 flowchart TD
-  B[브라우저<br/>store · growth · plan · chat] -->|POST /api/chat<br/>summary · history · growthLog| V{입력 검증<br/>invalidChat}
+  B[브라우저<br/>store · growth · plan · chat] -->|POST /api/chat<br/>summary · history · growthLog| V{입력 검증<br/>validate.js}
   V -->|형식·크기 위반| E400[400]
-  V --> D{demoMode?}
+  V --> D{mode?}
   D -->|공개 server.js는 항상 예| DEMO[demo.js<br/>템플릿 응답 · 외부 호출 0]
   D -->|아니오: DEMO_MODE=false + 키| RL[rateLimit<br/>IP별 고정 윈도우]
   RL -->|초과| E429[429]
-  RL --> R[isCareerUnclear · needsSearch<br/>정규식 분기]
-  R --> P[프롬프트 조립<br/>진로 유형 + 검색 규칙 + KST 날짜]
+  RL --> R[intent.js<br/>isCareerUnclear · needsSearch]
+  R --> P[buildChatPrompt<br/>진로 유형 + 검색 규칙 + KST 날짜]
   P -->|진로 명확 & CAREER_API| C[careerDataService<br/>TTL 캐시 · 7초 예산]
   C --> G
   P --> G{검색 필요?}
@@ -40,7 +42,7 @@ flowchart TD
   OK --> B
 ```
 
-분석(`/api/analysis`)은 `summary`와 `report` 두 단계로 나눠 요청합니다. 각 단계는 돌려받아야 할 키를 검사하고, 형식이 어긋나면 서버가 `FORMAT` 오류를 내며 프론트는 `store.js`의 로컬 요약(`localAnalyze`·`localReport`)으로 대체합니다.
+분석(`/api/analysis`)은 `summary`와 `report` 두 단계로 나눠 요청합니다. 각 단계는 돌려받아야 할 키를 검사하고, 형식이 어긋나면 서버가 `FORMAT` 오류를 내며 프론트는 `lib/store.js`의 로컬 요약(`localAnalyze`·`localReport`)으로 대체합니다.
 
 ## 주요 결정과 트레이드오프
 
@@ -76,7 +78,7 @@ flowchart TD
 
 ### 5. 형식 검증의 엄격도를 경로별로 다르게
 
-- **결정**: 분석은 엄격(`FORMAT` 오류 → 프론트 로컬 대체), 상담은 관대(`lenient`)합니다. 상담 응답이 JSON이 아니면 `aiService.js`의 `looseParse`가 꼬리 JSON 조각이나 `suggestions:`·`mentor:` 같은 줄에서 필드를 복구하고, 실패해도 원문을 답으로 살립니다.
+- **결정**: 분석은 엄격(`FORMAT` 오류 → 프론트 로컬 대체), 상담은 관대(`lenient`)합니다. 상담 응답이 JSON이 아니면 `responseParser.js`의 `looseParse`가 꼬리 JSON 조각이나 `suggestions:`·`mentor:` 같은 줄에서 필드를 복구하고, 실패해도 원문을 답으로 살립니다.
 - **이유**: 검색 응답은 JSON 앞뒤에 설명이 붙는 경우가 있어, 상담이 형식 오류로 끊기는 것보다 원문을 보여주는 편이 낫다고 판단했습니다.
 
 ### 6. 성장 기록은 서버에 저장하지 않음
@@ -91,11 +93,17 @@ flowchart TD
 - **결정**: 요청 제한(`rateLimit.js`, 기본 60초당 30회)과 공공 API 캐시(`careerDataService.js`, 기본 TTL 10분, 최대 50건 LRU)는 외부 저장소 없이 `Map`으로 구현했습니다. 실패한 공공 API 출처는 `unavailable`로 전달하고 캐시하지 않습니다.
 - **잃은 것**: 서버리스 인스턴스마다 카운터와 캐시가 따로 있어 전역 한도가 정확하지 않고, 고정 윈도우 경계에서는 순간적으로 한도의 두 배까지 허용될 수 있습니다. 실시간 공개 시에는 공유 저장소 기반 제한과 일일 예산 상한이 필요합니다.
 
-### 8. 빌드 없는 프론트엔드
+### 8. 빌드 없는 프론트엔드, 네이티브 ES 모듈
 
-- **결정**: 번들러·프레임워크 없이 `<script>` 순서로 로드되는 IIFE 모듈이 `window.ACTApi`, `window.ACTStore` 등을 공유합니다.
-- **얻은 것**: 설치·빌드 없이 정적 파일 그대로 배포되고, `node --check`와 Node 테스트에서 같은 파일을 바로 불러 검증할 수 있습니다.
-- **잃은 것**: 스크립트 순서 의존, 전역 네임스페이스, 타입 검사 부재.
+- **결정**: 번들러·프레임워크 없이 `<script type="module" src="js/main.js">` 하나로 진입하고, 나머지는 `import`로 연결합니다. 2.x의 IIFE + `window.ACT*` 전역 공유와 스크립트 순서 의존을 없앴습니다.
+- **구성**: `state.js`(앱 상태·이벤트 버스·세션 직렬화) / `ui/dom.js`(DOM·대화상자·토스트) / `lib/*`(DOM 없는 순수 로직: 포맷, 상태 규칙, 성장 기록, 계획, API) / `features/*`(화면별 렌더링·이벤트). 기능 모듈끼리는 직접 부르지 않고 `state.js`의 `emit('invalidate' | 'restart-context' | 'growth')`로 알립니다.
+- **얻은 것**: 설치·빌드 없이 정적 파일 그대로 배포되고, `public/js/package.json`의 `"type":"module"`과 Node ≥22.12의 `require(esm)`으로 Node 테스트가 같은 `lib/*` 파일을 바로 불러 검증합니다.
+- **잃은 것**: 타입 검사가 없고, 오래된 브라우저(ES 모듈 미지원)는 대상이 아닙니다.
+
+### 9. 데모와 실시간을 응답 계약으로 구분
+
+- **결정**: 모든 `/api/*` 응답에 `mode`를 싣고, 화면은 이 값으로 상단 배지·"데모 예시 분석"·말풍선별 "데모 예시 응답" 표시를 답니다. 2.x처럼 본문 앞에 "(데모 응답)" 문자열을 붙이지 않아 데모 문장이 대화 기록·평가에 섞이지 않습니다.
+- **잃은 것**: 프론트가 `mode`를 무시하면 표시가 빠지므로 브라우저 테스트가 이를 검사합니다.
 
 ## 시간 예산
 
@@ -105,7 +113,7 @@ flowchart TD
 | 일반 AI 응답 | 45초 (50초) | `API_TIMEOUT_MS` |
 | 웹 검색 응답 | 60초 (60초) | `SEARCH_TIMEOUT_MS` |
 | Vercel 함수 | 120초 | `vercel.json` `maxDuration` |
-| 브라우저 요청 | 150초 | 함수 한도보다 길게 두고, 플랫폼의 HTML 504는 `api.js`가 Content-Type으로 감지해 안내 문구로 변환 |
+| 브라우저 요청 | 150초 | 함수 한도보다 길게 두고, 플랫폼의 HTML 504는 `lib/api.js`가 Content-Type으로 감지해 안내 문구로 변환 |
 
 공공 API와 검색 예산의 합(67초)이 함수 한도 안에 들어오도록 상한을 코드에 고정했습니다.
 
@@ -136,7 +144,7 @@ flowchart TD
 
 | 변수 | 기본값 | 설명 |
 | --- | --- | --- |
-| `DEMO_MODE` | `true` | `false`이고 `FACTCHAT_API_KEY`가 있을 때만 실시간 (내부 진입점 한정) |
+| `DEMO_MODE` | `true` | `false`이고 `FACTCHAT_API_KEY`가 있을 때만 실시간 (`npm run start:live` 한정) |
 | `FACTCHAT_API_URL` / `FACTCHAT_API_KEY` / `FACTCHAT_MODEL` | 게이트웨이 기본 URL / 없음 / 없음 | 404 시 경로·모델 진단을 서버 로그에만 출력 |
 | `WEB_SEARCH` | `true` | 상담 웹 검색 사용 여부 |
 | `CAREER_API` | `false` | 공공 직무 API 사용 여부 (키 만료로 기본 꺼짐) |
@@ -149,8 +157,8 @@ flowchart TD
 
 | 계층 | 도구 | 범위 |
 | --- | --- | --- |
-| 단위·통합 (94개) | `node --test` + `fetch` 모의 | 분기, 프롬프트 조립, 마감·출처 후처리, 관대한 파싱, 요청 제한, 404 진단, 캐시, 성장 기록 검증, 프론트 모듈, 데모 E2E, 공개 서버 외부 호출 0회 |
-| 브라우저 (2개) | `playwright-core` + 설치된 Chrome | 예시 3종·직접 입력·탭 격리·새로고침·상담 전송·초기화, 외부 요청 차단 |
+| 단위·통합 (102개) | `node --test` + `fetch` 모의 | 분리된 백엔드 모듈 계약, 분기, 프롬프트 조립, 마감·출처 후처리, 관대한 파싱, 요청 제한, 404 진단, 캐시, 성장 기록 검증, 프론트 모듈, 데모 E2E, 공개 서버 외부 호출 0회 |
+| 브라우저 (2개) | `playwright-core` + 설치된 Chrome | 예시 3종·직접 입력·탭 격리·새로고침·상담 전송·데모 표시·초기화, 375~1440px 가로 넘침, 외부 요청 차단 |
 | 합성 평가 (54문항) | `scripts/eval-chat.js --dry-run` | 9개 범주 × 6건의 진로 판별·검색 여부 일치와 응답 형식 |
 | 공개 점검 | `scripts/audit-public.js`, `audit-history.js` | 비밀값 패턴, 추적 중인 `.env`, 승인 자산 목록, 출품 표기, 과거 이미지 경로 |
 
@@ -158,7 +166,7 @@ flowchart TD
 
 ## 알려진 한계와 다음 단계
 
-- 2.0 실시간 상담의 품질·지연·비용은 측정 전입니다. 측정 시 모델·프롬프트 버전, 표본 수, 오류율, 수동 검토를 함께 기록합니다 ([EVALUATION.md](EVALUATION.md)).
+- 실시간 상담의 품질·지연·비용은 측정 전입니다. 측정 시 모델·프롬프트 버전, 표본 수, 오류율, 수동 검토를 함께 기록합니다 ([EVALUATION.md](EVALUATION.md)).
 - 실시간 공개를 하려면 게이트웨이 404 원인 해결, 공유 저장소 기반 요청 제한, 일일 예산 상한이 선행돼야 합니다.
 - 데모 응답은 입력의 직무 유형(개발·마케팅·기타·미정)에 맞춘 템플릿이며 실제 인물·링크·날짜를 만들지 않습니다.
 - 멘토 예약은 화면 프로토타입이며 예약 서버가 없습니다.

@@ -8,7 +8,7 @@ ACT는 사용자의 진로 탐색과 직무 준비를 돕는 AI 커리어 튜터
 
 ## 버전 상태
 
-2.0.0-rc.1. 오프라인 데모, 회귀 테스트, 54문항 합성 데이터셋 드라이런, 공개 저장소 점검까지 마쳤습니다. 실시간(유료) AI 상담 품질 평가와 공개 릴리스는 최종 검토 대기 중이며, 1.x 시점 12문항 측정치는 2.0 결과로 쓰지 않습니다.
+3.0.0. 2.0의 기능과 상담 원칙을 유지하면서 코드 구조(ES 모듈·백엔드 계층 분리), 화면 디자인, 데모/실시간 구분, 문서를 다시 정리한 포트폴리오 릴리스입니다. 실시간(유료) AI 상담 품질은 측정하지 않았고, 1.x 시점 12문항 측정치는 2.x·3.0 결과로 쓰지 않습니다.
 
 ## 핵심 워크플로우
 
@@ -22,26 +22,34 @@ ACT는 사용자의 진로 탐색과 직무 준비를 돕는 AI 커리어 튜터
 
 정적 프론트엔드와 Express 서버 하나로 구성하며 Vercel 한 곳에 배포합니다. 공개 진입점은 오프라인 데모로 고정합니다. 실시간 경로는 별도 평가용으로 보존합니다.
 
-### 프론트엔드 (`public/js`, Vanilla JS 모듈, 빌드 없음)
+### 프론트엔드 (`public/js`, 네이티브 ES 모듈, 빌드 없음)
 
-| 모듈 | 역할 |
+| 위치 | 역할 |
 | --- | --- |
-| `api.js` | `/api/analysis`, `/api/chat` 호출과 통신 실패 시 로컬 폴백 |
-| `format.js` | 문구·목록 가공 유틸 |
-| `store.js` | 상태·화면 가드·예시 입력 3종·세션 저장(`sessionStorage`) |
-| `growth.js` | 성장 기록 저장(`sessionStorage`)과 상담 전송용 `growthLog` 생성 |
-| `chat.js` | AI 상담 화면, 추천 질문, 멘토 연결 단계 |
-| `pacemaker.js` | 멘토 카드·예약 모달 (익명 SVG 일러스트) |
-| `app.js` | 화면 전환, 모듈 연결, 세션 초기화 |
+| `main.js` | 진입점. 화면 라우터·접근 가드, 상단 단계 내비게이션, 모드 배지, 세션 복원·초기화 |
+| `state.js` | 앱 상태, 모듈 간 이벤트(`invalidate`·`restart-context`·`growth`), 세션 저장 |
+| `ui/dom.js` | DOM 헬퍼, 아이콘, 토스트, 대화상자(포커스 복귀) |
+| `lib/api.js` | `/api/*` 호출, 시간 초과·HTML 504 처리 |
+| `lib/format.js` | 문구 정리, 상담 본문 서식, 출처 목록, 날짜 |
+| `lib/store.js` | 초기 상태, 화면 가드, 예시 입력 3종, 로컬 대체 분석, 세션 저장 |
+| `lib/growth.js`, `lib/plan.js` | 성장 기록 저장·전송 범위, 주간 실행 계획 계산 |
+| `features/intake.js` · `summary.js` · `analysis.js` · `result.js` | 정보 입력, 요약 확인·수정, 분석 요청, 러닝 기록·계획·성장 기록 |
+| `features/chat.js`, `features/mentor.js`, `features/landing.js` | AI 상담, 멘토(프로토타입), 시작 화면 |
 
 ### 서버 (`backend`)
 
 | 파일 | 역할 |
 | --- | --- |
-| `server.js` | 라우트(`/api/analysis`, `/api/chat`, `/api/health`), 입력 검증, 미지원 `/api/*` 404 JSON |
+| `server.js` | 라우트(`/api/analysis`, `/api/chat`, `/api/health`), 데모/실시간 분기, 미지원 `/api/*` 404 JSON |
+| `http/validate.js` | 요청 본문 형식·길이 검증 (`LIMITS`) |
+| `config/runtime.js` | 실행 모드 판정과 상태 응답 |
+| `config/prompt.js` | 분석·상담·검색 프롬프트와 조립 함수 `buildChatPrompt` |
+| `services/tutor.js` | 실시간 분석·상담 파이프라인 |
+| `services/intent.js` | 진로 명확도·검색 필요 여부 판별 |
+| `services/responseParser.js` | 게이트웨이 응답의 본문·JSON·인용 추출 |
 | `services/demo.js` | 데모 모드 응답 생성 |
 | `services/rateLimit.js` | 실시간 모드 요청 제한(기본 60초당 30회, 429) |
-| `services/aiService.js` | FactChat 호출, 웹 검색, 게이트웨이 404 진단 로그 |
+| `services/aiService.js` | FactChat 호출(일반·웹 검색), 타임아웃, 게이트웨이 404 진단 로그 |
 | `services/careerDataService.js` | 공공 직무 API 조회(기본 끔)와 TTL 캐시 |
 | `services/sources.js` | 출처 정리, `http/https` URL만 허용, 중복 제거 |
 | `services/deadlines.js` | KST 오늘 날짜, 마감 지난 추천 항목 처리 |
@@ -51,7 +59,7 @@ ACT는 사용자의 진로 탐색과 직무 준비를 돕는 AI 커리어 튜터
 - `npm test`: 키 없이 도는 회귀·E2E 테스트
 - `npm run eval:dry`: `eval/dataset-v2.json` 합성 문항 54개 드라이런 (자세한 내용은 [EVALUATION.md](EVALUATION.md))
 - `npm run audit:public`: 비밀값·실명 자산·승인되지 않은 공개 파일 점검
-- CI(`.github/workflows/ci.yml`): Node 22, 데모 모드로 check → test → test:browser → eval:dry → audit:public
+- CI(`.github/workflows/ci.yml`): Node 22, 데모 모드로 check → test → test:browser → eval:dry → audit:public → npm audit
 
 ## 주요 기능
 
@@ -75,7 +83,7 @@ ACT는 사용자의 진로 탐색과 직무 준비를 돕는 AI 커리어 튜터
 
 ### 주간 실행 계획
 
-`plan.js`의 `ACTPlan.build(summary, actions, log)`는 추천 순서를 보존하면서 각 활동을 이번 주 과제, 완료 기준, 후속 행동으로 구체화합니다. 개발·마케팅·진로 탐색·기타 직무에 따라 예시를 구분합니다. 경험이 없으면 경험 인용을 생략합니다. 주차는 실행 순서를 뜻하며 달력 일정은 저장하지 않습니다.
+`lib/plan.js`의 `build(summary, actions, log)`는 추천 순서를 보존하면서 각 활동을 이번 주 과제, 완료 기준, 후속 행동으로 구체화합니다. 개발·마케팅·진로 탐색·기타 직무에 따라 예시를 구분합니다. 경험이 없으면 경험 인용을 생략합니다. 주차는 실행 순서를 뜻하며 달력 일정은 저장하지 않습니다.
 
 유형과 제목이 일치하는 항목을 완료로 표시하고 첫 미완료 항목을 강조합니다. 완료 취소나 메모 삭제 이후에는 과거 답변에 포함된 기록이 재전송되지 않도록 상담 문맥을 새로 시작합니다. 이전 대화는 탭에서 계속 볼 수 있습니다.
 
@@ -107,11 +115,11 @@ ACT는 사용자의 진로 탐색과 직무 준비를 돕는 AI 커리어 튜터
 진로상담 70 : 러닝메이트 30. 상담 도구로서의 신뢰감을 먼저 세우고, 러닝 메타포는 흐름을 안내하는 보조 장치로만 씁니다.
 
 - 본질 유지: 핵심 워크플로우, 화면 순서, 문구, 기능은 디자인 변경을 이유로 바꾸지 않습니다.
-- 디자인 시스템 v11 (`public/css/style.css`)
-  - 색상: 종이 `#F6F1E7`, 잉크 `#1B1712`, 포인트는 러너 레드 `#EE4420` 하나만 사용합니다.
-  - 폰트: 로고·데이터 라벨은 Archivo, 본문은 Pretendard를 사용합니다.
-  - 그림자·유리 효과·그라디언트 배경 대신 선과 여백으로 위계를 만듭니다.
+- 디자인 토큰 (`public/css/tokens.css`): 색·간격·반경·글꼴을 변수로 두고 화면별 CSS는 토큰만 씁니다.
+  - 색상: 종이 `#F7F6F2`, 잉크 `#16181C`, 포인트는 러너 레드 `#E5431F` 하나. 데모 표시는 별도 노란 계열로 실시간과 구분합니다.
+  - 폰트: 워드마크만 Archivo, 나머지는 Pretendard.
+  - 그림자·유리 효과·그라디언트 배경 대신 선과 여백으로 위계를 만들고, 아이콘은 이모지 대신 SVG 스프라이트를 씁니다.
 - 상담 요소: 노트 줄 입력칸, 형광펜 강조, 기록 카드처럼 상담 기록을 연상시키는 표현을 씁니다.
-- 러닝 요소: 트랙형 진행 표시(STEP 0X / 05), km 구간 레인, 결승 깃발처럼 진행 상황을 알려주는 곳에만 씁니다.
-- 랜딩 구조: 신 로고 애니메이션(러너가 지나간 자리에 ACT가 드러남) → ACT 소개 → 코스 프리뷰 → ACT 시작.
+- 러닝 요소: 단계 진행 막대(n / 5), 러닝 기록 구간 표시처럼 진행 상황을 알려주는 곳에만 씁니다.
+- 랜딩 구조: 로고 애니메이션(러너가 지나간 자리에 ACT가 드러남)과 소개 → 진행 방식 4단계 → 신뢰를 다루는 방식 → 시작.
 - 움직임을 줄이도록 설정한 사용자(prefers-reduced-motion)에게는 애니메이션 없이 완성된 화면을 보여줍니다.

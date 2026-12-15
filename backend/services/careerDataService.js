@@ -215,7 +215,7 @@ async function hrdkoreaNcs(ctx, key, job, question) {
 //  - getSpace: HTTP 200이지만 목록 전 항목의 필드가 null로 내려와 인용할 내용이 없습니다.
 //  - getContent: 공급자 측 HTTP 500(HTML 오류 페이지) 고정 응답입니다.
 //  - 두 API 모두 직무로 좁힐 검색 파라미터가 없어, 정상화되더라도 필터링 없는 목록이 참고자료에 섞입니다.
-// 정상화와 검색 파라미터가 확인되면 아래 목록에 다시 추가하세요. (docs/TODO.md 참고)
+// 정상화와 검색 파라미터가 확인되면 아래 목록에 다시 추가하세요. (docs/ROADMAP.md 참고)
 const FETCHERS = {
   ontongPolicy,
   careernet,
