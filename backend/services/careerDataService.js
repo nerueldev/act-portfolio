@@ -229,8 +229,56 @@ function careerApiEnabled() {
   return String(process.env.CAREER_API || 'false').trim().toLowerCase() === 'true';
 }
 
-async function searchCareerData({ job = '', question = '' } = {}) {
+// 같은 직무·같은 질문 의도로 반복 상담하면 공공 API를 매번 다시 부르지 않도록 메모리에 잠시 보관합니다.
+// 서버리스 인스턴스마다 따로 유지되는 단순 캐시입니다. CAREER_CACHE_TTL_MS=0이면 끕니다.
+const CACHE_MAX = 50;
+const CACHE_TTL_DEFAULT = 10 * 60 * 1000;
+const cache = new Map();
+
+function cacheTtlMs() {
+  const raw = process.env.CAREER_CACHE_TTL_MS;
+  if (raw === undefined || String(raw).trim() === '') return CACHE_TTL_DEFAULT;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? n : CACHE_TTL_DEFAULT;
+}
+
+function normalizeText(value) {
+  return String(value || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+// 조회 결과는 직무(없으면 질문)와 NCS 대분류에만 좌우됩니다. 같은 결과가 나오는 질문은 같은 키로 묶습니다.
+function cacheKey(job, question) {
+  const normJob = normalizeText(job);
+  const intent = normJob ? '' : normalizeText(question).slice(0, 120);
+  const configured = Object.keys(FETCHERS).filter(s => (process.env[KEYS[s]] || '').trim() && baseUrl(s)).join(',');
+  return [normJob, ncsLclasCd(job, question), intent, configured].join('|');
+}
+
+function cacheGet(key) {
+  const hit = cache.get(key);
+  if (!hit) return null;
+  if (hit.expires <= Date.now()) {
+    cache.delete(key);
+    return null;
+  }
+  cache.delete(key); // 최근 사용 순서를 갱신합니다.
+  cache.set(key, hit);
+  return hit.value;
+}
+
+function cacheSet(key, value, ttl) {
+  cache.delete(key);
+  cache.set(key, { value, expires: Date.now() + ttl });
+  while (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value);
+}
+
+function clearCareerCache() {
+  cache.clear();
+}
+
+async function lookupSources(job, question) {
   const ctx = { deadline: Date.now() + budgetMs() };
+  let failed = false;
   const sources = await Promise.all(Object.keys(FETCHERS).map(async source => {
     const key = (process.env[KEYS[source]] || '').trim();
     const label = LABELS[source];
@@ -239,16 +287,31 @@ async function searchCareerData({ job = '', question = '' } = {}) {
       const items = await FETCHERS[source](ctx, key, job, question);
       return { source: label, items, note: items.length ? '' : '검색 결과 없음' };
     } catch (error) {
+      failed = true;
       console.warn('[ACT] career source unavailable:', source, error.message);
       return { source: label, items: [], note: `조회 실패(${error.message})` };
     }
   }));
   // 근거로 쓸 수 있는 자료가 있는 출처만 AI에게 전달하고, 나머지는 상태만 알려 추정을 막습니다.
   return {
-    query: { job, question: trim(question, 120) },
+    failed,
     sources: sources.filter(s => s.items.length).map(s => ({ source: s.source, items: s.items })),
     unavailable: sources.filter(s => !s.items.length).map(s => `${s.source}: ${s.note}`)
   };
 }
 
-module.exports = { searchCareerData, careerApiEnabled, searchTerms, ncsLclasCd };
+async function searchCareerData({ job = '', question = '' } = {}) {
+  const ttl = cacheTtlMs();
+  const key = cacheKey(job, question);
+  let data = ttl > 0 ? cacheGet(key) : null;
+  if (!data) {
+    const { failed, ...result } = await lookupSources(job, question);
+    data = result;
+    // 일시적인 조회 실패는 다음 요청에서 다시 시도하도록 캐시하지 않습니다.
+    if (ttl > 0 && !failed) cacheSet(key, data, ttl);
+  }
+  // 호출한 쪽이 결과를 바꿔도 캐시가 오염되지 않게 복사본을 돌려줍니다.
+  return { query: { job, question: trim(question, 120) }, ...structuredClone(data) };
+}
+
+module.exports = { searchCareerData, careerApiEnabled, clearCareerCache, searchTerms, ncsLclasCd };

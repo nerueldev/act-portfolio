@@ -3,13 +3,21 @@
 const MAX_SOURCES = 5;
 const URL_IN_TEXT = /https?:\/\/[^\s()<>[\]"']+/g;
 
-// 같은 페이지가 추적 파라미터(utm_*)나 끝 슬래시 차이로 여러 번 잡히지 않게 맞춥니다.
+// 광고·SNS 클릭 추적용 파라미터입니다. 페이지 내용과 무관해 비교·표시에서 뺍니다.
+const TRACKING_PARAM = /^(utm_.*|fbclid|gclid|dclid|gbraid|wbraid|msclkid|igshid|yclid|mc_cid|mc_eid)$/i;
+const MAX_URL_LENGTH = 2048;
+
+// 같은 페이지가 추적 파라미터나 끝 슬래시 차이로 여러 번 잡히지 않게 맞춥니다.
+// http(s)가 아닌 주소(javascript:, data: 등)와 계정 정보가 들어간 주소는 화면에 링크로 내보내지 않습니다.
 function normalizeUrl(raw) {
+  const text = String(raw || '').trim().replace(/[.,;:!?。]+$/, '');
+  if (!text || text.length > MAX_URL_LENGTH || /[\s\u0000-\u001f]/.test(text)) return '';
   try {
-    const u = new URL(String(raw || '').trim().replace(/[.,;:!?。]+$/, ''));
-    if (!/^https?:$/.test(u.protocol)) return '';
-    [...u.searchParams.keys()].filter(k => /^utm_/i.test(k)).forEach(k => u.searchParams.delete(k));
+    const u = new URL(text);
+    if (!/^https?:$/.test(u.protocol) || !u.hostname || u.username || u.password) return '';
+    [...u.searchParams.keys()].filter(k => TRACKING_PARAM.test(k)).forEach(k => u.searchParams.delete(k));
     u.hash = '';
+    if (u.pathname.length > 1) u.pathname = u.pathname.replace(/\/+$/, '') || '/';
     return u.toString().replace(/\/$/, '');
   } catch {
     return '';
@@ -57,7 +65,8 @@ function stripCitations(reply) {
   text = text.replace(/\(?\s*\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)\s*\)?/g, (m, label, url) => {
     const isDomain = !label.trim() || /^[\w.-]+\.[a-z]{2,}(\/\S*)?$/i.test(label.trim());
     found.push({ title: isDomain ? '' : label, url });
-    return isDomain ? '' : label;
+    if (isDomain) return '';
+    return (/^\s/.test(m) ? ' ' : '') + label + (/\s$/.test(m) ? ' ' : '');
   });
   text = text.replace(/\(?\s*(https?:\/\/[^\s()<>[\]"']+)\s*\)?/g, (m, url) => {
     found.push({ title: '', url });
@@ -99,4 +108,4 @@ function collectSources(reply, { model = [], cited = [] } = {}) {
   return { reply: text, sources: list };
 }
 
-module.exports = { collectSources };
+module.exports = { collectSources, normalizeUrl };

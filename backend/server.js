@@ -26,9 +26,10 @@ app.get('/api/health', (req, res) => res.json({
 }));
 
 // 진로가 정해지지 않았다는 표현만 불명확으로 봅니다.
-// '아직 모르겠지만 마케팅 쪽'처럼 직무명이 함께 적혀 있으면 명확한 진로로 처리합니다.
-const UNDECIDED = /미입력|모르겠|아직\s*없|없음|정하지\s*못|고민\s*중|미정|탐색\s*중/;
-const JOB_WORD = /(개발|기획|디자인|마케팅|영업|연구|상담|간호|교사|회계|인사|생산|물류|운영|관리|분석|편집|제작|서비스|엔지니어|컨설턴트|전문가|담당자|매니저|디렉터|PM|MD|HRD)/i;
+// '아직 모르겠지만 마케팅 쪽'처럼 구체적 직무어가 함께 적혀 있으면 명확한 진로로 처리합니다.
+// '전문가', '회사원'처럼 어느 직무인지 알 수 없는 말은 직무어로 보지 않습니다. ('뭔가 전문가가 되고 싶은데 모르겠어요'는 불명확)
+const UNDECIDED = /미입력|모르겠|잘\s*모르|아직\s*없|없음|정하지\s*(못|않)|정해지지\s*않|결정\s*(못|안)|고민\s*중|미정|탐색\s*중|찾는\s*중|아무\s*거나|아무거나|상관\s*없|막막|뭘\s*(해야|할지)|무엇을\s*할지|undecided|not\s*sure|^\s*(none|n\/?a|-+|\?+|x)\s*$/i;
+const JOB_WORD = /(개발|프로그래|기획|디자인|디자이너|마케팅|마케터|영업|연구|상담|간호|교사|교수|강사|회계|세무|인사|총무|생산|품질|물류|유통|운영|분석|데이터|편집|제작|엔지니어|컨설턴트|담당자|매니저|디렉터|공무원|경찰|소방|군인|약사|의사|변호사|기자|작가|번역|통역|요리사|조리|바리스타|승무원|백엔드|프론트|금융|은행|증권|보험|건축|토목|설계|정비|회계사|노무|홍보|광고|콘텐츠|영상|방송|교육|사회복지|보육|치료사|간호사|임상)|\b(PD|PM|MD|HRD|UX|UI|QA|CS)\b/i;
 
 function isCareerUnclear(job) {
   const text = String(job || '').trim();
@@ -154,4 +155,6 @@ app.use('/api', (req, res) => res.status(404).json({ error: '지원하지 않는
 // 프로젝트 루트가 아닌 frontend만 공개합니다.
 app.use(express.static(path.join(__dirname, '../public'), { dotfiles: 'deny' }));
 app.use((err, req, res, next) => res.status(err.status === 413 ? 413 : 400).json({ error: '요청 형식 또는 크기를 확인하세요.' }));
+// 테스트에서 판단 규칙을 직접 검증할 수 있게 붙여 둡니다. (module.exports는 그대로 app입니다)
+app.helpers = { isCareerUnclear, needsSearch };
 module.exports = app;
