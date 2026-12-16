@@ -6,6 +6,8 @@ import { $, toast } from '../ui/dom.js';
 import { invalidate } from './analysis.js';
 
 const SHORT = [['fNick', 'nick'], ['fMajor', 'major'], ['fJob', 'job'], ['fCert', 'cert']];
+// 예시 프로필 닉네임. "○○ 님의 러닝 기록"으로 읽혀도 자연스러운 호칭을 씁니다.
+const SAMPLE_NICKS = ['개발 지망생', '마케팅 지망생', '진로 탐색러'];
 const LONG = [['taStrength', 'cStrength', 'strength'], ['taWorry', 'cWorry', 'worry']];
 
 function fitTextarea(ta){
@@ -93,7 +95,7 @@ export function initIntake(){
     if([s.major, s.job, s.strength, s.worry, s.nick, s.cert, s.grade].some(Boolean)
       && !confirm('입력 정보와 기존 분석·상담을 예시 프로필로 바꿀까요?')) return;
     const [major, job, strength, worry] = SAMPLES[button.dataset.sample];
-    Object.assign(s, { nick: '러너 ' + button.textContent.trim(), grade: '3학년', major, job, strength, worry, cert: '없음' });
+    Object.assign(s, { nick: SAMPLE_NICKS[button.dataset.sample], grade: '3학년', major, job, strength, worry, cert: '없음' });
     invalidate(); fillForm(); save();
     toast('예시 프로필로 채웠어요. 내용을 자유롭게 고쳐도 돼요');
   }));

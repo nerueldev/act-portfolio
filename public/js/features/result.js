@@ -54,7 +54,7 @@ function recordSection(){
   const activities = items(s.activities);
   const sameAsExperience = activities.join('\n') === experience.join('\n');
   return '<section class="r-sec" id="rec-record" aria-labelledby="recRecordTitle">'
-    + '<header class="r-sec-head"><h2 id="recRecordTitle">지금까지의 기록</h2>' + (app.reportFallback ? '' : '<span class="tag tag-info">AI 분석</span>') + '</header>'
+    + '<header class="r-sec-head"><h2 id="recRecordTitle">지금까지의 기록</h2>' + (app.mode === 'live' && !app.reportFallback ? '<span class="tag tag-info">AI 분석</span>' : '') + '</header>'
     + (s.analysis ? '<p class="r-analysis">' + esc(s.analysis) + '</p>' : '')
     + '<div class="r-cols">'
     +   '<div><h3>경험</h3>' + (experience.length ? dotList(experience) : '<p class="sum-empty">적은 경험이 없어요</p>') + '</div>'
