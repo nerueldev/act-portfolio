@@ -1,50 +1,58 @@
-/* ACT 3 디자인 토큰 — 색·글꼴·간격·모서리·그림자·레이아웃 폭은 여기서만 정의합니다.
-   원칙: 따뜻한 종이 배경 + 잉크 + 단 하나의 포인트(러너 레드). 위계는 그림자보다 선과 여백으로 만듭니다. */
+/* ACT 디자인 토큰 — 색·글꼴·간격·모서리·그림자·레이아웃 폭은 여기서만 정의합니다.
+   1.x에서 팀이 정한 디자인(상담 노트 70 : 러닝 트랙 30)의 값을 그대로 씁니다.
+   원칙: 종이 + 잉크 + 단 하나의 포인트(러너 레드). 위계는 그림자보다 선과 여백으로 만듭니다. */
+@property --p{ syntax:'<percentage>'; inherits:true; initial-value:150%; }
+
 :root{
   /* 색 */
-  --c-bg:#F7F6F2;
+  --c-bg:#FFFFFF;
   --c-surface:#FFFFFF;
-  --c-surface-2:#F1EFEA;
-  --c-ink:#16181C;
-  --c-ink-2:#3B4048;
-  --c-muted:#676D76;
-  --c-subtle:#9A9FA7;
-  --c-line:#E3E1DB;
-  --c-line-strong:#CFCCC4;
-  --c-accent:#E5431F;
-  --c-accent-ink:#B4310F;
-  --c-accent-soft:#FCEBE4;
-  --c-ok:#1D7A4F;  --c-ok-soft:#E3F2E9;
+  --c-surface-2:#F4F4F5;
+  --c-ink:#1B1712;
+  --c-ink-2:#4C463D;
+  --c-muted:#766E62; /* 1.x의 #857D70은 흰 바탕 대비가 4.5:1에 못 미쳐 한 단계 진하게 씁니다. */
+  --c-line:#E7E5E4;
+  --c-line-strong:#C4C0BA;
+  --c-accent:#EE4420;
+  --c-accent-fill:#D63815; /* 작은 흰 글자를 얹는 버튼·배지. 원색 위에서는 대비가 3.8:1이라 살짝 진하게 씁니다. */
+  --c-accent-ink:#B9300F;
+  --c-accent-soft:#FCE4D9;
+  --c-marker:rgba(255,205,86,.62);
+  --c-marker-warm:rgba(238,68,32,.2);
+  --c-scrim:rgba(27,23,18,.5);
+  --c-ok:#2E7351;  --c-ok-soft:#E3F2E9;
   --c-warn:#8F5B00; --c-warn-soft:#FBF1DC;
   --c-info:#2A55C2; --c-info-soft:#E9EEFB;
-  --c-focus:#2A55C2;
+  --c-focus:#EE4420;
 
   /* 글꼴 */
   --font-sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Segoe UI',sans-serif;
   --font-display:'Archivo','Pretendard Variable',Pretendard,sans-serif;
-  --fs-xs:12px; --fs-sm:13.5px; --fs-md:15px; --fs-lg:17px; --fs-xl:20px;
-  --fs-2xl:clamp(22px,2.4vw,28px);
-  --fs-3xl:clamp(26px,3.4vw,38px);
-  --fs-hero:clamp(34px,5.4vw,60px);
-  --lh-tight:1.25; --lh-body:1.65;
+  --font-data:'Archivo','Pretendard Variable',Pretendard,sans-serif;
+  --fs-xs:12px; --fs-sm:14px; --fs-md:15.5px; --fs-lg:17px;
+  --fs-2xl:clamp(22px,4.8vw,29px);
+  --fs-hero:clamp(27px,6.6vw,40px);
 
   /* 간격 (4px 단위) */
-  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-8:32px; --sp-10:40px; --sp-12:48px; --sp-16:64px; --sp-20:80px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px;
 
   /* 모서리·그림자 */
-  --r-sm:6px; --r-md:10px; --r-lg:14px; --r-pill:999px;
-  --sh-1:0 1px 2px rgba(22,24,28,.05);
-  --sh-2:0 1px 2px rgba(22,24,28,.04),0 10px 30px -14px rgba(22,24,28,.22);
-  --sh-3:0 24px 64px -24px rgba(22,24,28,.38);
+  --r-sm:10px; --r-md:14px; --r-lg:18px; --r-pill:999px;
+  --sh-1:0 1px 0 rgba(27,23,18,.04);
+  --sh-2:0 1px 2px rgba(27,23,18,.04),0 8px 24px -16px rgba(27,23,18,.18);
+  --sh-3:0 24px 60px -28px rgba(27,23,18,.4);
 
-  /* 레이아웃 */
-  --w-narrow:680px;
-  --w-wide:1180px;
-  --gutter:clamp(16px,4vw,32px);
-  --hd-h:60px;
+  /* 레이아웃: 한 줄 레인. 시작부터 멘토 화면까지 같은 폭으로 달립니다. */
+  --w-lane:680px;
+  --gutter:24px;
+  --hd-h:64px;
+  --chrome-h:calc(var(--hd-h) + 1px); /* 고정 상단바와 밑줄 */
 
   /* 움직임 */
   --ease:cubic-bezier(.22,.9,.28,1);
   --ease-out:cubic-bezier(.16,1,.3,1);
-  --dur:.18s;
+  --dur:.2s;
+}
+@media (min-width:600px){
+  :root{ --gutter:32px; }
 }

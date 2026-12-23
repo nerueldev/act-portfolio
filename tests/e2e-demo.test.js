@@ -1,10 +1,28 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
-const { runAudit } = require('../scripts/audit-public');
+const { runAudit, isForbidden, isApprovedAsset } = require('../scripts/audit-public');
 
 test('public release audit has no violations', () => {
   assert.deepEqual(runAudit(), []);
+});
+
+test('only the three approved AI-generated mentor portraits are allowed', () => {
+  const read = name => require('node:fs').readFileSync(require('node:path').join(__dirname, '../public/assets', name));
+  const jiwon = read('mentor-kim-jiwon.jpg');
+  const ext = '.jpg'; // 금지된 파일 이름이 이 파일의 검사에 걸리지 않게 나눠 씁니다.
+  assert.equal(isApprovedAsset('mentor-kim-jiwon.jpg', jiwon), true);
+  assert.equal(isApprovedAsset('mentor-lee-sua.jpg', jiwon), false, '이름이 같아도 내용이 다르면 막습니다');
+  assert.equal(isApprovedAsset(`mentor-new-person${ext}`, jiwon), false);
+  assert.equal(isForbidden('assets/mentor-kim-jiwon.jpg'), false);
+  for (const name of ['mentor-new-person', 'pacer1', 'runner'].map(stem => stem + ext)) assert.equal(isForbidden(name), true, name);
+});
+
+test('every mentor card is labelled as fictional', () => {
+  const root = require('node:path').join(__dirname, '../public');
+  const read = file => require('node:fs').readFileSync(require('node:path').join(root, file), 'utf8');
+  assert.match(read('index.html'), /class="mentor-note"[^]*?가상 인물[^]*?AI로 만든 이미지[^]*?예약은 접수되지 않/);
+  assert.match(read('js/features/mentor.js'), /가상 인물, AI 생성 이미지/);
 });
 
 test('offline demo serves the page, assets and complete API journey', async t => {

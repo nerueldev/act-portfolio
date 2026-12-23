@@ -1,24 +1,35 @@
-// 러닝 기록 화면: 코스 요약, 기록 분석, 주간 로드맵(plan.js), 실행 기록(growth.js), 사이드 요약.
+// 러닝 기록 화면: 러닝 코스 지도와 지점 상세, 기록 분석, 주간 로드맵(plan.js), 실행 기록(growth.js).
 // 모든 AI·사용자 문자열은 esc()로 넣습니다.
 import { esc, fmtDate } from '../lib/format.js';
 import { DEFAULT_POINTS } from '../lib/store.js';
 import * as growth from '../lib/growth.js';
 import { build as buildPlan } from '../lib/plan.js';
 import { app, emit } from '../state.js';
-import { $, icon, toast } from '../ui/dom.js';
+import { $, closeDialog, icon, openDialog, toast } from '../ui/dom.js';
 import { retryReport } from './analysis.js';
 
 const POINT_TYPE = {
-  start: { k: '출발', anchor: 'rec-record' },
-  experience: { k: '달려온 경험', anchor: 'rec-record' },
-  activity: { k: '해온 활동', anchor: 'rec-record' },
-  recommendation: { k: '다음 구간', anchor: 'rec-plan' }
+  start: { k: 'START', name: '출발', goal: '적어주신 기록을 바탕으로 러닝 코스를 시작했어요.' },
+  experience: { k: 'RECORD', name: '달려온 경험', goal: '지금까지 쌓아온 경험 중 희망 진로와 이어지는 구간이에요.' },
+  activity: { k: 'RECORD', name: '해온 활동', goal: '실제로 해온 활동을 정리한 구간이에요.' },
+  recommendation: { k: 'NEXT', name: '다음 구간', goal: '다음으로 달려볼 만한 구간이에요. 언제, 무엇부터 할지는 AI 튜터와 내 일정에 맞춰 짜볼 수 있어요.' }
 };
+const typeOf = point => POINT_TYPE[point.type] || POINT_TYPE.activity;
 
 export const profileKey = () => growth.profileKeyOf(app.profile);
 
 const items = arr => (Array.isArray(arr) ? arr : []).filter(Boolean);
-const dotList = arr => '<ul class="dot-list">' + arr.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+const jlist = arr => '<ul class="jlist">' + arr.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+const coursePoints = () => Array.isArray(app.sum.mapPoints) && app.sum.mapPoints.length ? app.sum.mapPoints : DEFAULT_POINTS;
+
+// 지점마다 보여줄 실제 내용입니다. 추천 지점은 구체적 활동명을 우선합니다.
+function pointItems(type){
+  const s = app.sum, first = (a, b) => items(a).length ? items(a) : items(b);
+  if(type === 'recommendation') return items(s.actions).length ? s.actions.map(a => a.type + ' · ' + a.title) : items(s.recommendations);
+  if(type === 'experience') return first(s.exps, s.experience);
+  if(type === 'activity') return first(s.activities, s.experience);
+  return [];
+}
 
 // 현재 위치는 아직 달리지 않은 첫 추천 지점 바로 앞입니다.
 function currentIndex(points){
@@ -27,24 +38,46 @@ function currentIndex(points){
 }
 
 function renderCourse(){
-  const points = Array.isArray(app.sum.mapPoints) && app.sum.mapPoints.length ? app.sum.mapPoints : DEFAULT_POINTS;
+  const points = coursePoints();
   const now = currentIndex(points);
+  let km = 0;
   $('course').innerHTML = points.map((p, i) => {
-    const t = POINT_TYPE[p.type] || POINT_TYPE.activity;
+    const t = typeOf(p);
+    if(i === 0 && p.type === 'start'){
+      return '<li class="cp cp-start"><span class="cp-pin" aria-hidden="true">✓</span>'
+        + '<button type="button" class="cp-start-lb" data-point="0"><b>START</b>' + esc(p.label || t.name) + '</button></li>';
+    }
+    km++;
     const st = i < now ? 'done' : i === now ? 'now' : 'next';
-    return '<li class="' + st + '"' + (st === 'now' ? ' aria-current="step"' : '') + '><a href="#' + t.anchor + '" data-anchor="' + t.anchor + '">'
-      + '<span class="pt-dot" aria-hidden="true"></span><span class="pt-k">' + (st === 'now' ? '현재 위치 · ' : '') + t.k + '</span>'
-      + '<b>' + esc(p.label || t.k) + '</b></a></li>';
+    const list = pointItems(p.type);
+    const preview = list.length ? list[0] + (list.length > 1 ? ' 외 ' + (list.length - 1) + '개' : '') : '';
+    return '<li class="cp cp-' + st + '"' + (st === 'now' ? ' aria-current="step"' : '') + ' style="animation-delay:' + (i * 110) + 'ms">'
+      + '<span class="cp-pin" aria-hidden="true">' + (st === 'now' ? '<span class="cp-ring"></span>' + icon('shoe') : String(km).padStart(2, '0')) + '</span>'
+      + '<button type="button" class="cp-card" data-point="' + i + '">'
+      + '<span class="cp-top">' + (st === 'now' ? '<span class="cp-badge">NOW 현재 위치</span>' : '') + '<span class="cp-k">' + t.k + ' · ' + t.name + '</span></span>'
+      + '<span class="cp-title">' + esc(p.label || t.name) + '</span>'
+      + (preview ? '<span class="cp-sub">' + esc(preview) + '</span>' : '')
+      + '<span class="cp-more" aria-hidden="true">›</span></button></li>';
   }).join('');
 }
 
-function renderProfileCard(){
-  const s = app.sum, nick = app.profile.nick.trim() || '러너';
-  const certs = items(s.certs);
-  $('profileCard').innerHTML = '<p class="profile-name">' + icon('user') + esc(nick) + '</p><dl>'
-    + [['희망 직무', s.job], ['전공', s.major], ['학년', s.grade], ['어학 · 자격', certs.length ? certs.join(', ') : '없음']]
-      .map(([k, v]) => '<div class="profile-row"><dt>' + k + '</dt><dd>' + esc(v || '미입력') + '</dd></div>').join('')
-    + '</dl>';
+function openPoint(index){
+  const point = coursePoints()[index];
+  if(!point) return;
+  const t = typeOf(point), list = pointItems(point.type);
+  $('msK').textContent = t.k + ' · ' + t.name;
+  $('msName').textContent = point.label || t.name;
+  $('msGoal').textContent = t.goal;
+  $('msActK').textContent = point.type === 'recommendation' ? 'NEXT · 추천 활동' : 'DETAIL · 정리된 내용';
+  $('msActions').innerHTML = list.map(text => '<li>' + esc(text) + '</li>').join('');
+  $('msDetail').hidden = !list.length;
+  openDialog($('msModal'), $('msClose'));
+}
+
+function renderMeta(){
+  const s = app.sum, certs = items(s.certs);
+  $('recMeta').innerHTML = [['목적지', s.job], ['전공', s.major], ['학년', s.grade], ['어학 · 자격', certs.join(', ') || '없음']]
+    .map(([k, v]) => '<span>' + k + ' <b>' + esc(v || '미입력') + '</b></span>').join('');
 }
 
 function recordSection(){
@@ -53,15 +86,14 @@ function recordSection(){
   const strengths = items(s.strengths);
   const activities = items(s.activities);
   const sameAsExperience = activities.join('\n') === experience.join('\n');
-  return '<section class="r-sec" id="rec-record" aria-labelledby="recRecordTitle">'
-    + '<header class="r-sec-head"><h2 id="recRecordTitle">지금까지의 기록</h2>' + (app.mode === 'live' && !app.reportFallback ? '<span class="tag tag-info">AI 분석</span>' : '') + '</header>'
-    + (s.analysis ? '<p class="r-analysis">' + esc(s.analysis) + '</p>' : '')
-    + '<div class="r-cols">'
-    +   '<div><h3>경험</h3>' + (experience.length ? dotList(experience) : '<p class="sum-empty">적은 경험이 없어요</p>') + '</div>'
-    +   '<div><h3>드러난 강점</h3>' + (strengths.length ? dotList(strengths) : '<p class="sum-empty">AI가 강점을 정리하지 못했어요</p>') + '</div>'
-    + '</div>'
-    + (activities.length && !sameAsExperience ? '<div class="r-cols"><div><h3>해온 활동</h3>' + dotList(activities) + '</div></div>' : '')
-    + (s.feedback ? '<p class="r-feedback"><b>피드백</b><span>' + esc(s.feedback) + '</span></p>' : '')
+  return '<section class="jcard" id="rec-record" aria-labelledby="recRecordTitle">'
+    + '<div class="jk now"><i></i>RECORD · 달려온 코스' + (app.mode === 'live' && !app.reportFallback ? '<span class="tag tag-info">AI 분석</span>' : '') + '</div>'
+    + '<h2 id="recRecordTitle">경험과 강점을 바탕으로 지금까지의 기록을 정리했어요.</h2>'
+    + (s.analysis ? '<p>' + esc(s.analysis) + '</p>' : '')
+    + '<h3 class="jh">경험</h3>' + (experience.length ? jlist(experience) : '<p class="empty-note">적은 경험이 없어요</p>')
+    + '<h3 class="jh">드러난 강점</h3>' + (strengths.length ? jlist(strengths) : '<p class="empty-note">AI가 강점을 정리하지 못했어요</p>')
+    + (activities.length && !sameAsExperience ? '<h3 class="jh">해온 활동</h3>' + jlist(activities) : '')
+    + (s.feedback ? '<p><strong>피드백</strong> ' + esc(s.feedback) + '</p>' : '')
     + '</section>';
 }
 
@@ -69,9 +101,10 @@ function recordSection(){
 function planSection(actions){
   const s = app.sum;
   const recText = s.recommendationText || items(s.recommendations).join(' ');
-  return '<section class="r-sec plan-card" id="rec-plan" aria-labelledby="recPlanTitle">'
-    + '<header class="r-sec-head"><h2 id="recPlanTitle">다음 구간 로드맵</h2><p>한 주에 한 단계씩, 완료 기준을 채우면 다음 단계가 열려요.</p></header>'
-    + (recText ? '<p class="r-text">' + esc(recText) + '</p>' : '')
+  return '<section class="jcard plan-card" id="rec-plan" aria-labelledby="recPlanTitle">'
+    + '<div class="jk step"><i></i>NEXT · 다음 구간 추천</div>'
+    + '<h2 id="recPlanTitle">한 주에 한 단계씩, 바로 시작할 수 있는 활동이에요.</h2>'
+    + (recText ? '<p>' + esc(recText) + '</p>' : '')
     + (actions.length
       ? '<div class="plan-head" aria-live="polite"><div class="plan-track" aria-hidden="true">' + actions.map(() => '<i></i>').join('') + '</div><p class="plan-status"></p></div>'
         + '<ol class="plan-list">' + actions.map((a, i) =>
@@ -80,19 +113,20 @@ function planSection(actions){
           + '<label class="growth-toggle"><input type="checkbox" data-task-toggle aria-label="' + esc(a.title) + ' 완료">완료</label></div>'
           + '<b class="act-title">' + esc(a.title) + '</b><div class="plan-detail"></div></div></li>').join('') + '</ol>'
       : '')
-    + '<p class="r-note">추천 활동과 단계는 입력한 희망 직무와 기록을 기준으로 정리한 것이에요. 모집 일정과 세부 조건은 각 공식 사이트에서 꼭 확인해주세요.</p>'
+    + '<p class="jnote">추천 활동과 단계는 입력한 희망 직무와 기록을 기준으로 정리한 것이에요. 모집 일정과 세부 조건은 각 공식 사이트에서 꼭 확인해주세요.</p>'
     + '</section>';
 }
 
 function growthSection(){
-  return '<section class="r-sec growth-card" id="rec-log" aria-labelledby="growthTitle">'
-    + '<header class="r-sec-head"><h2 id="growthTitle">실행 기록</h2><span class="tag growth-count" aria-live="polite"></span>'
-    + '<p>완료한 과제와 메모는 다음 AI 상담에 함께 전달돼요. (최근 과제 6개 · 메모 4개)</p></header>'
-    + '<form class="growth-form"><input class="input" type="text" maxlength="200" aria-label="한 줄 실행 기록" placeholder="오늘 한 일을 한 줄로 남겨보세요" required>'
-    + '<button class="btn btn-primary" type="submit">추가</button></form>'
+  return '<section class="jcard growth-card" id="rec-log" aria-labelledby="growthTitle">'
+    + '<div class="jk goal"><i></i>LOG · 실행 기록<span class="tag growth-count" aria-live="polite"></span></div>'
+    + '<h2 id="growthTitle">오늘 달린 만큼 남겨두세요.</h2>'
+    + '<p>완료한 과제와 메모는 다음 AI 상담에 함께 전달돼요. (최근 과제 6개 · 메모 4개)</p>'
+    + '<form class="growth-form"><input class="inp" type="text" maxlength="200" aria-label="한 줄 실행 기록" placeholder="오늘 한 일을 한 줄로 남겨보세요" required>'
+    + '<button class="btn" type="submit">추가</button></form>'
     + '<ul class="growth-log" aria-live="polite"></ul>'
-    + '<p class="r-note">실행 기록은 이 탭에 프로필별로 저장되고 탭을 닫으면 사라집니다. 완료를 취소하거나 기록을 지우면 이전 대화는 화면에만 남고, 다음 상담은 새 맥락으로 시작합니다.</p>'
-    + '<button class="btn btn-sm btn-quiet growth-clear" type="button">' + icon('trash') + '이 프로필의 실행 기록 삭제</button>'
+    + '<p class="jnote">실행 기록은 이 탭에 프로필별로 저장되고 탭을 닫으면 사라집니다. 완료를 취소하거나 기록을 지우면 이전 대화는 화면에만 남고, 다음 상담은 새 맥락으로 시작합니다.</p>'
+    + '<button class="btn-sm quiet growth-clear" type="button">' + icon('trash') + '이 프로필의 실행 기록 삭제</button>'
     + '</section>';
 }
 
@@ -187,27 +221,25 @@ function bindGrowth(actions){
 export function renderResult(){
   if(!app.sum) return;
   const nick = app.profile.nick.trim() || '러너';
-  $('recTitle').textContent = nick + ' 님의 러닝 기록';
-  $('recDate').textContent = '러닝 기록 · ' + fmtDate(new Date());
+  $('recTitle').innerHTML = esc(nick) + ' 님의 러닝 기록이<br />완성됐어요.';
   renderCourse();
-  renderProfileCard();
+  renderMeta();
   const actions = app.sum.actions || [];
   $('rBody').innerHTML = recordSection() + planSection(actions) + growthSection();
   bindGrowth(actions);
   $('srcNote').innerHTML = '이 기록은 <b>직접 적어주신 내용</b>을 근거로 작성했어요. 입력한 사실과 AI의 해석(분석·강점·추천)을 구분해 표시합니다.'
     + (app.reportFallback ? ' 이번 결과는 통신 오류로 입력 문장만 정리한 것이에요.'
-      + (app.usedFallback ? '' : '<br><button class="btn btn-sm btn-quiet" id="reReport" type="button">' + icon('refresh') + '러닝 기록 다시 받기</button>') : '');
+      + (app.usedFallback ? '' : '<br><button class="btn-sm quiet" id="reReport" type="button">' + icon('refresh') + '러닝 기록 다시 받기</button>') : '');
 }
 
 export function initResult(){
   $('srcNote').addEventListener('click', e => {
     if(e.target.closest('#reReport')) retryReport(renderResult);
   });
-  // 코스 지점은 해당 구역으로 스크롤합니다. (해시 라우팅과 겹치지 않게 기본 동작을 막습니다)
   $('course').addEventListener('click', e => {
-    const a = e.target.closest('[data-anchor]'); if(!a) return;
-    e.preventDefault();
-    const target = $(a.dataset.anchor);
-    if(target){ target.scrollIntoView({ behavior: 'smooth', block: 'start' }); target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
+    const point = e.target.closest('[data-point]');
+    if(point) openPoint(Number(point.dataset.point));
   });
+  $('msClose').addEventListener('click', () => closeDialog($('msModal')));
+  $('msModal').addEventListener('click', e => { if(e.target === $('msModal')) closeDialog($('msModal')); });
 }

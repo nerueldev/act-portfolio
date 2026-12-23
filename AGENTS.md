@@ -55,5 +55,5 @@ npm run screenshots    # docs/screenshots 재생성 (Chrome 필요)
 ## 보안·개인정보
 
 - `.env`는 커밋 금지(`.gitignore`). 예시는 `.env.example`만. 키를 로그·응답·클라이언트로 보내지 말 것.
-- 실존 인물 사진·실명 자산 추가 금지(`audit:public`이 검사). 멘토는 익명 일러스트·역할 호칭.
+- 실존 인물 사진·실명 자산 추가 금지. 멘토는 팀이 만든 가상 인물 3명(가명, AI 생성 이미지)만 쓰고, `audit:public`이 허용한 파일의 이름과 내용을 함께 검사합니다. 멘토 화면의 가상 인물 안내를 지우지 말 것.
 - 유료 AI 호출은 `start:live`와 `ALLOW_PAID_EVAL=1` 평가에서만. 테스트는 `fetch`를 모의로 가로챈다.
