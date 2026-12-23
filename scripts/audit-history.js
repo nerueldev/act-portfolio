@@ -7,8 +7,10 @@ if (git('rev-parse','--is-shallow-repository') !== 'false') {
 }
 const paths = git('log','HEAD','--format=','--name-only','--no-renames','--diff-filter=A',
   '--','public/assets').split(/\r?\n/);
+// 가상 멘토 3명의 AI 생성 이미지. 내용 검사는 audit-public.js가 합니다.
+const approved = new Set(['mentor-kim-jiwon.jpg', 'mentor-lee-sua.jpg', 'mentor-park-hyunwoo.jpg'].map(name => 'public/assets/' + name));
 const flagged = new Set(paths.filter(file =>
-  /^public\/assets\/(?:mentor-[^/]+|pacer\d+|runner)\.(?:jpe?g|png|webp)$/i.test(file)));
+  /^public\/assets\/(?:mentor-[^/]+|pacer\d+|runner)\.(?:jpe?g|png|webp)$/i.test(file) && !approved.has(file)));
 console.log('현재 브랜치 이력의 검토 대상 인물 이미지 경로 수:', flagged.size);
 if (flagged.size) {
   console.error('공개 보류. 기존 커밋의 이미지와 작성자 정보를 별도로 검토하세요.');

@@ -1,39 +1,37 @@
-// 요약 확인 화면: AI가 정리한 항목을 보여주고, 값을 누르면 그 자리에서 고칩니다.
+// 요약 확인 화면: AI가 정리한 기록을 이야기하듯 카드로 보여주고, 하이라이트된 값을 누르면 그 자리에서 고칩니다.
 // 고친 값은 app.sum에 저장되고 러닝 기록 보고서를 다시 받습니다(refreshReport).
-import { esc } from '../lib/format.js';
+import { esc, fmtDate } from '../lib/format.js';
 import { app, save } from '../state.js';
 import { $, icon, toast } from '../ui/dom.js';
 import { refreshReport } from './analysis.js';
 
-const ROWS = [
-  { label: '희망 직무', fields: [['job']] },
-  { label: '전공 · 학년', fields: [['major'], ['grade']] },
-  { label: '어학 · 자격', list: 'certs', inline: true, empty: '없음' },
-  { label: '경험', list: 'exps', long: true, empty: '적은 경험이 없어요' },
-  { label: '고민', list: 'worries', long: true, empty: '적은 고민이 없어요' },
-  { label: '드러난 강점', list: 'strengths', tag: 'AI 해석', empty: 'AI가 강점을 정리하지 못했어요' }
-];
-
-const value = (f, i, text, long) => '<button type="button" class="sum-val" data-f="' + f + '"'
-  + (i === null ? '' : ' data-i="' + i + '"') + (long ? ' data-long="1"' : '') + ' aria-label="' + esc(text) + ' 고치기">'
-  + esc(text) + icon('pencil') + '</button>';
+const value = (cls, f, i, text, inner) => '<button type="button" class="sum-val ' + cls + '" data-f="' + f + '"'
+  + (i === null ? '' : ' data-i="' + i + '"') + (inner ? ' data-long="1"' : '') + ' aria-label="' + esc(text) + ' 고치기">'
+  + (inner ? '<span class="mk-in">' + esc(text) + '</span>' : esc(text)) + '</button>';
+// 짧은 값은 칩, 긴 문장은 형광펜으로 표시합니다.
+const chip = (f, i, text, warm) => value('hl' + (warm ? ' warm' : ''), f, i, text, false);
+const mark = (f, i, text, cool) => value('mk' + (cool ? ' cool' : ''), f, i, text, true);
+const list = key => (Array.isArray(app.sum[key]) ? app.sum[key] : []);
 
 export function renderSummary(){
   const sum = app.sum; if(!sum) return;
   const nick = app.profile.nick.trim() || '러너';
-  $('sumTitle').textContent = nick + ' 님의 기록을 이렇게 정리해봤어요.';
-  $('sumBody').innerHTML = ROWS.map((row, n) => {
-    let dd;
-    if(row.fields) dd = row.fields.map(([f]) => value(f, null, sum[f] || '미입력')).join(' <span class="muted">·</span> ');
-    else {
-      const items = Array.isArray(sum[row.list]) ? sum[row.list] : [];
-      dd = items.length
-        ? '<ul class="' + (row.inline ? 'sum-inline' : 'sum-list') + '">' + items.map((t, i) => '<li>' + value(row.list, i, t, row.long) + '</li>').join('') + '</ul>'
-        : '<span class="sum-empty">' + row.empty + '</span>';
-    }
-    return '<div style="animation-delay:' + (n * 50) + 'ms"><dt>' + row.label + (row.tag ? ' <span class="tag tag-info">' + row.tag + '</span>' : '')
-      + '</dt><dd>' + dd + '</dd></div>';
-  }).join('');
+  $('sumTitle').innerHTML = esc(nick) + ' 님의 러닝 기록,<br />이렇게 정리해봤어요.';
+  $('sumDate').textContent = 'AI SUMMARY · ' + fmtDate(new Date());
+  const exps = list('exps'), strengths = list('strengths'), certs = list('certs'), worries = list('worries');
+  const cards = [
+    ['DESTINATION · 다음 목적지', '지금은 ' + chip('job', null, sum.job || '미입력') + ' 쪽을 목적지로 두고 계시네요.'],
+    ['CURRENT · 현재 위치', chip('major', null, sum.major || '미입력') + ' ' + chip('grade', null, sum.grade || '미입력') + ' 구간을 달리고 있어요.'],
+    certs.length && ['GEAR · 갖춘 것', certs.map((t, i) => chip('certs', i, t, true)).join(' ') + ' 벌써 챙겨두셨네요.'],
+    ['STRENGTH · 잘 뛰는 구간', exps.length
+      ? '지금까지 ' + exps.map((t, i) => mark('exps', i, t)).join(', ') + ' 같은 구간을 달려왔어요.'
+      : '아직 적은 경험이 없어서 기본 정보만으로 코스를 그릴게요.'],
+    // 강점은 AI의 해석이므로 직접 적은 기록과 카드를 나누고, 뽑아준 값이 있을 때만 보여줍니다.
+    strengths.length && ['AI READING · AI가 읽은 강점', strengths.map((t, i) => mark('strengths', i, t)).join(', ') + ' 이런 강점이 드러나요.'],
+    worries.length && ['PACE · 페이스가 흔들리는 구간', worries.map((t, i) => mark('worries', i, t, true)).join(', ') + ' 이 고민에서 페이스가 흔들리고 있네요. 이 구간부터 함께 코스를 잡아볼게요.']
+  ].filter(Boolean);
+  $('sumBody').innerHTML = cards.map(([k, body], n) =>
+    '<div class="sum-card" style="animation-delay:' + ((n + 1) * 90) + 'ms"><h2 class="sum-k">' + k + '</h2><p class="sum-p">' + body + '</p></div>').join('');
 }
 
 let editing = null; // { el, old }
@@ -64,7 +62,7 @@ function openEditor(el){
   closeEditor();
   const old = el.textContent.trim();
   editing = { el, old };
-  const box = document.createElement('div');
+  const box = document.createElement('span');
   box.className = 'edit-box';
   const input = document.createElement(el.dataset.long ? 'textarea' : 'input');
   input.className = 'edit-input';

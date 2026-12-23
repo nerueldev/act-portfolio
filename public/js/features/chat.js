@@ -16,9 +16,9 @@ const INITIAL_QUESTIONS = ['추천 활동으로 3개월 실행 계획을 짜주�
 // 웹 검색이 섞이면 답변까지 수십 초 걸릴 수 있어, 기다리는 동안 진행 단계를 보여줍니다.
 const TYPING_STEPS = [[0, '질문을 살펴보고 있어요'], [4000, '필요한 정보를 찾고 있어요'], [14000, '자료의 출처를 확인하고 있어요'], [28000, '답변을 정리하고 있어요. 조금만 기다려주세요']];
 const MENTOR_COPY = {
-  request: '원하시면 지금 바로 멘토 목록을 확인해볼 수 있어요.',
-  ai: '이 부분은 실제 경험이 있는 멘토에게 물어보면 더 구체적으로 들을 수 있어요.',
-  long: '지금까지 나눈 이야기를 바탕으로 멘토와 함께 코스를 점검해볼 수도 있어요.',
+  request: '원하시면 지금 바로 페이스메이커들을 만나볼 수 있어요.',
+  ai: '이 부분은 실제 경험이 있는 페이스메이커에게 물어보면 더 구체적으로 들을 수 있어요.',
+  long: '지금까지 나눈 이야기를 바탕으로 페이스메이커와 함께 코스를 점검해볼 수도 있어요.',
   prep: '멘토에게 가져갈 질문을 AI와 먼저 정리해볼까요? 조금 더 이야기하면 멘토 연결이 열려요.'
 };
 const PERSONA_NAME = { coach: '든든한 코치', senior: '친근한 선배', expert: '냉철한 전문가' };
@@ -33,12 +33,13 @@ export const isMentorUnlocked = () => mentor.unlocked;
 /* 대화 목록만 스크롤합니다. scrollIntoView는 화면 전체를 움직입니다. */
 function scrollToEnd(){ chatEl.scrollTo({ top: chatEl.scrollHeight, behavior: 'smooth' }); }
 
-function aiMeta(m){
+const AVATAR = '<span class="msg-av"><img src="assets/logo.jpg" alt="ACT 튜터" width="32" height="32" /></span>';
+function answerTags(m){
   const tags = [];
   if(m.mode === 'demo') tags.push('<span class="tag tag-demo bub-demo" title="외부 AI를 호출하지 않은 예시 응답입니다">데모 예시 응답</span>');
   if(m.searchStatus === 'cited') tags.push('<span class="tag tag-info">' + icon('search') + '웹 검색 · 출처 ' + (m.sources || []).length + '건</span>');
   if(m.searchStatus === 'unverified' || m.searchStatus === 'fallback') tags.push('<span class="tag tag-demo">최신 정보 확인 필요</span>');
-  return '<div class="msg-meta"><span class="msg-av"><img src="assets/logo.jpg" alt="" /></span><span class="msg-who">ACT 튜터</span>' + tags.join('') + '</div>';
+  return tags.length ? '<div class="bub-tags">' + tags.join('') + '</div>' : '';
 }
 
 // m: { role:'user'|'act', text, sources?, mode?, searchStatus? }
@@ -46,12 +47,12 @@ function bubble(m){
   const el = document.createElement('article');
   if(m.role === 'user'){
     el.className = 'msg me';
-    el.innerHTML = '<div class="msg-body">' + esc(m.text) + '</div>';
+    el.innerHTML = '<div class="bub">' + esc(m.text) + '</div>';
   } else {
     el.className = 'msg ai';
     // 출처는 본문에 섞지 않고 답변 아래 목록 한곳에만 보여줍니다.
     const refs = (m.sources || []).filter(s => s && (s.title || /^https?:\/\//.test(s.url)));
-    el.innerHTML = aiMeta({ ...m, sources: refs }) + '<div class="msg-body">' + fmtChat(m.text, refs) + '</div>' + (refs.length ? sourceList(refs) : '');
+    el.innerHTML = AVATAR + '<div class="bub">' + answerTags({ ...m, sources: refs }) + '<div class="bub-body">' + fmtChat(m.text, refs) + '</div>' + (refs.length ? sourceList(refs) : '') + '</div>';
   }
   chatEl.insertBefore(el, suggestEl);
   scrollToEnd();
@@ -61,7 +62,7 @@ function bubble(m){
 function typing(){
   const el = document.createElement('article');
   el.className = 'msg ai';
-  el.innerHTML = aiMeta({}) + '<div class="msg-body"><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span><span class="typing-lb"></span></div>';
+  el.innerHTML = AVATAR + '<div class="bub"><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span><span class="typing-lb"></span></div>';
   const lb = el.querySelector('.typing-lb');
   const timers = TYPING_STEPS.map(([ms, text]) => setTimeout(() => { lb.textContent = text; }, ms));
   chatEl.insertBefore(el, suggestEl); scrollToEnd();
@@ -87,7 +88,7 @@ function renderMentorLink(){
   // 잠긴 동안에는 data-go를 빼서 공통 화면 이동이 동작하지 않게 합니다.
   if(mentor.unlocked){
     link.dataset.go = 'pacemaker'; journey.dataset.go = 'pacemaker';
-    link.innerHTML = '멘토 목록 보기' + icon('arrow-right');
+    link.innerHTML = '멘토 연결하기 <span aria-hidden="true">→</span>';
     $('mentorHint').textContent = '멘토 연결이 열렸어요. (프로토타입)';
   } else {
     delete link.dataset.go; delete journey.dataset.go;
@@ -134,8 +135,8 @@ function showMentorNudge(kind){
   const el = document.createElement('div');
   el.className = 'mentor-nudge';
   el.innerHTML = esc(MENTOR_COPY[kind]) + (kind === 'prep' ? '' :
-    '<div class="mentor-nudge-acts"><button class="btn btn-sm btn-primary" type="button" data-go="pacemaker">멘토 보기</button>'
-    + '<button class="btn btn-sm btn-quiet mentor-nudge-x" type="button">계속 질문하기</button></div>');
+    '<div class="mentor-nudge-acts"><button class="mentor-nudge-go" type="button" data-go="pacemaker">멘토 보기</button>'
+    + '<button class="mentor-nudge-x" type="button">계속 질문하기</button></div>');
   chatEl.insertBefore(el, suggestEl);
 }
 
@@ -151,12 +152,11 @@ function afterReply(res, userText){
 function failBubble(userEl, text, message){
   const el = bubble({ role: 'act', text: '답변을 받아오지 못했어요. ' + (message || '잠시 후 다시 시도해주세요.') });
   el.classList.add('err');
-  el.querySelector('.msg-meta .tag')?.remove();
   const actions = document.createElement('div');
   actions.className = 'msg-actions';
-  actions.innerHTML = '<button class="btn btn-sm btn-quiet retry" type="button">' + icon('refresh') + '다시 보내기</button>';
+  actions.innerHTML = '<button class="btn-sm quiet retry" type="button">' + icon('refresh') + '다시 보내기</button>';
   actions.querySelector('button').addEventListener('click', () => { el.remove(); userEl.remove(); send(text); });
-  el.appendChild(actions);
+  el.querySelector('.bub').appendChild(actions);
   liveEl.textContent = '답변을 받아오지 못했어요. 다시 보내기 버튼을 눌러주세요.';
   showSuggestions(lastSuggest);
 }

@@ -6,13 +6,12 @@ import { $, openDialog, closeDialog, toast } from '../ui/dom.js';
 let current = null, pickedDate = null, pickedTime = '';
 
 export function renderMentors(){
-  $('prow').innerHTML = PACERS.map((p, i) => '<article class="pcard">'
-    + '<div class="pcard-top"><img class="pfig" src="' + p.img + '" alt="" width="52" height="52" />'
-    + '<div><h2 class="pl-n">' + esc(pacerLabel(p)) + '</h2><p class="pl-r">' + esc(p.job) + '</p></div></div>'
-    + '<p class="pl-head">' + esc(p.headline) + '</p>'
-    + '<p class="pl-course">' + esc(p.course) + '</p>'
-    + '<div class="pl-tags">' + p.tags.map(t => '<span class="tag">' + esc(t) + '</span>').join('') + '</div>'
-    + '<button class="btn btn-quiet btn-block" type="button" data-book="' + i + '">상담 일정 보기</button>'
+  $('prow').innerHTML = PACERS.map((p, i) => '<article class="pcard" aria-labelledby="pl' + i + '">'
+    + '<img class="pfig" src="' + p.img + '" alt="' + esc(p.name) + ' 멘토 (가상 인물, AI 생성 이미지)" width="400" height="500" />'
+    + '<p class="pind"><i></i>' + esc(p.badge) + '</p>'
+    + '<div class="player"><h2 class="pl-n" id="pl' + i + '">' + esc(pacerLabel(p)) + '</h2><p class="pl-r">' + esc(p.headline) + '</p>'
+    + '<div class="pl-tags">' + p.tags.map(t => '<span>' + esc(t) + '</span>').join('') + '</div>'
+    + '<button class="pl-btn" type="button" data-book="' + i + '" aria-label="' + esc(pacerLabel(p)) + '와 1:1 예약하기">1:1 예약하기</button></div>'
     + '</article>').join('');
 }
 
@@ -23,7 +22,7 @@ function renderTimes(){
 function updateSelection(){
   const sel = $('bkSel');
   sel.className = 'bk-sel' + (pickedDate && pickedTime ? '' : ' empty');
-  sel.textContent = pickedDate && pickedTime ? fmtFull(pickedDate) + ' ' + pickedTime + ' ~ ' + plusHour(pickedTime) + ' (60분)'
+  sel.textContent = pickedDate && pickedTime ? fmtFull(pickedDate) + ' ' + pickedTime + ' ~ ' + plusHour(pickedTime) + ' (60분 진행)'
     : pickedDate ? fmtFull(pickedDate) + ' · 시간을 선택해주세요' : '날짜와 시간을 선택해주세요';
 }
 
@@ -33,10 +32,11 @@ function openModal(i){
   $('mcFig').src = p.img;
   $('mcName').textContent = pacerLabel(p);
   $('mcJob').textContent = p.job + ' · ' + p.headline;
+  $('mcBadge').textContent = p.badge;
   $('mcCourse').textContent = p.course;
   $('mcStory').textContent = p.story;
   $('bkDates').innerHTML = nextDates(10).map(d => '<button class="bk-date" type="button" data-d="' + fmtDate(d) + '">'
-    + '<span>' + (d.getMonth() + 1) + '월 (' + DOW[d.getDay()] + ')</span><b>' + d.getDate() + '</b></button>').join('');
+    + '<span class="bd-d">' + (d.getMonth() + 1) + '월 (' + DOW[d.getDay()] + ')</span><span class="bd-n">' + d.getDate() + '</span></button>').join('');
   renderTimes(); updateSelection();
   openDialog($('modal'), $('modalClose'));
 }
@@ -46,7 +46,10 @@ export const closeConfirm = () => closeDialog($('bkConfirm'));
 export function initMentor(){
   $('prow').addEventListener('click', e => {
     const b = e.target.closest('[data-book]');
-    if(b) openModal(Number(b.dataset.book));
+    if(b){ openModal(Number(b.dataset.book)); return; }
+    // 마우스는 올리면, 터치는 누르면 카드 아래에서 프로필이 올라옵니다. 한 번에 한 명만 펼칩니다.
+    const card = e.target.closest('.pcard'); if(!card) return;
+    $('prow').querySelectorAll('.pcard').forEach(x => x.classList.toggle('open', x === card && !card.classList.contains('open')));
   });
   $('bkDates').addEventListener('click', e => {
     const b = e.target.closest('.bk-date'); if(!b) return;

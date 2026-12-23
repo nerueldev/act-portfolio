@@ -44,6 +44,7 @@ async function walk(page, origin, shot) {
   await shot('chat');
   await page.goto(origin + '/#pacemaker');
   await page.waitForTimeout(500);
+  await page.mouse.move(0, 0); // 앞 화면에서 누른 자리에 커서가 남아 멘토 카드가 펼쳐진 채 찍히지 않게 합니다.
   await shot('pacemaker');
   await page.goto(origin + '/evaluation.html');
   await page.waitForSelector('#evBoard:not([hidden])');
