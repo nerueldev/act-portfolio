@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { clean, isNone, parseJson, fmtChat, stripLinks } = require('../public/js/lib/format.js');
+const { clean, isNone, parseJson, fmtChat, stripLinks, josa } = require('../public/js/lib/format.js');
 const {
   createInitialState, userPayload, localAnalyze, localReport, ready, guard, pacerLabel,
   saveSession, loadSession, clearSession
@@ -32,6 +32,13 @@ test('parseJson accepts fenced responses and requires the requested stage', () =
 test('fmtChat escapes text, formats bullets and omits source lines', () => {
   assert.equal(fmtChat('**<안내>**\n- A & B\n• 다음\n출처: 참고자료'),
     '<p>&lt;안내&gt;</p><ul><li>A &amp; B</li><li>다음</li></ul>');
+});
+
+test('josa follows the final consonant and falls back for non-Hangul endings', () => {
+  assert.equal(josa('한국사능력검정시험', '을', '를', '까지'), '을');
+  assert.equal(josa('컴퓨터', '을', '를', '까지'), '를');
+  assert.equal(josa('SQLD', '을', '를', '까지'), '까지');
+  assert.equal(josa('', '을', '를', '까지'), '까지');
 });
 
 test('stripLinks keeps descriptive labels and collects one reference per host', () => {

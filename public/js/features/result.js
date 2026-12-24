@@ -89,11 +89,11 @@ function recordSection(){
   return '<section class="jcard" id="rec-record" aria-labelledby="recRecordTitle">'
     + '<div class="jk now"><i></i>RECORD · 달려온 코스' + (app.mode === 'live' && !app.reportFallback ? '<span class="tag tag-info">AI 분석</span>' : '') + '</div>'
     + '<h2 id="recRecordTitle">경험과 강점을 바탕으로 지금까지의 기록을 정리했어요.</h2>'
-    + (s.analysis ? '<p>' + esc(s.analysis) + '</p>' : '')
     + '<h3 class="jh">경험</h3>' + (experience.length ? jlist(experience) : '<p class="empty-note">적은 경험이 없어요</p>')
     + '<h3 class="jh">드러난 강점</h3>' + (strengths.length ? jlist(strengths) : '<p class="empty-note">AI가 강점을 정리하지 못했어요</p>')
+    + (s.analysis ? '<p>' + esc(s.analysis) + '</p>' : '')
     + (activities.length && !sameAsExperience ? '<h3 class="jh">해온 활동</h3>' + jlist(activities) : '')
-    + (s.feedback ? '<p><strong>피드백</strong> ' + esc(s.feedback) + '</p>' : '')
+    + (s.feedback ? '<p>' + esc(s.feedback) + '</p>' : '')
     + '</section>';
 }
 
@@ -103,7 +103,7 @@ function planSection(actions){
   const recText = s.recommendationText || items(s.recommendations).join(' ');
   return '<section class="jcard plan-card" id="rec-plan" aria-labelledby="recPlanTitle">'
     + '<div class="jk step"><i></i>NEXT · 다음 구간 추천</div>'
-    + '<h2 id="recPlanTitle">한 주에 한 단계씩, 바로 시작할 수 있는 활동이에요.</h2>'
+    + '<h2 id="recPlanTitle">지금 바로 찾아볼 수 있는 활동이에요.</h2>'
     + (recText ? '<p>' + esc(recText) + '</p>' : '')
     + (actions.length
       ? '<div class="plan-head" aria-live="polite"><div class="plan-track" aria-hidden="true">' + actions.map(() => '<i></i>').join('') + '</div><p class="plan-status"></p></div>'
@@ -113,7 +113,7 @@ function planSection(actions){
           + '<label class="growth-toggle"><input type="checkbox" data-task-toggle aria-label="' + esc(a.title) + ' 완료">완료</label></div>'
           + '<b class="act-title">' + esc(a.title) + '</b><div class="plan-detail"></div></div></li>').join('') + '</ol>'
       : '')
-    + '<p class="jnote">추천 활동과 단계는 입력한 희망 직무와 기록을 기준으로 정리한 것이에요. 모집 일정과 세부 조건은 각 공식 사이트에서 꼭 확인해주세요.</p>'
+    + '<p class="jnote">* 추천 활동은 입력한 희망 직무를 기준으로 AI가 고른 것이에요. 한 주에 한 단계씩 해볼 수 있게 나눠 담았어요. 모집 일정과 세부 조건은 각 공식 사이트에서 꼭 확인해주세요.</p>'
     + '</section>';
 }
 
@@ -121,12 +121,12 @@ function growthSection(){
   return '<section class="jcard growth-card" id="rec-log" aria-labelledby="growthTitle">'
     + '<div class="jk goal"><i></i>LOG · 실행 기록<span class="tag growth-count" aria-live="polite"></span></div>'
     + '<h2 id="growthTitle">오늘 달린 만큼 남겨두세요.</h2>'
-    + '<p>완료한 과제와 메모는 다음 AI 상담에 함께 전달돼요. (최근 과제 6개 · 메모 4개)</p>'
+    + '<p>완료한 과제와 메모는 다음 AI 상담에 함께 전달돼요.</p>'
     + '<form class="growth-form"><input class="inp" type="text" maxlength="200" aria-label="한 줄 실행 기록" placeholder="오늘 한 일을 한 줄로 남겨보세요" required>'
     + '<button class="btn" type="submit">추가</button></form>'
     + '<ul class="growth-log" aria-live="polite"></ul>'
-    + '<p class="jnote">실행 기록은 이 탭에 프로필별로 저장되고 탭을 닫으면 사라집니다. 완료를 취소하거나 기록을 지우면 이전 대화는 화면에만 남고, 다음 상담은 새 맥락으로 시작합니다.</p>'
-    + '<button class="btn-sm quiet growth-clear" type="button">' + icon('trash') + '이 프로필의 실행 기록 삭제</button>'
+    + '<p class="jnote">* 실행 기록은 이 탭에만 저장되고, 탭을 닫으면 사라져요. 상담에는 최근 과제 6개와 메모 4개까지 전달돼요. 완료를 취소하거나 기록을 지우면 다음 상담은 새로 시작해요.</p>'
+    + '<button class="btn-sm quiet growth-clear" type="button">' + icon('trash') + '실행 기록 지우기</button>'
     + '</section>';
 }
 
@@ -144,7 +144,7 @@ function renderPlan(plan){
   });
   head.classList.toggle('complete', plan.complete);
   head.querySelector('.plan-status').innerHTML = plan.complete
-    ? '<b>모든 단계 완료</b> · ' + doneCount + ' / ' + steps.length + '<span class="plan-after">실행 기록에 배운 점을 남기고 AI 튜터와 다음 목표를 정해 보세요.</span>'
+    ? '<b>코스 완주</b> · ' + doneCount + ' / ' + steps.length + '<span class="plan-after">배운 점을 실행 기록에 남기고, AI 튜터와 다음 코스를 정해보세요.</span>'
     : '<b>이번 주 ' + (plan.currentIndex + 1) + '단계</b> · 완료 ' + doneCount + ' / ' + steps.length;
   document.querySelectorAll('#rBody [data-plan-step]').forEach((item, i) => {
     const s = steps[i] || {};
@@ -209,11 +209,11 @@ function bindGrowth(actions){
     if(button){ refresh(growth.removeNote(key, Number(button.dataset.removeNote))); restartContext(); }
   };
   card.querySelector('.growth-clear').onclick = () => {
-    if(!window.confirm('현재 프로필의 과제 완료 기록과 실행 메모를 모두 삭제할까요?')) return;
+    if(!window.confirm('완료한 과제와 메모를 모두 지울까요?')) return;
     growth.clearProfile(key);
     restartContext();
     refresh(growth.getProfileLog(key));
-    toast('현재 프로필의 실행 기록을 삭제했어요');
+    toast('실행 기록을 지웠어요');
   };
   refresh(growth.getProfileLog(key));
 }
@@ -227,8 +227,8 @@ export function renderResult(){
   const actions = app.sum.actions || [];
   $('rBody').innerHTML = recordSection() + planSection(actions) + growthSection();
   bindGrowth(actions);
-  $('srcNote').innerHTML = '이 기록은 <b>직접 적어주신 내용</b>을 근거로 작성했어요. 입력한 사실과 AI의 해석(분석·강점·추천)을 구분해 표시합니다.'
-    + (app.reportFallback ? ' 이번 결과는 통신 오류로 입력 문장만 정리한 것이에요.'
+  $('srcNote').innerHTML = '이 기록은 <b>회원님이 직접 적어주신 내용</b>을 근거로 작성했어요. 경험과 강점, 해온 활동, AI 분석과 추천 활동을 구분해 보여드립니다.'
+    + (app.reportFallback ? ' (이번 결과는 통신 오류로 자체 정리 로직을 사용했어요.)'
       + (app.usedFallback ? '' : '<br><button class="btn-sm quiet" id="reReport" type="button">' + icon('refresh') + '러닝 기록 다시 받기</button>') : '');
 }
 

@@ -65,17 +65,18 @@ export function initMentor(){
   $('modalClose').addEventListener('click', closeModal);
   $('modal').addEventListener('click', e => { if(e.target === $('modal')) closeModal(); });
   $('bookBtn').addEventListener('click', () => {
-    if(!pickedDate){ toast('날짜를 먼저 선택해주세요'); return; }
-    if(!pickedTime){ toast('시간을 선택해주세요'); return; }
+    if(!pickedDate){ toast('예약할 날짜를 먼저 선택해주세요'); return; }
+    if(!pickedTime){ toast('예약할 시간을 선택해주세요'); return; }
     $('bkcName').textContent = pacerLabel(current) + ' · 1:1 화상 상담';
-    $('bkcTime').textContent = fmtFull(pickedDate) + ' ' + pickedTime + ' ~ ' + plusHour(pickedTime);
+    $('bkcTime').textContent = fmtFull(pickedDate) + ' ' + pickedTime + ' ~ ' + plusHour(pickedTime) + ' (60분 진행)';
     openDialog($('bkConfirm'), $('bkcOk'));
   });
   $('bkcNo').addEventListener('click', closeConfirm);
   $('bkConfirm').addEventListener('click', e => { if(e.target === $('bkConfirm')) closeConfirm(); });
   $('bkcOk').addEventListener('click', () => {
+    // 예약 서버가 없습니다. 고른 시간은 보여주되 접수되지 않았다고 함께 알립니다.
+    const picked = pacerLabel(current) + ' · ' + fmtFull(pickedDate) + ' ' + pickedTime + ' ~ ' + plusHour(pickedTime);
     closeConfirm(); closeModal();
-    // 예약 서버가 없습니다. 확정됐다고 알리면 사실이 아닌 안내가 됩니다.
-    toast('프로토타입 화면이라 실제 예약은 접수되지 않았어요');
+    toast(picked + ' (프로토타입 화면 · 실제 예약은 접수되지 않았습니다)');
   });
 }

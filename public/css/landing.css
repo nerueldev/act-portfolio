@@ -103,3 +103,8 @@
   .rv{ opacity:1; transform:none; }
 }
 .loop-card:last-child .loop-km{ background:var(--c-accent-fill); border-color:var(--c-accent-fill); }
+.trust-more{ display:inline-flex; align-items:center; gap:6px; min-height:44px; margin-top:8px; font-size:var(--fs-sm); font-weight:700; color:var(--c-ink); text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--c-accent); }
+.trust-more:hover{ color:var(--c-accent-ink); }
+/* 예시 기록은 동의 없이 보여주므로 외부 AI를 부르는 실시간 모드에서는 숨깁니다. */
+[data-mode="live"] #previewBtn{ display:none; }
+[data-mode="live"] .hero-cta{ grid-template-columns:1fr; }

@@ -47,7 +47,7 @@ export const PACERS = [
 export function pacerLabel(p){ return (p.nickname && p.nickname.trim()) ? p.nickname.trim() : p.name; }
 
 export function createInitialState(){
-  return { agree: false, nick: '', grade: '', major: '', job: '', cert: '', strength: '', worry: '' };
+  return { agree: false, nick: '', grade: '', major: '', job: '', cert: '', strength: '', worry: '', preview: false };
 }
 
 // 분석 요청 본문. 라벨 문구는 backend/services/demo.js의 parseUser와 맞춰야 합니다.

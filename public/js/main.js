@@ -6,7 +6,7 @@ import { health } from './lib/api.js';
 import { app, save } from './state.js';
 import { $, toast, closeTopDialog, closeAllDialogs } from './ui/dom.js';
 import { invalidate, ensureAnalyzed, ensureReport, setReportLoading, syncFallbackNote } from './features/analysis.js';
-import { initIntake, fillForm, checkRequired } from './features/intake.js';
+import { initIntake, fillForm, fillSample, checkRequired } from './features/intake.js';
 import { initSummary, renderSummary, closeEditor } from './features/summary.js';
 import { initResult, renderResult } from './features/result.js';
 import { initChat, startChat, restoreChat } from './features/chat.js';
@@ -33,6 +33,7 @@ function syncJourney(name){
 
 function go(name, push = true){
   if(!VIEWS.includes(name)) name = 'start';
+  if(app.profile.preview && INTAKE.includes(name)) leavePreview();
   const allowed = guard(name, app.profile);
   if(allowed !== name){ name = allowed; push = false; history.replaceState({ view: name }, '', '#' + name); }
   const next = $('view-' + name); if(!next) return;
@@ -48,9 +49,32 @@ function go(name, push = true){
   if(name !== 'start') $('main').focus({ preventScroll: true });
 
   if(name === 'summary') ensureAnalyzed(renderSummary);
-  if(name === 'result'){ setReportLoading(!app.reported); ensureAnalyzed(() => ensureReport(renderResult)); }
+  if(name === 'result'){ $('previewNote').hidden = !app.profile.preview; setReportLoading(!app.reported); ensureAnalyzed(() => ensureReport(renderResult)); }
   if(name === 'ai-chat') ensureAnalyzed(() => ensureReport(startChat));
   if(name === 'pacemaker') renderMentors();
+}
+
+/* 예시 기록 먼저 보기: 결과 화면이 어떤 모습인지 입력 없이 바로 보여줍니다.
+   합성 프로필만 쓰므로 동의를 받지 않고, 내 기록을 시작하면 예시를 비운 뒤 동의부터 받습니다.
+   실시간 모드에서는 동의 없이 외부 AI를 부르게 되므로 버튼을 숨깁니다(landing.css). */
+const INTAKE = ['consent', 'input', 'strength', 'worry'];
+function leavePreview(){
+  app.profile = createInitialState();
+  invalidate(); fillForm(); save();
+}
+function startPreview(){
+  if(app.mode === 'live') return go('consent');
+  const { preview, agree, ...typed } = app.profile;
+  if(!preview && Object.values(typed).some(Boolean)){
+    if(!window.confirm('적어주신 내용과 기존 분석·상담을 비우고 예시 기록을 볼까요?')) return;
+  }
+  if(!preview){
+    app.profile = createInitialState();
+    fillSample(0);
+    Object.assign(app.profile, { agree: true, preview: true });
+    invalidate(); fillForm(); save();
+  }
+  go('result');
 }
 
 function applyMode(mode){
@@ -58,8 +82,8 @@ function applyMode(mode){
   document.body.dataset.mode = app.mode;
   if(app.mode === 'live'){
     $('modeLabel').textContent = '실시간 모드';
-    $('modeTitle').textContent = '실시간 AI 모드로 실행 중입니다';
-    $('modeBody').textContent = '입력과 상담 내용을 외부 AI 게이트웨이로 보내 답변을 받습니다. 최신 정보가 필요한 질문은 웹 검색 결과의 출처와 함께 답합니다.';
+    $('modeTitle').textContent = '지금은 실시간 AI 모드예요';
+    $('modeBody').textContent = '적어주신 내용과 상담을 외부 AI로 보내 답변을 받아요. 최신 정보가 필요한 질문은 웹 검색 출처와 함께 답해드려요.';
   }
 }
 
@@ -83,13 +107,14 @@ function bindShell(){
     const t = e.target.closest('[data-go]');
     if(t){
       e.preventDefault();
-      if(t.disabled){ toast('동의를 체크해야 다음 단계로 갈 수 있어요'); return; }
+      if(t.disabled){ toast('동의를 체크해야 다음 걸음으로 갈 수 있어요'); return; }
       if(t.id === 'inputNext' && !checkRequired()) return;
       go(t.dataset.go);
       return;
     }
     if(!menuPanel.contains(e.target) && !menuBtn.contains(e.target) && !modePanel.contains(e.target) && !modeBtn.contains(e.target)) closePopovers();
   });
+  $('previewBtn').addEventListener('click', startPreview);
   menuBtn.addEventListener('click', () => { const open = menuPanel.hidden; closePopovers(); setPopover(menuBtn, menuPanel, open); });
   modeBtn.addEventListener('click', () => { const open = modePanel.hidden; closePopovers(); setPopover(modeBtn, modePanel, open); });
   $('resetSessionBtn').addEventListener('click', () => { closePopovers(); resetAll(); });

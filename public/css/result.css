@@ -139,3 +139,9 @@ button.cp-start-lb{ min-height:28px; text-align:left; cursor:pointer; }
 .rhead::after{ right:-64px; bottom:-96px; }
 .rhead > *{ position:relative; z-index:1; }
 .rmeta span{ background:var(--c-ink); }
+.preview-note{ display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:14px; padding:14px 16px; border-radius:var(--r-md); background:var(--c-accent-soft); }
+.preview-note[hidden]{ display:none; }
+.preview-note p{ font-size:var(--fs-sm); line-height:1.65; color:var(--c-ink-2); }
+.preview-note b{ color:var(--c-accent-ink); }
+.preview-note .btn-sm{ flex:none; }
+@media (max-width:480px){ .preview-note{ flex-direction:column; align-items:stretch; } }

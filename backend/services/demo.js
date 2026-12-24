@@ -127,7 +127,7 @@ function reportStage(userText) {
   const analysis = profileText({ major: u.major, grade: u.grade, certs: certificates(u.cert), ...base })
     + (exps.length ? '적어주신 경험(' + exps[0] + ' 등)을 보면 ' : '아직 경험 기록이 적지만 ')
     + target + ' 출발선은 충분히 만들 수 있어요. '
-    + (worries.length ? '고민으로 꼽은 "' + worries[0] + '"은(는) 작은 실행 목표로 나누면 다루기 쉬워져요.' : '지금은 방향을 구체화하는 데 집중하면 좋아요.');
+    + (worries.length ? '고민으로 꼽은 “' + worries[0] + '”도 작은 실행 목표로 나누면 다루기 쉬워져요.' : '지금은 방향을 구체화하는 데 집중하면 좋아요.');
   return {
     report: {
       experience: exps,
@@ -154,6 +154,7 @@ function intentOf(q) {
   if (/자격증|교육|과정|강의|공부|학습/.test(q)) return 'learn';
   if (/자소서|자기소개|면접|포트폴리오|이력서/.test(q)) return 'document';
   if (/직무|진로|뭘|뭐|방향|적성|정하/.test(q)) return 'direction';
+  if (/^\s*(안녕|반가|하이|헬로|(hello|hi)(?![a-z]))/i.test(q)) return 'hello';
   return 'general';
 }
 
@@ -165,6 +166,7 @@ const JOB_HINT = {
 };
 
 const INTENT_REPLY = {
+  hello: j => '오늘은 ' + j + '부터 같이 볼까요? 자소서, 공고, 학습 계획처럼 지금 가장 걸리는 부분을 편하게 적어주세요.',
   mentor: j => '멘토와 이야기하면 실제 업무 분위기와 준비 순서를 더 현실적으로 들을 수 있어요. 만나기 전에 ' + j + ' 관련 질문 두세 가지를 미리 적어 가면 대화가 훨씬 알차집니다.',
   posting: (j, k) => (k === 'undecided' ? '직무를 정하는 중이라면 지원보다 공고 비교가 먼저예요. 관심 후보 직무의 공고를 몇 건씩 모아 반복되는 요구 역량을 표시해 보세요.' : '이 데모는 오프라인이라 실제 공고는 보여드릴 수 없어요. 대신 관심 공고에서 자격 요건과 우대 사항을 나눠 적고, 지금 갖춘 것과 부족한 것을 표시해 보세요.') + ' 지원 일정은 공식 채용 페이지에서 직접 확인해 주세요.',
   learn: (j, k) => (k === 'dev' ? '공고에 반복되는 기술 하나를 골라 작은 결과물을 만들며 배우는 방식이 효율적이에요.' : k === 'marketing' ? '지표 읽기와 콘텐츠 기획 기초를 먼저 익히고, 배운 것을 작은 캠페인에 바로 적용해 보세요.' : k === 'undecided' ? '직무 탐색 입문 과정으로 후보를 훑고, 끌리는 분야가 보이면 그때 깊이 있는 학습을 시작하세요.' : '희망 직무 공고에서 반복되는 역량을 먼저 찾고, 그에 맞는 기초 과정부터 고르세요.') + ' 자격증은 공고에서 요구하거나 우대하는지 확인한 뒤 정하는 게 좋아요.',
@@ -175,6 +177,7 @@ const INTENT_REPLY = {
 };
 
 const SENIOR_REPLY = {
+  hello: j => `오늘은 ${j}부터 같이 보자. 제일 막히는 게 뭔지 편하게 말해 줘.`,
   mentor: j => `멘토한테 “${j}, 어디서부터 시작하면 좋을까요?”라고 물어봐. 질문 두 개만 더 챙겨 가자.`,
   posting: () => '여기선 실시간 공고를 볼 수 없어. 공식 채용 페이지에서 마감일을 확인하고 필수 조건부터 같이 짚어 보자.',
   learn: j => `${j}에 필요한 기술 하나만 골라 봐. 강의를 들은 날 바로 써 보면 훨씬 오래 기억에 남아.`,
@@ -185,6 +188,7 @@ const SENIOR_REPLY = {
 };
 
 const EXPERT_REPLY = {
+  hello: j => `우선 검토할 항목은 ${j}입니다. 확인이 필요한 질문을 구체적으로 적어 주십시오.`,
   mentor: j => `상담 주제는 ${j}입니다. 실무에서 평가하는 기준과 준비 순서를 질문하십시오.`,
   posting: () => '실시간 공고 조회는 지원되지 않습니다. 공식 공고의 마감일, 필수 요건, 우대 조건 순으로 확인하십시오.',
   learn: j => `학습 목표는 ${j}입니다. 공고에 반복되는 요구 역량을 기준으로 과정을 선택하십시오.`,
@@ -193,6 +197,8 @@ const EXPERT_REPLY = {
   direction: j => `우선 과제는 ${j}입니다. 직무별 업무 내용과 본인의 선호도를 비교하십시오.`,
   general: j => `우선순위는 ${j}입니다. 이번 주 안에 확인할 수 있는 결과물 하나를 정하십시오.`
 };
+
+const GREETING = { coach: '안녕하세요, 반가워요. ', senior: '어, 왔어? ', expert: '안녕하십니까. ' };
 
 const SUGGEST = {
   dev: ['공고에서 요구하는 기술 스택은 어떻게 비교하나요?', '포트폴리오에 어떤 프로젝트를 넣으면 좋을까요?', '3개월 학습 계획을 짜주세요'],
@@ -210,24 +216,28 @@ function chatResponse(body) {
   const intent = intentOf(q);
   const replies = body.persona === 'senior' ? SENIOR_REPLY : body.persona === 'expert' ? EXPERT_REPLY : INTENT_REPLY;
   const reply = replies[intent](kind === 'custom' ? job + ' 직무 준비' : hint, kind);
-  const concern = Array.isArray(s.worries) && String(s.worries[0] || '').trim().slice(0, 40);
+  const history = Array.isArray(body.history) ? body.history.length : 0;
+  // 프로필과 고민은 대화를 여는 첫 답변에서만 짚습니다. 매번 붙이면 같은 말이 답변마다 되풀이됩니다.
+  const opening = history === 0;
+  const concern = opening && Array.isArray(s.worries) && String(s.worries[0] || '').trim().slice(0, 40);
   let worry = '';
   if (concern) {
     if (body.persona === 'senior') worry = ` “${concern}”도 같이 풀어 보자.`;
     else if (body.persona === 'expert') worry = ` 추가 검토 사항: ${concern}.`;
     else worry = ` 고민으로 적어주신 “${concern}”도 함께 다뤄 볼게요.`;
   }
-  const history = Array.isArray(body.history) ? body.history.length : 0;
   const latest = (body.growthLog || []).reduce((last, item) =>
     !last || (Date.parse(item.date) || 0) > (Date.parse(last.date) || 0) ? item : last, null);
+  // 최근 기록도 이미 답변에서 짚었다면 다시 꺼내지 않습니다.
+  const mentioned = latest && !opening && body.history.some(m => m.role !== 'user' && String(m.text).includes(latest.title));
   let next = '';
-  if (latest) {
+  if (latest && !mentioned) {
     next = latest.kind === 'task'
       ? ` “${latest.title}”을 완료하셨네요. 다음으로 이 활동에서 맡은 역할과 결과를 한 문장씩 적어 보세요.`
       : ` 최근에 “${latest.title}”라고 기록하셨네요. 이 기록을 바탕으로 이번 주에 시도할 행동 하나와 날짜를 정해 보세요.`;
   }
   return {
-    text: profileText(s, body.persona) + reply + worry + next,
+    text: (intent === 'hello' ? GREETING[body.persona] || GREETING.coach : '') + (opening ? profileText(s, body.persona) : '') + reply + worry + next,
     suggestions: SUGGEST[kind].slice(0, 3),
     mentor: intent === 'mentor' || history >= 4,
     sources: []

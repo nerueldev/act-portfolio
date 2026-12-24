@@ -156,6 +156,48 @@ test('Chrome: isolated demo profiles, growth, reload, chat and reset', async t =
   assert.deepEqual(errors, []);
 });
 
+test('Chrome: sample record preview needs no input and never leaks into my record', async t => {
+  const server = app.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => server.close());
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const browser = await chromium.launch({ channel:'chrome' });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport:{width:375,height:812}, reducedMotion:'reduce' });
+  page.setDefaultTimeout(5000);
+  const errors = [], dialogs = [];
+  page.on('pageerror', err => errors.push(err.message));
+  let accept = false;
+  page.on('dialog', d => { dialogs.push(d.message()); return accept ? d.accept() : d.dismiss(); });
+  await page.route('**/*', route => new URL(route.request().url()).origin === origin ?
+    route.continue() : route.fulfill({contentType:'text/css',body:''}));
+  const at = () => page.evaluate(() => location.hash);
+  await page.goto(origin);
+  await page.click('#previewBtn');
+  await page.locator('.jcard').first().waitFor();
+  assert.equal(await at(), '#result');
+  assert.ok(await page.locator('#previewNote').isVisible());
+  await page.reload();
+  assert.ok(await page.locator('#previewNote').isVisible());
+  await page.click('#previewStart');
+  assert.equal(await at(), '#consent');
+  assert.equal(await page.locator('#agreeChk').isChecked(), false);
+  assert.equal(await page.inputValue('#fNick'), '');
+  await page.click('label:has(#agreeChk)');
+  await page.click('#consentNext');
+  await page.fill('#fNick', '내 별명');
+  await page.goto(origin + '/#start');
+  await page.click('#previewBtn');
+  assert.equal(dialogs.length, 1);
+  assert.equal(await at(), '#start');
+  assert.equal(await page.inputValue('#fNick'), '내 별명');
+  accept = true;
+  await page.click('#previewBtn');
+  await page.locator('.jcard').first().waitFor();
+  assert.equal(await at(), '#result');
+  assert.deepEqual(errors, []);
+});
+
 test('Chrome: offline evaluation totals, keyboard filters and mobile layout', async t => {
   const snapshot = require('../public/evaluation.json');
   const server = app.listen(0,'127.0.0.1');

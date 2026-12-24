@@ -73,8 +73,8 @@
   </div>
 
   <div class="menu-panel mode" id="modePanel" hidden>
-    <b id="modeTitle">데모 모드로 실행 중입니다</b>
-    <p id="modeBody">외부 AI·웹 검색·공공 API를 호출하지 않고, 입력 내용에 맞춘 예시 응답을 보여줍니다. 화면 흐름과 기록 기능은 실제와 같고, 답변 문장은 실제 AI 답변이 아닙니다.</p>
+    <b id="modeTitle">지금은 데모 모드예요</b>
+    <p id="modeBody">외부 AI·웹 검색·공공 API를 부르지 않고, 적어주신 내용에 맞춘 예시 답변을 보여드려요. 화면 흐름과 기록 기능은 실제와 같지만, 답변 문장은 실제 AI가 쓴 것이 아니에요.</p>
   </div>
   <div class="menu-panel" id="menuPanel" hidden>
     <!-- 갈 수 없는 구간은 router의 guard가 가능한 구간으로 돌려보냅니다. -->
@@ -120,7 +120,7 @@
       <p class="lead">내 경험과 역량을 살펴보고,<br />나에게 맞는 다음 걸음과 페이스메이커를 만나보세요.</p>
       <div class="hero-cta">
         <button class="btn" id="startBtn" type="button" data-go="consent"><span>ACT 시작하기</span><span class="arw" aria-hidden="true">→</span></button>
-        <a class="btn btn-ghost eval-link" href="/evaluation.html"><span>평가 기록 보기</span></a>
+        <button class="btn btn-ghost" id="previewBtn" type="button"><span>예시 기록 먼저 보기</span></button>
       </div>
     </div>
   </div>
@@ -130,9 +130,9 @@
     <h2 id="howTitle">나의 경험을 방향으로,<br />방향을 다음 걸음으로</h2>
     <ol class="loop">
       <li class="loop-card"><div class="loop-km">01</div><div class="loop-b"><span class="loop-tag">START</span><h3>나를 살펴보기</h3><p>전공·경험·역량을 바탕으로<br />지금 나의 위치를 확인합니다.</p></div></li>
-      <li class="loop-card"><div class="loop-km">02</div><div class="loop-b"><span class="loop-tag">PACE CHECK</span><h3>AI와 방향 탐색</h3><p>AI 튜터가 나의 이야기를 정리하고<br />목표 직무에 필요한 다음 행동을 찾아갑니다.</p></div></li>
-      <li class="loop-card"><div class="loop-km">03</div><div class="loop-b"><span class="loop-tag">PACEMAKER</span><h3>멘토 매칭</h3><p>같은 길을 먼저 달려본 페이스메이커를<br />만나보는 화면이에요. (가상 프로필)</p></div></li>
-      <li class="loop-card"><div class="loop-km">04</div><div class="loop-b"><span class="loop-tag">ACT</span><h3>실행하기</h3><p>한 주에 한 단계씩 실행하고 남긴 기록을<br />다음 상담과 성장으로 이어갑니다.</p></div></li>
+      <li class="loop-card"><div class="loop-km">02</div><div class="loop-b"><span class="loop-tag">PACE CHECK</span><h3>AI와 방향 탐색</h3><p>ACT만의 커리어 전문 AI가 나의 이야기를 정리하고<br />목표 직무에 필요한 다음 행동을 찾아갑니다.</p></div></li>
+      <li class="loop-card"><div class="loop-km">03</div><div class="loop-b"><span class="loop-tag">PACEMAKER</span><h3>멘토 매칭</h3><p>직무 이해도를 갖춘 페이스메이커와<br />대화를 나눠볼 수 있어요.</p></div></li>
+      <li class="loop-card"><div class="loop-km">04</div><div class="loop-b"><span class="loop-tag">ACT</span><h3>실행하기</h3><p>멘토와의 대화를<br />실제 변화와 성장으로 이어갑니다.</p></div></li>
     </ol>
   </section>
 
@@ -140,13 +140,14 @@
     <div class="sec-eyebrow">TRUST CHECK</div>
     <h2 id="trustTitle">그럴듯한 답보다,<br />확인할 수 있는 답</h2>
     <ul class="trust-list">
-      <li><h3><svg class="i"><use href="#i-calendar"/></svg>마감 지난 공고는 서버가 한 번 더 거릅니다</h3>
-        <p>답변의 모집 기간을 오늘 날짜(한국 시간)와 다시 비교해, 지난 대외활동·인턴은 지우고 자격증·교육과정은 다음 회차 확인으로 바꿉니다.</p></li>
-      <li><h3><svg class="i"><use href="#i-link"/></svg>출처 없는 검색 답변은 내보내지 않습니다</h3>
-        <p>최신 정보가 필요한 질문에만 웹 검색을 쓰고, 실제 인용이 남지 않으면 공식 공고를 확인하도록 안내합니다.</p></li>
-      <li><h3><svg class="i"><use href="#i-shield"/></svg>기록은 이 브라우저 탭에만 남습니다</h3>
-        <p>입력과 실행 기록은 서버에 저장하지 않습니다. 탭을 닫으면 사라지고, 상담에는 최근 기록 일부만 함께 보냅니다.</p></li>
+      <li><h3><svg class="i"><use href="#i-calendar"/></svg>마감 지난 공고는 한 번 더 걸러요</h3>
+        <p>답변에 적힌 모집 기간을 오늘 날짜와 다시 비교해요. 지난 대외활동·인턴은 지우고, 자격증·교육과정은 다음 회차를 확인하도록 바꿔드려요.</p></li>
+      <li><h3><svg class="i"><use href="#i-link"/></svg>출처 없는 검색 답변은 보여드리지 않아요</h3>
+        <p>최신 정보가 필요한 질문에만 웹 검색을 쓰고, 실제 출처가 남지 않으면 공식 공고를 확인하도록 안내해요.</p></li>
+      <li><h3><svg class="i"><use href="#i-shield"/></svg>기록은 이 브라우저 탭에만 남아요</h3>
+        <p>입력과 실행 기록은 서버에 저장하지 않아요. 탭을 닫으면 사라지고, 상담에는 최근 기록 일부만 함께 보내요.</p></li>
     </ul>
+    <a class="trust-more eval-link" href="/evaluation.html">평가 기록 보기 <span aria-hidden="true">→</span></a>
   </section>
 
   <section class="shell cta-wrap">
@@ -158,7 +159,7 @@
 
   <footer class="shell ft"><div class="ft-row">
     <span class="logo-txt"><span class="logo-mark" style="font-size:17px">ACT<span class="dot">.</span></span><span class="logo-sub" style="font-size:8.5px">AI Career Tutor</span></span>
-    <p>포트폴리오 데모 · 입력 내용은 서버에 저장되지 않습니다</p>
+    <p>프로토타입: 페이스메이커 프로필과 예약은 실제로 연결되지 않습니다. AI 응답에 실패하면 적어주신 내용만 정리한 결과가 표시됩니다. 입력 내용은 서버에 저장하지 않습니다.</p>
     <small>ACT PROTOTYPE</small>
   </div></footer>
 </section>
@@ -177,16 +178,16 @@
       </div>
       <div class="card">
         <ul class="consent-list">
-          <li><span class="cl-k">수집 항목</span><span class="cl-v"><strong>닉네임, 학년, 전공, 희망 직무, 어학·자격 사항, 경험과 강점, 고민</strong><br />— 모두 직접 적어주신 내용에 한합니다.</span></li>
-          <li><span class="cl-k">이용 목적</span><span class="cl-v">기록 요약, 러닝 기록 보고서, AI 상담</span></li>
+          <li><span class="cl-k">수집 항목</span><span class="cl-v"><strong>호칭, 학년, 전공, 희망 직무, 어학·자격 사항, 경험과 강점, 고민</strong><br />— 모두 직접 적어주신 내용에 한합니다.</span></li>
+          <li><span class="cl-k">이용 목적</span><span class="cl-v">커리어 역량 진단, AI 상담</span></li>
           <li><span class="cl-k">저장 위치</span><span class="cl-v">이 <strong>브라우저 탭</strong>에만 저장하고, 탭을 닫으면 바로 <span class="danger">삭제</span>됩니다.</span></li>
         </ul>
         <details class="detail"><summary>동의서 전문 보기</summary>
           <div class="detail-body">
           <p>ACT는 「개인정보 보호법」 제15조 및 제22조에 따라 아래와 같이 개인정보 수집·이용에 대한 동의를 받습니다.</p>
           <ol>
-            <li>수집·이용 목적: AI 기반 기록 요약과 러닝 기록 보고서 작성, 결과에 기반한 AI 상담.</li>
-            <li>수집 항목: 이용자가 직접 입력한 닉네임, 학년, 전공, 희망 직무, 어학·자격 사항, 경험과 강점, 고민, 완료 과제 및 실행 메모.</li>
+            <li>수집·이용 목적: AI 기반 커리어 역량 진단 결과 산출, 진단 결과에 기반한 AI 상담.</li>
+            <li>수집 항목: 이용자가 직접 입력한 호칭, 학년, 전공, 희망 직무, 어학·자격 사항, 경험과 강점, 고민, 완료 과제 및 실행 메모.</li>
             <li>보유·이용 기간: 브라우저 탭의 세션에만 저장하며 탭을 닫으면 삭제됩니다. 실명이나 연락처를 입력하지 마세요.</li>
             <li>동의 거부 권리: 동의를 거부할 수 있으며, 이 경우 서비스 이용이 제한됩니다.</li>
             <li>제3자 제공: 멘토에게 정보를 보내지 않습니다. 데모 모드는 서버에서 예시 응답을 만들고, 실시간 모드에서만 외부 AI에 입력과 상담 내용을 전송합니다.</li>
@@ -228,8 +229,8 @@
         </div>
         <p class="req-note"><span class="req" aria-hidden="true">*</span> 표시는 필수 항목입니다</p>
         <div class="field first">
-          <label class="flabel" for="fNick">닉네임<span class="req" aria-hidden="true">*</span></label>
-          <input class="inp" id="fNick" type="text" maxlength="20" enterkeyhint="next" autocomplete="nickname" placeholder="예) 러너 K. 실명 대신 별명을 적어주세요" required />
+          <label class="flabel" for="fNick">호칭<span class="req" aria-hidden="true">*</span></label>
+          <input class="inp" id="fNick" type="text" maxlength="20" enterkeyhint="next" autocomplete="nickname" placeholder="예) 별명, 러너 K 등 편한 호칭" required />
         </div>
         <div class="field">
           <div class="flabel" id="gradeLabel">학년<span class="req" aria-hidden="true">*</span></div>
@@ -338,9 +339,9 @@
         <span class="step-ico" aria-hidden="true"><svg class="i"><use href="#i-doc"/></svg></span>
         <div><span class="sum-date" id="sumDate">AI SUMMARY</span><h1 id="sumTitle">러닝 기록을<br />이렇게 정리해봤어요.</h1></div>
       </div>
-        <p class="sum-guide">AI가 요약하고 핵심 포인트를 하이라이트 했어요. <mark class="guide-hl"><b>수정하고 싶은 부분만 눌러서 고칠 수 있어요.</b></mark> 고친 내용으로 러닝 기록이 다시 만들어집니다.</p>
+        <p class="sum-guide">AI가 요약하고 핵심 포인트를 하이라이트 했어요. <mark class="guide-hl"><b>수정하고 싶은 부분만 눌러서 고칠 수 있어요.</b></mark> 이렇게 정리해본 내용은 AI 상담에 미리 전달되어 딱 하고 싶은 이야기부터 나눌 수 있어요.</p>
         <div class="loading" id="sumLoading" role="status"><div class="spin" aria-hidden="true"></div><p>기록을 정리하고 있어요…</p></div>
-        <div class="fallback-note on" id="fallbackNote" hidden><b>AI 분석을 받지 못했어요.</b> 지금은 적어주신 내용만 정리한 결과예요. <button class="btn-sm" id="reAnalyze" type="button">AI 분석 다시 받기</button></div>
+        <div class="fallback-note on" id="fallbackNote" hidden><b>AI 분석을 받지 못했어요</b> — 지금은 적어주신 내용만 정리한 결과예요. <button class="btn-sm" id="reAnalyze" type="button">AI 분석 다시 받기</button></div>
         <div id="sumBody"></div>
         <p class="sum-tip"><span aria-hidden="true">✎</span><span>하이라이트된 부분을 누르면 그 자리에서 바로 고칠 수 있어요. <b>고친 내용이 그대로 코스에 반영</b>됩니다. Enter 저장 · Esc 취소</span></p>
       </div>
@@ -366,6 +367,12 @@
         <p id="recLead">적어주신 경험과 강점, 해온 활동을 바탕으로 현재까지의 기록과 참고할 만한 활동을 정리했어요.</p>
         <div class="rmeta" id="recMeta"></div>
       </header>
+
+      <!-- 시작 화면의 '예시 기록 먼저 보기'로 들어왔을 때만 보입니다. -->
+      <div class="preview-note" id="previewNote" hidden>
+        <p><b>지금 보시는 건 예시 러너의 기록이에요.</b> 내 이야기를 적으면 나만의 기록으로 바뀌어요.</p>
+        <button class="btn-sm" id="previewStart" type="button" data-go="consent">내 기록 시작하기 →</button>
+      </div>
 
       <div class="loading" id="recLoading" role="status"><div class="spin" aria-hidden="true"></div><p>정리한 기록을 바탕으로 러닝 기록 보고서를 만들고 있어요…<br />조금만 기다려주세요.</p></div>
 
@@ -442,7 +449,7 @@
     <div class="flow-body">
       <div class="step-head">
         <span class="step-ico" aria-hidden="true"><svg class="i"><use href="#i-pin"/></svg></span>
-        <div><h1 id="pmTitle">이 길을 먼저 뛰어본<br />페이스메이커예요.</h1><p>멘토들을 누르면 각자 어떤 구간을 지나왔는지 볼 수 있어요.</p></div>
+        <div><h1 id="pmTitle">이 길을 먼저 뛰어본<br />페이스메이커예요.</h1><p>멘토들을 클릭하면 각자 어떤 구간을 지나왔는지 볼 수 있어요.</p></div>
       </div>
       <p class="mentor-note"><b>멘토는 모두 가상 인물이에요.</b> 이름은 가명이고 사진은 AI로 만든 이미지입니다. 예약은 접수되지 않고, 적어주신 내용도 전달되지 않아요.</p>
       <div class="prow" id="prow"></div>
@@ -505,7 +512,7 @@
     <p class="bkc-note">프로토타입 화면입니다. 실제 예약이 접수되거나 상담 링크가 전달되지는 않습니다.</p>
     <div class="bkc-row">
       <button class="bkc-no" id="bkcNo" type="button">취소</button>
-      <button class="bkc-ok" id="bkcOk" type="button">예약 화면 확인</button>
+      <button class="bkc-ok" id="bkcOk" type="button">예약 확정</button>
     </div>
   </div>
 </div>
