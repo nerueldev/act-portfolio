@@ -121,6 +121,26 @@ test('demo chat uses distinct coach, senior and expert voices for the same plan'
   assert.equal((await ask({ ...question, persona: 'unknown' })).text, coach.text);
 });
 
+test('demo chat greets back and names the profile and worry only in the opening reply', async () => {
+  const summary = { job: '기업교육 담당자', major: '창의인재개발학과', grade: '3학년', worries: ['포트폴리오 준비'] };
+  for (const persona of ['coach', 'senior', 'expert']) {
+    const first = await ask({ ...chat, userText: '안녕', summary, persona });
+    assert.match(first.text, /안녕|왔어/);
+    assert.ok(first.text.includes(summary.major) && first.text.includes(summary.worries[0]));
+    const later = await ask({ ...chat, summary, persona, history: [{ role: 'user', text: '안녕' }, { role: 'act', text: first.text }] });
+    assert.ok(!later.text.includes(summary.major) && !later.text.includes(summary.worries[0]));
+  }
+  assert.doesNotMatch((await ask({ ...chat, userText: '안녕, 멘토를 연결해줘', summary })).text, /반가워요/);
+});
+
+test('demo chat mentions the latest growth record once, not in every reply', async () => {
+  const growthLog = [{ kind: 'note', title: '공고 3건 비교', date: '2026-12-20T00:00:00.000Z' }];
+  const first = await ask({ ...chat, growthLog });
+  assert.ok(first.text.includes('공고 3건 비교'));
+  const later = await ask({ ...chat, growthLog, history: [{ role: 'user', text: '질문' }, { role: 'act', text: first.text }] });
+  assert.ok(!later.text.includes('공고 3건 비교'));
+});
+
 test('direct profile values and confirmed edits carry through summary, report and chat', async () => {
   const input = userPayload({ ...profiles[0], major: '도시환경공학', grade: '졸업 유예', certs: ['OPIc IH', 'GIS 2급'] });
   const summary = await analysis('summary', input);

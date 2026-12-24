@@ -16,10 +16,10 @@ const INITIAL_QUESTIONS = ['추천 활동으로 3개월 실행 계획을 짜주�
 // 웹 검색이 섞이면 답변까지 수십 초 걸릴 수 있어, 기다리는 동안 진행 단계를 보여줍니다.
 const TYPING_STEPS = [[0, '질문을 살펴보고 있어요'], [4000, '필요한 정보를 찾고 있어요'], [14000, '자료의 출처를 확인하고 있어요'], [28000, '답변을 정리하고 있어요. 조금만 기다려주세요']];
 const MENTOR_COPY = {
-  request: '원하시면 지금 바로 페이스메이커들을 만나볼 수 있어요.',
+  request: '원하시면 지금 바로 페이스메이커와 1:1로 이야기해볼 수 있어요.',
   ai: '이 부분은 실제 경험이 있는 페이스메이커에게 물어보면 더 구체적으로 들을 수 있어요.',
   long: '지금까지 나눈 이야기를 바탕으로 페이스메이커와 함께 코스를 점검해볼 수도 있어요.',
-  prep: '멘토에게 가져갈 질문을 AI와 먼저 정리해볼까요? 조금 더 이야기하면 멘토 연결이 열려요.'
+  prep: '멘토에게 가져갈 질문을 AI와 먼저 정리해볼까요? 궁금한 점을 조금 더 이야기해주시면 멘토 연결이 열려요.'
 };
 const PERSONA_NAME = { coach: '든든한 코치', senior: '친근한 선배', expert: '냉철한 전문가' };
 
@@ -210,7 +210,7 @@ export function startChat(){
   renderContext();
   if(started || !app.sum) return;
   started = true;
-  bubble({ role: 'act', mode: null, text: '무엇을 도와드릴까요? 러닝 기록과 실행 기록을 바탕으로 답해드릴게요.\n먼저 질문하기 어렵다면 아래 추천 질문으로 시작해보세요.' });
+  bubble({ role: 'act', mode: null, text: '무엇을 도와드릴까요?\n궁금한 내용을 질문해주세요.\n\n먼저 질문하기 어려우시다면, 추천 질문은 다음과 같습니다.' });
   // 새로고침 전에 나눈 대화가 있으면 이어서 보여줍니다.
   chatLog.forEach(m => bubble(m.role === 'user' ? m : { ...m, text: m.raw || m.text }));
   renderMentorLink();

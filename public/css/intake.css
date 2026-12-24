@@ -106,12 +106,9 @@ button.mk:hover{ background:none; }
   background:var(--c-surface); border:1.5px solid var(--c-ink); box-shadow:0 0 0 3px var(--c-accent-soft); }
 .edit-box:has(textarea){ display:flex; align-items:flex-end; margin:6px 0; padding:10px 8px 8px 13px; }
 .edit-input{ flex:1; min-width:0; width:min(58vw,340px); border:0; padding:2px 0; background:none; font-size:14.5px; font-weight:700; line-height:1.7; resize:none; outline:none; }
-.edit-box .icon-btn{ position:relative; width:28px; height:28px; border-radius:50%; background:var(--c-line); }
-.edit-box .icon-btn::after{ content:''; position:absolute; inset:-8px -3px; } /* 손가락으로 누르기 쉽게 실제 터치 범위를 넓힙니다. */
-.edit-box .icon-btn.ok{ background:var(--c-accent); color:#fff; }
-.edit-box .i{ width:14px; height:14px; stroke-width:2.4; }
 .fallback-note .btn-sm{ margin-top:8px; }
 @media (max-width:599px){
   #view-input .shell{ padding-left:12px; padding-right:12px; }
 }
 @media (prefers-reduced-motion:reduce){ .sum-card{ opacity:1; transform:none; animation:none; } }
+.edit-box .btn-sm{ flex:none; min-height:36px; padding:6px 12px; font-size:12.5px; }

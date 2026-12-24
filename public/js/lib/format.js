@@ -104,3 +104,10 @@ export function nextDates(count, from = new Date()){
   }
   return out;
 }
+
+// 앞말의 받침에 맞는 조사를 고릅니다. 한글로 끝나지 않으면(영문·숫자·괄호) 받침과 상관없는 other를 씁니다.
+export function josa(word, withFinal, withoutFinal, other){
+  const code = String(word).trim().slice(-1).charCodeAt(0) - 0xAC00;
+  if(!(code >= 0 && code <= 11171)) return other;
+  return code % 28 ? withFinal : withoutFinal;
+}

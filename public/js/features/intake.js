@@ -1,4 +1,4 @@
-// 입력 단계: 동의, 기본 정보(닉네임·학년·전공·희망 직무·자격), 경험, 고민.
+// 입력 단계: 동의, 기본 정보(호칭·학년·전공·희망 직무·자격), 경험, 고민.
 // 입력이 바뀌면 이전 분석을 버립니다(invalidate). 화면 이동은 main.js 라우터가 맡습니다.
 import { SAMPLES } from '../lib/store.js';
 import { app, save } from '../state.js';
@@ -6,7 +6,7 @@ import { $, toast } from '../ui/dom.js';
 import { invalidate } from './analysis.js';
 
 const SHORT = [['fNick', 'nick'], ['fMajor', 'major'], ['fJob', 'job'], ['fCert', 'cert']];
-// 예시 프로필 닉네임. "○○ 님의 러닝 기록"으로 읽혀도 자연스러운 호칭을 씁니다.
+// 예시 프로필 호칭. "○○ 님의 러닝 기록"으로 읽혀도 자연스러운 호칭을 씁니다.
 const SAMPLE_NICKS = ['개발 지망생', '마케팅 지망생', '진로 탐색러'];
 const LONG = [['taStrength', 'cStrength', 'strength'], ['taWorry', 'cWorry', 'worry']];
 
@@ -33,6 +33,12 @@ export function fillForm(){
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
   });
   LONG.forEach(([id, countId, key]) => { $(id).value = s[key]; $(countId).textContent = s[key].length.toLocaleString('ko-KR'); });
+}
+
+// 예시 프로필(합성 데이터)로 입력을 채웁니다. 저장과 화면 반영은 부르는 쪽이 맡습니다.
+export function fillSample(index){
+  const [major, job, strength, worry] = SAMPLES[index];
+  Object.assign(app.profile, { nick: SAMPLE_NICKS[index], grade: '3학년', major, job, strength, worry, cert: '없음' });
 }
 
 // 기본 정보 화면의 '다음' 전에 필수 항목을 확인합니다. 빠진 항목으로 포커스를 옮겨 안내합니다.
@@ -94,8 +100,7 @@ export function initIntake(){
     const s = app.profile;
     if([s.major, s.job, s.strength, s.worry, s.nick, s.cert, s.grade].some(Boolean)
       && !confirm('입력 정보와 기존 분석·상담을 예시 프로필로 바꿀까요?')) return;
-    const [major, job, strength, worry] = SAMPLES[button.dataset.sample];
-    Object.assign(s, { nick: SAMPLE_NICKS[button.dataset.sample], grade: '3학년', major, job, strength, worry, cert: '없음' });
+    fillSample(Number(button.dataset.sample));
     invalidate(); fillForm(); save();
     toast('예시 프로필로 채웠어요. 내용을 자유롭게 고쳐도 돼요');
   }));
